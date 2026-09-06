@@ -10,7 +10,7 @@ function Playback({ comparison }: { comparison: Comparison }) {
     const done = tick === total;
     useEffect(() => {
         if (!playing || done) return;
-        const timer = window.setInterval(() => setTick(value => Math.min(value + 1, total)), 550);
+        const timer = window.setInterval(() => setTick(value => Math.min(value + 1, total)), 250);
         return () => window.clearInterval(timer);
     }, [playing, done, total]);
     const counts = comparison.routes.map(route => route.frames.length - 1);
