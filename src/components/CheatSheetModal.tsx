@@ -1,4 +1,4 @@
-import { type FC, useEffect } from 'react';
+import { type FC, useEffect, useRef } from 'react';
 import { X, Command, Move, Edit3, Clipboard } from 'lucide-react';
 
 interface CheatSheetModalProps {
@@ -7,15 +7,10 @@ interface CheatSheetModalProps {
 }
 
 export const CheatSheetModal: FC<CheatSheetModalProps> = ({ isOpen, onClose }) => {
+    const dialogRef = useRef<HTMLDialogElement>(null);
     useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && isOpen) {
-                onClose();
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, onClose]);
+        if (isOpen) dialogRef.current?.showModal();
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
@@ -74,7 +69,9 @@ export const CheatSheetModal: FC<CheatSheetModalProps> = ({ isOpen, onClose }) =
     ];
 
     return (
-        <>
+        <dialog ref={dialogRef} aria-label="Vim Command Dictionary"
+            onCancel={(event) => { event.preventDefault(); onClose(); }}
+            className="fixed inset-0 m-0 w-screen h-screen max-w-none max-h-none border-0 p-0 bg-transparent">
             {/* Backdrop — full screen, click to close */}
             <div
                 className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
@@ -129,6 +126,6 @@ export const CheatSheetModal: FC<CheatSheetModalProps> = ({ isOpen, onClose }) =
                 </div>
             </div>  {/* modal */}
         </div>      {/* centering wrapper */}
-        </>
+        </dialog>
     );
 };

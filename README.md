@@ -1,67 +1,65 @@
 # Vim Golf Dojo
 
-A web-based game for practicing and learning Vim motions, inspired by Vim Genius. It features a flashcard-style interface where you have a "Target State" and an "Editor" to achieve the goal using Vim keystrokes.
+Vimを全く知らない人が、Key Golfを通じてテキスト編集を段階的に学ぶブラウザ教材です。キャラクターによる案内とレベル制を中心に改善しています。
 
-## Prerequisites
+- 方針: [PROJECT_DIRECTION.md](PROJECT_DIRECTION.md)
+- 現状調査と検証記録: [docs/BASELINE_AUDIT.md](docs/BASELINE_AUDIT.md)
+- 旧実装の引き継ぎ資料: [HANDOVER.md](HANDOVER.md)
+- 改変前の保存点: Gitタグ `ver0.0`
 
-- Node.js (version 18 or higher recommended)
-- npm (usually comes with Node.js)
+## ローカル開発（標準）
 
-## Getting Started
+Node.js 24系を開発用の基準とします（`.nvmrc`）。必要条件はNode.js 22.18以上です。追加したテストはNodeのTypeScript型除去機能を利用します。
 
-Follow these steps to run the application locally:
+```sh
+# nvmを使っている場合
+nvm install
+nvm use
 
-1. **Install dependencies:**
-   Navigate to the project directory and run:
-   ```bash
-   npm install
-   ```
+# 初回、またはpackage-lock.jsonが変わった場合
+npm ci
 
-2. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
+# 開発サーバー
+npm run dev
+```
 
-3. **Open in browser:**
-   Once the server starts, it will provide a local URL (typically `http://localhost:5173`). Open this URL in your web browser to play the game.
+ブラウザで http://127.0.0.1:5173/ を開きます。同じポートが使用中の場合はエラーにして、別のポートへ暗黙に切り替えません。
 
-### Using Docker (Recommended)
+```sh
+npm run check    # テスト → Lint → 本番ビルド
+npm run test     # ゲーム進行と保存データの回帰テスト
+npm run lint
+npm run build
+npm run preview # ビルド結果のプレビュー
+```
 
-If you have Docker and Docker Compose installed, you can run the application without installing Node.js locally:
+## Docker（任意）
 
-1. **Install dependencies (first time or when adding new packages):**
-   ```bash
-   docker-compose run --rm app npm install
-   ```
+現状はフロントエンドのみで、DBやサーバー処理はありません。Dockerは必須ではなく、ホストにNodeを入れたくない場合の代替手段です。
 
-2. **Start the application:**
-   ```bash
-   docker-compose up
-   ```
+```sh
+docker compose up --build
+```
 
-3. **Open in browser:**
-   Access the game at `http://localhost:5173`.
+起動時にコンテナ内で `npm ci` を実行します。http://localhost:5173/ を開いてください。ファイル監視にはViteのポーリングを利用します。
 
-## Tech Stack
+```sh
+docker compose run --rm app sh -c "npm ci && npm run check"
+docker compose down
+```
 
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- CodeMirror (with Vim bindings)
+Dockerの構成検証は実施済みですが、コンテナ内での起動・チェック実行は未検証です。
 
-## Resetting Game Progress (For Testing)
+## 保存と検証
 
-The game's progress (unlocked levels and best scores) is saved in your browser's `localStorage`. If you want to reset the game to its initial state to test the new user experience (first play), follow these steps:
+進捗はブラウザのlocalStorageに保存します。ホスト名・ポートが異なると別の保存領域になるため、普段は同じURLを使用してください。
 
-1. Open the application in your browser.
-2. Open the **Developer Tools** (Right-click -> Inspect, or press `F12` / `Cmd + Option + I`).
-3. Navigate to the **Console** tab.
-4. Paste the following command and press Enter:
+初回体験を確認したい場合は、別のブラウザプロファイルを使ってください。自分の進捗を消してよい場合のみ、開発者ツールで次を実行します（他のキーは削除しません）。
 
-   ```javascript
-   localStorage.clear();
-   location.reload();
-   ```
+```js
+localStorage.removeItem('vimGolfBestScores');
+localStorage.removeItem('vimGolfUnlockedLevels');
+location.reload();
+```
 
-This will clear all saved data and automatically refresh the page to start from Level 1 with the intro dialogue.
+手動で確認する基本操作は調査記録にまとめています。ルートの `test-vim*.cjs` / `test-vim.js` / `test-uiw.cjs` は旧API調査用で、`npm run test` の対象ではありません。

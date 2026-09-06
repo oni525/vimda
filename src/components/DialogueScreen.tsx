@@ -1,5 +1,4 @@
-import { type FC, useState, useEffect } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { type FC, useState, useEffect, useRef } from 'react';
 
 interface DialogueScreenProps {
     dialogue: string[];
@@ -7,6 +6,7 @@ interface DialogueScreenProps {
 }
 
 export const DialogueScreen: FC<DialogueScreenProps> = ({ dialogue, onComplete }) => {
+    const timer = useRef<ReturnType<typeof setInterval> | null>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [displayedText, setDisplayedText] = useState('');
     const [isTyping, setIsTyping] = useState(false);
@@ -28,6 +28,7 @@ export const DialogueScreen: FC<DialogueScreenProps> = ({ dialogue, onComplete }
                 }
             }, 30); // Typing speed
 
+            timer.current = intervalId;
             return () => clearInterval(intervalId);
         }
     }, [currentIndex, dialogue]);
@@ -35,6 +36,7 @@ export const DialogueScreen: FC<DialogueScreenProps> = ({ dialogue, onComplete }
     const handleNext = () => {
         if (isTyping) {
             // If typing, complete the text immediately
+            if (timer.current) clearInterval(timer.current);
             setDisplayedText(dialogue[currentIndex]);
             setIsTyping(false);
         } else {
@@ -62,6 +64,16 @@ export const DialogueScreen: FC<DialogueScreenProps> = ({ dialogue, onComplete }
     return (
         <div
             className="min-h-screen w-full flex flex-col items-center justify-center bg-[#2e3440] font-mono"
+            role="button"
+            tabIndex={0}
+            aria-label="説明を進める"
+            ref={(element) => { element?.focus(); }}
+            onKeyDown={(event) => {
+                if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) {
+                    event.preventDefault();
+                    handleNext();
+                }
+            }}
             onClick={handleNext}
         >
             <div className="w-full max-w-3xl flex flex-col items-center gap-8 animate-in fade-in zoom-in duration-300">
@@ -98,7 +110,7 @@ export const DialogueScreen: FC<DialogueScreenProps> = ({ dialogue, onComplete }
 
 
             <div className="text-gray-400 text-sm mt-4">
-                Click anywhere to continue...
+                Enter / Space またはクリックで進む
             </div>
 
         </div>

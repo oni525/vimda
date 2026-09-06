@@ -1,15 +1,16 @@
-import { type FC, useEffect } from 'react';
-import { clsx } from 'clsx';
+import { type FC, useEffect, useRef } from 'react';
 import { soundEngine } from '../utils/sound';
 
 interface LevelClearOverlayProps {
     isVisible: boolean;
     onNextLevel: () => void;
     hasNextLevel: boolean;
+    onRetry: () => void;
     successMessage?: string;
 }
 
-export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({ isVisible, onNextLevel, hasNextLevel, successMessage }) => {
+export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({ isVisible, onNextLevel, hasNextLevel, successMessage, onRetry }) => {
+    const dialogRef = useRef<HTMLDialogElement>(null);
     const renderHighlightedText = (text: string) => {
         const parts = text.split(/('[^']*'?|「[^」]*」?)/);
         return parts.map((part, i) => {
@@ -25,6 +26,7 @@ export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({ isVisible, onNex
 
     useEffect(() => {
         if (isVisible) {
+            dialogRef.current?.showModal();
             // Play the satisfying sound
             soundEngine.play('levelClear');
         }
@@ -33,7 +35,8 @@ export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({ isVisible, onNex
     if (!isVisible) return null;
 
     return (
-        <div className="fixed inset-0 z-50 pointer-events-none flex flex-col items-center justify-center">
+        <dialog ref={dialogRef} aria-label="ステージクリア" onCancel={(event) => event.preventDefault()}
+            className="fixed inset-0 m-0 w-screen h-screen max-w-none max-h-none border-0 p-0 bg-transparent z-50 open:flex flex-col items-center justify-center">
             {/* Dark overlay backdrop */}
             <div className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300 pointer-events-auto" />
 
@@ -60,6 +63,7 @@ export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({ isVisible, onNex
             <div className="fixed bottom-[8vh] left-1/2 -translate-x-1/2 z-30 flex justify-center w-full pointer-events-auto">
                 {hasNextLevel ? (
                     <button
+                        autoFocus
                         onClick={onNextLevel}
                         className="px-40 py-16 text-6xl font-black tracking-wide text-[#282c34] bg-[#abb2bf] border-4 border-[#abb2bf] rounded-full hover:bg-[#98c379] hover:border-[#98c379] hover:text-[#181a1f] transition-all duration-150 shadow-2xl hover:shadow-[0_0_60px_rgba(152,195,121,0.8)] flex items-center justify-center gap-2 hover:scale-110 active:scale-95 animate-in fade-in zoom-in"
                         style={{ animationDelay: '500ms', animationFillMode: 'both' }}
@@ -69,6 +73,7 @@ export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({ isVisible, onNex
                 ) : (
                     <div className="text-[#abb2bf] font-bold text-2xl animate-in fade-in duration-500 delay-300 bg-[#2c313a] px-8 py-4 rounded-xl border-2 border-[#181a1f]">
                         🎉 すべてのステージをクリアしました！ 🎉
+                        <button autoFocus onClick={onRetry} className="block mx-auto mt-4 underline">もう一度挑戦する</button>
                     </div>
                 )}
             </div>
@@ -86,12 +91,12 @@ export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({ isVisible, onNex
                     </div>
                 )}
                 <img
-                    src={`/vimmy.png?t=${new Date().getTime()}`}
+                    src="/vimmy.png"
                     alt="Vimmy"
                     className="object-contain filter drop-shadow-xl hover:scale-110 transition-transform cursor-pointer"
                     style={{ width: '120px', height: '120px', imageRendering: 'pixelated' }}
                 />
             </div>
-        </div>
+        </dialog>
     );
 };

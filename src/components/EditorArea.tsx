@@ -1,20 +1,25 @@
-import { type FC, type KeyboardEvent, useMemo, useState, useRef } from 'react';
+import { type FC, useMemo, useState, useRef, useEffect } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { cpp } from '@codemirror/lang-cpp';
 import { vscodeDark } from '../themes/vscode-dark';
-import { vim, getCM, Vim } from '@replit/codemirror-vim';
+import { vim, getCM } from '@replit/codemirror-vim';
 import { EditorView, Decoration, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { RangeSetBuilder } from '@codemirror/state';
 import { clsx } from 'clsx';
 
 interface EditorAreaProps {
+    disabled: boolean;
     initialContent: string;
     targetText: string;
     onCodeChange: (value: string) => void;
     onKeystroke: (key: string) => void;
 }
 
-export const EditorArea: FC<EditorAreaProps> = ({ initialContent, targetText, onCodeChange, onKeystroke }) => {
+export const EditorArea: FC<EditorAreaProps> = ({ disabled, initialContent, targetText, onCodeChange, onKeystroke }) => {
+    const viewRef = useRef<EditorView | null>(null);
+    useEffect(() => {
+        if (!disabled) viewRef.current?.focus();
+    }, [disabled]);
     const [vimMode, setVimMode] = useState<string>('NORMAL');
     const [vimCommand, setVimCommand] = useState<string>('');
     const vimCommandRef = useRef('');
@@ -71,6 +76,7 @@ export const EditorArea: FC<EditorAreaProps> = ({ initialContent, targetText, on
         <div
             className="h-full w-full bg-[#21252b]"
             onKeyDownCapture={(e) => {
+                if (disabled) { e.preventDefault(); e.stopPropagation(); return; }
                 const mode = vimModeRef.current;
 
                 // Block keys that open the built-in CodeMirror dialog in normal/visual mode
@@ -102,16 +108,19 @@ export const EditorArea: FC<EditorAreaProps> = ({ initialContent, targetText, on
             <div className="h-full overflow-hidden font-mono text-sm bg-[#21252b] relative flex flex-col">
                 <div className="flex-1 overflow-auto">
                     <CodeMirror
+                        autoFocus={!disabled}
+                        editable={!disabled}
                         value={initialContent}
                         height="100%"
                         theme={vscodeDark}
                         extensions={extensions}
                         onChange={onCodeChange}
                         onCreateEditor={(view) => {
+                            viewRef.current = view;
                             const cm = getCM(view);
                             if (cm && !isVimInitialized.current) {
                                 isVimInitialized.current = true;
-                                cm.on('vim-mode-change', (e: any) => {
+                                cm.on('vim-mode-change', (e: { mode: string; subMode?: string }) => {
                                     let modeStr = e.mode.toUpperCase();
                                     if (e.subMode) {
                                         modeStr += ` ${e.subMode.toUpperCase()}`;

@@ -1,4 +1,4 @@
-import { type FC } from 'react';
+import { type FC, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { clsx } from 'clsx';
 import { type Level, levels } from '../data/levels/index';
@@ -16,15 +16,18 @@ export const LevelSelector: FC<LevelSelectorProps> = ({
     bestScores,
     unlockedLevels
 }) => {
+    const [isOpen, setIsOpen] = useState(false);
     return (
-        <div className="relative group z-20">
-            <button className="flex items-center gap-3 bg-[#2c313a] hover:bg-[#3e4451] px-4 py-2 rounded transition-all border border-[#181a1f] shadow">
+        <div className="relative group z-20"
+            onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false); }}
+            onKeyDown={(event) => { if (event.key === 'Escape') { setIsOpen(false); event.stopPropagation(); } }}>
+            <button aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)} className="flex items-center gap-3 bg-[#2c313a] hover:bg-[#3e4451] px-4 py-2 rounded transition-all border border-[#181a1f] shadow">
                 <span className="font-bold text-[#61afef]">Level {currentLevel.id}:</span>
                 <span className="text-[#abb2bf] font-medium">{currentLevel.title}</span>
                 <span className="text-xs text-[#5c6370] ml-2 group-hover:translate-y-0.5 transition-transform">▼</span>
             </button>
 
-            <div className="absolute top-full text-sm right-0 mt-2 w-80 bg-[#21252b] border border-[#181a1f] rounded shadow-xl overflow-y-auto overflow-x-hidden max-h-[60vh] hidden group-hover:block animate-in fade-in slide-in-from-top-2 duration-200 scrollbar-thin scrollbar-thumb-[#3e4451] scrollbar-track-[#21252b]">
+            {isOpen && <div className="absolute top-full text-sm right-0 mt-2 w-80 bg-[#21252b] border border-[#181a1f] rounded shadow-xl overflow-y-auto overflow-x-hidden max-h-[60vh] animate-in fade-in slide-in-from-top-2 duration-200 scrollbar-thin scrollbar-thumb-[#3e4451] scrollbar-track-[#21252b]">
                 {levels.map((level, index) => {
                     const isUnlocked = unlockedLevels.includes(level.id);
                     const isCurrent = currentLevel.id === level.id;
@@ -33,7 +36,7 @@ export const LevelSelector: FC<LevelSelectorProps> = ({
                     return (
                         <button
                             key={level.id}
-                            onClick={() => isUnlocked && onSelectLevel(index)}
+                            onClick={() => { if (isUnlocked) { setIsOpen(false); onSelectLevel(index); } }}
                             disabled={!isUnlocked}
                             className={clsx(
                                 "w-full text-left px-5 py-3.5 border-b border-[#181a1f] last:border-0 transition-colors flex items-center justify-between outline-none",
@@ -58,7 +61,7 @@ export const LevelSelector: FC<LevelSelectorProps> = ({
                         </button>
                     );
                 })}
-            </div>
+            </div>}
         </div>
     );
 };

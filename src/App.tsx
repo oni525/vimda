@@ -1,4 +1,4 @@
-import { CheckCircle, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
+import { RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useVimGame } from './hooks/useVimGame';
 import { LevelSelector } from './components/LevelSelector';
 import { TargetArea } from './components/TargetArea';
@@ -17,6 +17,7 @@ const App = () => {
     currentLevel,
     currentLevelIndex,
     editorContent,
+    editorSession,
     keystrokes,
     isCleared,
     bestScores,
@@ -34,18 +35,13 @@ const App = () => {
     replayDialogue
   } = useVimGame();
 
-  if (gameState === 'DIALOGUE') {
-    return (
-      <DialogueScreen
-        dialogue={currentLevel.introDialogue}
-        onComplete={startPlaying}
-      />
-    );
-  }
-
   return (
-    // Vim Genius Style: One Dark Background, Centered Layout
-    <div className="min-h-screen w-full bg-[#282c34] text-[#abb2bf] font-sans flex flex-col items-center py-10 selection:bg-[#e06c75] selection:text-white">
+    <>
+      {gameState === 'DIALOGUE' && (
+        <DialogueScreen key={currentLevel.id} dialogue={currentLevel.introDialogue} onComplete={startPlaying} />
+      )}
+    {/* Existing layout retained while the development baseline is stabilized. */}
+    <div style={gameState === 'DIALOGUE' ? { display: 'none' } : undefined} className="min-h-screen w-full bg-[#282c34] text-[#abb2bf] font-sans flex flex-col items-center py-10 selection:bg-[#e06c75] selection:text-white">
 
       {/* Centered Flashcard Container */}
       <div className="w-full max-w-4xl flex flex-col gap-8 px-4 flex-grow">
@@ -128,6 +124,8 @@ const App = () => {
 
             <div className="h-64 rounded bg-[#21252b] border border-[#181a1f] overflow-hidden shadow-lg relative">
               <EditorArea
+                key={editorSession}
+                disabled={gameState !== 'PLAYING' || isCheatSheetOpen}
                 initialContent={editorContent}
                 targetText={currentLevel.targetText}
                 onCodeChange={onCodeChange}
@@ -184,6 +182,7 @@ const App = () => {
       />
 
       <LevelClearOverlay
+        onRetry={resetLevel}
         isVisible={isCleared}
         onNextLevel={() => {
           nextLevel();
@@ -192,6 +191,7 @@ const App = () => {
         successMessage={characterMessage}
       />
     </div>
+    </>
   );
 };
 
