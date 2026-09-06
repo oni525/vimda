@@ -182,6 +182,9 @@ const App = () => {
       />
 
       <LevelClearOverlay
+        keystrokes={keystrokes}
+        bestScore={bestScores[currentLevel.id]}
+        par={currentLevel.par}
         onRetry={resetLevel}
         isVisible={isCleared}
         onNextLevel={() => {

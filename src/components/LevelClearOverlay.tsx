@@ -7,27 +7,21 @@ interface LevelClearOverlayProps {
     hasNextLevel: boolean;
     onRetry: () => void;
     successMessage?: string;
+    keystrokes: number;
+    bestScore?: number;
+    par: number;
 }
 
-export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({ isVisible, onNextLevel, hasNextLevel, successMessage, onRetry }) => {
+export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({
+    isVisible, onNextLevel, hasNextLevel, successMessage, onRetry, keystrokes, bestScore, par,
+}) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
-    const renderHighlightedText = (text: string) => {
-        const parts = text.split(/('[^']*'?|「[^」]*」?)/);
-        return parts.map((part, i) => {
-            if (part.startsWith("'")) {
-                return <span key={i} className="font-extrabold text-[#d19a66]">{part.replace(/'/g, '')}</span>;
-            }
-            if (part.startsWith("「")) {
-                return <span key={i} className="font-extrabold text-[#d19a66]">{part}</span>;
-            }
-            return <span key={i}>{part}</span>;
-        });
-    };
+    const primaryButtonRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         if (isVisible) {
             dialogRef.current?.showModal();
-            // Play the satisfying sound
+            primaryButtonRef.current?.focus();
             soundEngine.play('levelClear');
         }
     }, [isVisible]);
@@ -36,66 +30,43 @@ export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({ isVisible, onNex
 
     return (
         <dialog ref={dialogRef} aria-label="ステージクリア" onCancel={(event) => event.preventDefault()}
-            className="fixed inset-0 m-0 w-screen h-screen max-w-none max-h-none border-0 p-0 bg-transparent z-50 open:flex flex-col items-center justify-center">
-            {/* Dark overlay backdrop */}
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300 pointer-events-auto" />
+            className="fixed inset-0 m-0 w-screen h-screen max-w-none max-h-none border-0 p-4 bg-black/60 backdrop-blur-sm z-50 open:flex items-center justify-center text-[#abb2bf]">
+            <div className="w-full max-w-md max-h-full overflow-y-auto rounded-xl border border-[#3e4451] bg-[#21252b] p-6 shadow-xl text-center">
+                <p className="font-mono text-xs tracking-widest text-[#98c379]">LEVEL CLEAR</p>
+                <h2 className="mt-2 text-2xl font-semibold text-white">ステージクリア！</h2>
 
-            {/* Content Container */}
-            <div className="relative z-10 flex flex-col items-center pointer-events-auto">
+                <dl aria-label="クリアスコア" className="mt-6 grid grid-cols-3 gap-2 rounded-lg border border-[#3e4451] bg-[#282c34] p-4">
+                    <div>
+                        <dt className="text-xs">今回の打鍵数</dt>
+                        <dd className="mt-2 font-mono text-3xl font-semibold text-[#98c379]">{keystrokes}</dd>
+                    </div>
+                    <div>
+                        <dt className="text-xs">自己ベスト</dt>
+                        <dd className="mt-2 font-mono text-3xl font-semibold text-white">{bestScore ?? '—'}</dd>
+                    </div>
+                    <div>
+                        <dt className="text-xs">目安の打鍵数</dt>
+                        <dd className="mt-2 font-mono text-3xl font-semibold text-[#abb2bf]">{par}</dd>
+                    </div>
+                </dl>
+                <p className="mt-3 text-xs text-[#abb2bf]">打鍵数は少ないほど高記録。目安を超えてもクリアです。</p>
 
-                {/* EXCELLENT Text (Pixel Art Style) */}
-                <div
-                    className="font-bold text-[4rem] tracking-widest text-[#98c379] mb-8 animate-in slide-in-from-bottom-16 zoom-in-75 fade-in duration-500 delay-100"
-                    style={{
-                        fontFamily: "'Courier New', Courier, monospace",
-                        textShadow: '6px 6px 0px #2c313a, -3px -3px 0px #2c313a, 3px -3px 0px #2c313a, -3px 3px 0px #2c313a'
-                    }}
-                >
-                    EXCELLENT!
+                <div className="mt-5 flex items-center gap-3 text-left">
+                    <img src="/vimmy.png" alt="Vimmy" className="h-16 w-16 shrink-0 object-contain" />
+                    {successMessage && <p className="text-sm leading-relaxed">{successMessage}</p>}
                 </div>
+                {!hasNextLevel && <p className="mt-4 text-sm text-[#98c379]">すべてのステージをクリアしました！</p>}
 
-
-
-                {/* Next Button is now separated below */}
-            </div>
-
-            {/* Next Button - Fixed to bottom */}
-            <div className="fixed bottom-[8vh] left-1/2 -translate-x-1/2 z-30 flex justify-center w-full pointer-events-auto">
-                {hasNextLevel ? (
-                    <button
-                        autoFocus
-                        onClick={onNextLevel}
-                        className="h-11 px-6 text-base font-semibold text-[#282c34] bg-[#98c379] border border-[#98c379] rounded-md hover:bg-[#b5d69e] hover:border-[#b5d69e] transition-colors duration-150 shadow-sm flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#98c379]"
-                        style={{ animationDelay: '500ms', animationFillMode: 'both' }}
-                    >
-                        次のステージへ
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <button ref={!hasNextLevel ? primaryButtonRef : undefined} onClick={onRetry}
+                        className="h-10 px-4 text-sm font-medium border border-[#3e4451] rounded-md hover:bg-[#3e4451] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#61afef]">
+                        もう一度挑戦
                     </button>
-                ) : (
-                    <div className="text-[#abb2bf] font-bold text-2xl animate-in fade-in duration-500 delay-300 bg-[#2c313a] px-8 py-4 rounded-xl border-2 border-[#181a1f]">
-                        🎉 すべてのステージをクリアしました！ 🎉
-                        <button autoFocus onClick={onRetry} className="block mx-auto mt-4 underline">もう一度挑戦する</button>
-                    </div>
-                )}
-            </div>
-
-            {/* Jumping Vimmy & Bubble - Fixed to lower part of screen */}
-            <div className="fixed top-[55vh] left-1/2 flex flex-col items-center animate-popup-nyoki pointer-events-auto z-20">
-                {successMessage && (
-                    <div className="bg-[#2c313a] text-[#abb2bf] p-4 rounded-2xl shadow-xl max-w-lg border-4 border-[#3e4451] mb-2 relative">
-                        <p className="font-bold text-lg leading-relaxed text-center w-full">
-                            {renderHighlightedText(successMessage)}
-                        </p>
-                        {/* Speech Bubble Tail */}
-                        <div className="absolute -bottom-[12px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[12px] border-t-[#3e4451]"></div>
-                        <div className="absolute -bottom-[6px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[8px] border-t-[#2c313a]"></div>
-                    </div>
-                )}
-                <img
-                    src="/vimmy.png"
-                    alt="Vimmy"
-                    className="object-contain filter drop-shadow-xl hover:scale-110 transition-transform cursor-pointer"
-                    style={{ width: '120px', height: '120px', imageRendering: 'pixelated' }}
-                />
+                    {hasNextLevel && <button ref={primaryButtonRef} onClick={onNextLevel}
+                        className="h-11 px-6 text-base font-semibold text-[#282c34] bg-[#98c379] border border-[#98c379] rounded-md hover:bg-[#b5d69e] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#98c379]">
+                        次のステージへ
+                    </button>}
+                </div>
             </div>
         </dialog>
     );
