@@ -44,7 +44,7 @@ const GameApp = ({ blocked, introductionOpen, onOpenSettings }: { blocked: boole
         <DialogueScreen key={currentLevel.id} dialogue={currentLevel.introDialogue} onComplete={startPlaying} />
       )}
     {/* Existing layout retained while the development baseline is stabilized. */}
-    <div style={gameState === 'DIALOGUE' ? { display: 'none' } : undefined} className="min-h-screen w-full bg-[#282c34] text-[#abb2bf] font-sans flex flex-col items-center py-10 selection:bg-[#e06c75] selection:text-white">
+    <div style={gameState === 'DIALOGUE' ? { display: 'none' } : undefined} className="min-h-screen w-full bg-[#282c34] text-[#abb2bf] font-sans flex flex-col items-center pt-10 pb-44 selection:bg-[#e06c75] selection:text-white">
 
       {/* Centered Flashcard Container */}
       <div className="w-full max-w-4xl flex flex-col gap-8 px-4 flex-grow">
@@ -168,8 +168,7 @@ const GameApp = ({ blocked, introductionOpen, onOpenSettings }: { blocked: boole
 
       </div>
 
-      {/* Put Vimmy in the dead space at the bottom of the screen */}
-      <div className="w-full max-w-4xl flex justify-center mt-8 min-h-[240px]">
+      {/* Advice stays inside the viewport; bottom padding leaves room to scroll content clear. */}
         {!isCleared && (
           <CharacterGuide
             message={characterMessage}
@@ -177,7 +176,6 @@ const GameApp = ({ blocked, introductionOpen, onOpenSettings }: { blocked: boole
             onClose={closeCharacterGuide}
           />
         )}
-      </div>
 
       <CheatSheetModal 
         isOpen={isCheatSheetOpen} 

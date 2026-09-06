@@ -1,5 +1,5 @@
 import { type FC, useEffect, useState } from 'react';
-import { clsx } from 'clsx';
+import { X } from 'lucide-react';
 
 interface CharacterGuideProps {
     message: string;
@@ -41,37 +41,25 @@ export const CharacterGuide: FC<CharacterGuideProps> = ({ message, isVisible, on
         });
     };
 
-    return (
-        <div className={clsx(
-            "flex flex-col items-center transition-all duration-500 w-full",
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
-        )}>
-            {/* Speech Bubble */}
-            <div 
-                className="relative bg-gray-800 text-white p-6 rounded-2xl shadow-xl max-w-lg border-2 border-gray-700 animate-bounce-subtle" 
-                style={{ marginBottom: '20px' }}
-            >
-                <div className="flex items-start gap-3">
-                    <p className="font-medium text-lg leading-relaxed text-center w-full">
-                        {renderHighlightedText(displayedMessage)}
-                        {isTyping && <span className="animate-pulse ml-1 text-green-500">|</span>}
-                    </p>
-                </div>
-            </div>
+    if (!isVisible || !message) return null;
 
-            {/* Character Avatar */}
-            <div
-                className="cursor-pointer hover:scale-110 transition-transform relative z-10"
-                style={{ width: '160px', height: '160px' }}
-                onClick={onClose}
-            >
-                <img
-                    src={`/vimmy.png?t=${new Date().getTime()}`}
-                    alt="Vimmy"
-                    className="w-full h-full object-contain filter drop-shadow-lg"
-                    style={{ imageRendering: 'pixelated' }}
-                />
+    return (
+        <aside aria-label="Vimmyのアドバイス"
+            className="fixed bottom-4 right-4 z-30 w-[calc(100%-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-[#3e4451] bg-[#21252b] p-3 shadow-lg">
+            <div className="flex items-start gap-3">
+                <img src="/vimmy.png" alt="Vimmy" className="h-14 w-14 shrink-0 object-contain" />
+                <div className="min-w-0 flex-1">
+                    <p className="mb-1 text-xs font-semibold text-[#98c379]">Vimmy</p>
+                    <div className="max-h-[min(28dvh,10rem)] overflow-y-auto overscroll-contain text-sm leading-6 text-[#abb2bf] break-words">
+                        <p aria-hidden="true">{renderHighlightedText(displayedMessage)}{isTyping && <span className="animate-pulse ml-1 text-[#98c379]">|</span>}</p>
+                        <p role="status" className="sr-only">{message}</p>
+                    </div>
+                </div>
+                <button onMouseDown={(event) => event.preventDefault()} onClick={onClose} aria-label="アドバイスを閉じる"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[#abb2bf] hover:bg-[#3e4451] focus-visible:outline-2 focus-visible:outline-[#61afef]">
+                    <X size={16} />
+                </button>
             </div>
-        </div>
+        </aside>
     );
 };
