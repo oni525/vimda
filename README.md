@@ -30,7 +30,7 @@ npm run dev
 
 ```sh
 npm run check    # テスト → Lint → 本番ビルド
-npm run test     # ゲーム進行と保存データの回帰テスト
+npm run test     # ゲーム進行・保存データ・比較デモの回帰テスト
 npm run lint
 npm run build
 npm run preview # ビルド結果のプレビュー
@@ -69,3 +69,5 @@ location.reload();
 ```
 
 手動で確認する基本操作は調査記録にまとめています。ルートの `test-vim*.cjs` / `test-vim.js` / `test-uiw.cjs` は旧API調査用で、`npm run test` の対象ではありません。
+
+比較デモの入力列は、`vim`が利用できる環境ではヘッドレスVimでも検証します。Vimがない環境ではその4件だけスキップし、アプリの実行にはVimのインストールを必要としません。
