@@ -3,6 +3,7 @@
 Vimを全く知らない人が、Key Golfを通じてテキスト編集を段階的に学ぶブラウザ教材です。キャラクターによる案内とレベル制を中心に改善しています。
 
 - 方針: [PROJECT_DIRECTION.md](PROJECT_DIRECTION.md)
+- カリキュラム設計計画: [docs/CURRICULUM_PLAN.md](docs/CURRICULUM_PLAN.md)
 - 現状調査と検証記録: [docs/BASELINE_AUDIT.md](docs/BASELINE_AUDIT.md)
 - 旧実装の引き継ぎ資料: [HANDOVER.md](HANDOVER.md)
 - 改変前の保存点: Gitタグ `ver0.0`
