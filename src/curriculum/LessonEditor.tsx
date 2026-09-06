@@ -1,0 +1,125 @@
+import { useEffect, useRef, useState, useMemo } from 'react';
+import CodeMirror from '@uiw/react-codemirror';
+import { EditorState } from '@codemirror/state';
+import { EditorView } from '@codemirror/view';
+import { vim, getCM, Vim } from '@replit/codemirror-vim';
+import { vscodeDark } from '../themes/vscode-dark';
+import type { Checkpoint, Lesson, Mode, Observation, Snapshot } from './types';
+
+interface Props { lesson: Lesson; disabled: boolean; target?: Checkpoint; onObserve: (event: Observation) => void }
+function snapshot(view: EditorView, root: HTMLDivElement | null): Snapshot {
+    const cm = getCM(view);
+    const state = cm?.state.vim;
+    const input = state?.inputState;
+    const search = !!root?.querySelector('.cm-vim-panel input');
+    const pending = !!(state?.expectLiteralNext || input?.operator || input?.keyBuffer.length || input?.prefixRepeat.length);
+    const mode: Mode = search ? 'SEARCH' : state?.insertMode ? 'INSERT' : state?.visualMode ? state.visualLine ? 'VISUAL LINE' : 'VISUAL' : pending ? 'PENDING' : 'NORMAL';
+    const range = view.state.selection.main;
+    return { text: view.state.doc.toString(), cursor: range.head, mode,
+        selection: state?.visualMode ? { from: range.from, to: range.to } : null };
+}
+function commandsFor(buffer: string, executed: boolean): string[] {
+    if (!executed || !buffer) return [];
+    if (buffer.startsWith('/')) return buffer.endsWith('Enter') ? ['search'] : [];
+    const clean = buffer === '0' ? buffer : buffer.replace(/^\d+/, '');
+    const result = [clean];
+    if (/^r.$/.test(clean)) result.push('r');
+    if (/^f.$/.test(clean)) result.push('f');
+    if (/^t.$/.test(clean)) result.push('t');
+    if (/^\d+[hjklwbe]$/.test(buffer)) result.push('countMove');
+    if (/^\d+dd$/.test(buffer)) result.push('countDelete');
+    return result;
+}
+
+export function LessonEditor({ lesson, disabled, target, onObserve }: Props) {
+    const viewRef = useRef<EditorView | null>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
+    const callbacks = useRef({ onObserve, disabled });
+    useEffect(() => { callbacks.current = { onObserve, disabled }; }, [onObserve, disabled]);
+    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const keys = useRef(0);
+    const buffer = useRef('');
+    const didCommand = useRef(false);
+    const external = useRef(false);
+    const last = useRef<Snapshot>(lesson.initialState);
+    const [status, setStatus] = useState<Snapshot>(lesson.initialState);
+    const [pendingKeys, setPendingKeys] = useState('');
+    const flush = () => {
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = null;
+        const view = viewRef.current;
+        if (!view || callbacks.current.disabled || (!keys.current && !external.current)) return;
+        const next = snapshot(view, rootRef.current);
+        const executed = didCommand.current || next.text !== last.current.text || next.cursor !== last.current.cursor || next.mode !== last.current.mode;
+        const completed = next.mode !== 'PENDING' && next.mode !== 'SEARCH';
+        const commands = completed ? commandsFor(buffer.current, executed) : [];
+        const observation = { ...next, commands, keyCount: keys.current, externalInput: external.current };
+        keys.current = 0;
+        external.current = false;
+        if (completed) { buffer.current = ''; didCommand.current = false; }
+        last.current = next;
+        setStatus(next);
+        setPendingKeys(buffer.current);
+        callbacks.current.onObserve(observation);
+    };
+    const schedule = () => {
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(flush, 0);
+    };
+    useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+    useEffect(() => { if (!disabled) viewRef.current?.focus(); }, [disabled]);
+    // A new instance isolates local history; Vim's global registers/search/repeat are reset on creation.
+    const extensions = useMemo(() => [
+        vim(), EditorState.tabSize.of(2),
+        EditorView.domEventHandlers({ mousedown: (event, view) => { event.preventDefault(); view.focus(); return true; } }),
+    ], []);
+    useEffect(() => {
+        const view = viewRef.current;
+        if (!view) return;
+        // The target marker is rendered by the goal preview; the editor's own cursor remains the real Vim cursor.
+        view.requestMeasure();
+    }, [target]);
+    return <div ref={rootRef} className="h-full flex flex-col min-h-0"
+        onKeyDownCapture={event => {
+            flush();
+            if (disabled) { event.preventDefault(); event.stopPropagation(); return; }
+            if (['Shift', 'Control', 'Meta', 'Alt', 'CapsLock'].includes(event.key)) return;
+            const before = viewRef.current ? snapshot(viewRef.current, rootRef.current) : last.current;
+            // Keep Ex/macros out of this curriculum; search and its prompt remain usable.
+            if (before.mode === 'NORMAL' && [':', 'q', 'Q'].includes(event.key)) { event.preventDefault(); event.stopPropagation(); return; }
+            if (event.metaKey || event.altKey || (event.ctrlKey && event.key.toLowerCase() !== 'r')) return;
+            if (event.nativeEvent.isComposing || event.key === 'Process' || event.key === 'Dead') { external.current = true; schedule(); return; }
+            keys.current++;
+            const key = event.ctrlKey ? 'Ctrl+r' : event.key === 'Escape' ? 'Esc' : event.key;
+            if (before.mode !== 'INSERT' || key === 'Esc') buffer.current += key;
+            schedule();
+        }}
+        onInputCapture={schedule}
+        onPasteCapture={() => { external.current = true; schedule(); }}
+        onDropCapture={() => { external.current = true; schedule(); }}
+        onCompositionStart={() => { external.current = true; schedule(); }}
+        onCompositionEnd={() => { external.current = true; schedule(); }}>
+        <div className="flex-1 min-h-0 overflow-auto">
+            <CodeMirror value={lesson.initialState.text} height="100%" theme={vscodeDark} extensions={extensions}
+                editable={!disabled} autoFocus={!disabled} onUpdate={schedule}
+                onCreateEditor={view => {
+                    viewRef.current = view;
+                    Vim.resetVimGlobalState_();
+                    view.dispatch({ selection: { anchor: lesson.initialState.cursor } });
+                    const cm = getCM(view);
+                    if (cm) {
+                        cm.setOption('indentUnit', 2);
+                        cm.setOption('indentWithTabs', false);
+                        cm.on('vim-command-done', () => { didCommand.current = true; });
+                    }
+                    last.current = snapshot(view, rootRef.current);
+                }}
+                basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true, indentOnInput: false, autocompletion: false, closeBrackets: false }}
+                className="h-full font-mono text-base" />
+        </div>
+        <div className="shrink-0 border-t border-[#3e4451] px-3 py-2 flex flex-wrap gap-3 text-xs font-mono text-[#61afef]">
+            <span>{status.mode}</span><span>{pendingKeys}</span>
+            <span className="text-[#abb2bf]">{status.text.slice(0, status.cursor).split('\n').length}行・{status.cursor - status.text.lastIndexOf('\n', status.cursor - 1)}列</span>
+        </div>
+    </div>;
+}

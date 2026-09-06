@@ -1,0 +1,36 @@
+export type Mode = 'NORMAL' | 'INSERT' | 'VISUAL' | 'VISUAL LINE' | 'SEARCH' | 'PENDING';
+export interface Snapshot {
+    text: string;
+    cursor: number;
+    selection: { from: number; to: number } | null;
+    mode: Mode;
+}
+export interface Checkpoint {
+    label: string;
+    text?: string;
+    cursor?: number;
+    selection?: { from: number; to: number } | null;
+    mode: Mode;
+}
+export interface Lesson {
+    id: string;
+    revision: number;
+    order: number;
+    chapterId: number;
+    chapter: string;
+    title: string;
+    kind: 'guided' | 'review' | 'golf';
+    prerequisites: string[];
+    objectives: string;
+    introducedCommands: string[];
+    initialState: Snapshot;
+    checkpoints: Checkpoint[];
+    completion: { requiredCommands: string[] };
+    intro: string;
+    hints: string[];
+    feedback: string;
+    referenceSolutions: string[];
+    scoringPolicy: 'practice' | 'golf';
+    par?: number;
+}
+export interface Observation extends Snapshot { commands: string[]; keyCount: number; externalInput: boolean }

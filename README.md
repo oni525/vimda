@@ -5,6 +5,7 @@ Vimを全く知らない人が、Key Golfを通じてテキスト編集を段階
 - 方針: [PROJECT_DIRECTION.md](PROJECT_DIRECTION.md)
 - ストーリー・導入・設定: [docs/STORY_AND_ONBOARDING.md](docs/STORY_AND_ONBOARDING.md)
 - カリキュラム詳細設計（全52レベル）: [docs/CURRICULUM_SPEC.md](docs/CURRICULUM_SPEC.md)
+- カリキュラム実装・検証記録: [docs/CURRICULUM_IMPLEMENTATION.md](docs/CURRICULUM_IMPLEMENTATION.md)
 - カリキュラム設計計画: [docs/CURRICULUM_PLAN.md](docs/CURRICULUM_PLAN.md)
 - 現状調査と検証記録: [docs/BASELINE_AUDIT.md](docs/BASELINE_AUDIT.md)
 - 旧実装の引き継ぎ資料: [HANDOVER.md](HANDOVER.md)
@@ -30,7 +31,7 @@ npm run dev
 
 ```sh
 npm run check    # テスト → Lint → 本番ビルド
-npm run test     # ゲーム進行・保存データ・比較デモの回帰テスト
+npm run test     # 教材判定・進行・保存データ・比較デモの回帰テスト
 npm run lint
 npm run build
 npm run preview # ビルド結果のプレビュー
@@ -55,7 +56,9 @@ Dockerの構成検証は実施済みですが、コンテナ内での起動・�
 
 ## 保存と検証
 
-進捗はブラウザのlocalStorageに保存します。ホスト名・ポートが異なると別の保存領域になるため、普段は同じURLを使用してください。
+全52レベル（本編50＋任意Golf2）を実装済みです。入力・移動・選択・編集・検索・整形を順に学べます。
+
+進捗はブラウザのlocalStorageの `vimGolfCurriculum.v1` に、課題ID・revision別で保存します。旧16ステージの記録は残しますが、新教材の解放やベストには流用しません。ホスト名・ポートが異なると別の保存領域になるため、普段は同じURLを使用してください。
 
 画面右上の設定から、導入の再表示と学習データの初期化ができます。クリア画面にも設定ボタンがあります。初期化は確認後に自己ベスト・解放状況・導入閲覧記録を削除し、最初の導入から再開します。
 
@@ -65,6 +68,7 @@ Dockerの構成検証は実施済みですが、コンテナ内での起動・�
 localStorage.removeItem('vimGolfBestScores');
 localStorage.removeItem('vimGolfUnlockedLevels');
 localStorage.removeItem('vimGolfIntroSeen');
+localStorage.removeItem('vimGolfCurriculum.v1');
 location.reload();
 ```
 

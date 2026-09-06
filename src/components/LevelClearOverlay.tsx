@@ -11,10 +11,15 @@ interface LevelClearOverlayProps {
     bestScore?: number;
     par: number;
     onOpenSettings: () => void;
+    practice?: boolean;
+    beginner?: boolean;
+    eligible?: boolean;
+    resultLabel?: string;
+    completionMessage?: string;
 }
 
 export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({
-    isVisible, onNextLevel, hasNextLevel, successMessage, onRetry, keystrokes, bestScore, par, onOpenSettings,
+    isVisible, onNextLevel, hasNextLevel, successMessage, onRetry, keystrokes, bestScore, par, onOpenSettings, practice = false, beginner = false, eligible = true, resultLabel, completionMessage,
 }) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const primaryButtonRef = useRef<HTMLButtonElement>(null);
@@ -37,27 +42,29 @@ export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({
                 <p className="font-mono text-xs tracking-widest text-[#98c379]">LEVEL CLEAR</p>
                 <h2 className="mt-2 text-2xl font-semibold text-white">ステージクリア！</h2>
 
-                <dl aria-label="クリアスコア" className="mt-6 grid grid-cols-3 gap-2 rounded-lg border border-[#3e4451] bg-[#282c34] p-4">
+                {resultLabel && <p className="mt-2 text-sm text-[#98c379]">{beginner ? 'できました！' : resultLabel}</p>}
+                <dl aria-label="クリアスコア" className={`mt-6 grid ${beginner ? 'grid-cols-1' : practice ? 'grid-cols-2' : 'grid-cols-3'} gap-2 rounded-lg border border-[#3e4451] bg-[#282c34] p-4`}>
                     <div>
-                        <dt className="text-xs">今回の打鍵数</dt>
+                        <dt className="text-xs">{practice ? '今回の操作数' : '今回の打鍵数'}</dt>
                         <dd className="mt-2 font-mono text-3xl font-semibold text-[#98c379]">{keystrokes}</dd>
                     </div>
-                    <div>
+                    {!beginner && <div>
                         <dt className="text-xs">自己ベスト</dt>
                         <dd className="mt-2 font-mono text-3xl font-semibold text-white">{bestScore ?? '—'}</dd>
-                    </div>
-                    <div>
+                    </div>}
+                    {!practice && <div>
                         <dt className="text-xs">目安の打鍵数</dt>
                         <dd className="mt-2 font-mono text-3xl font-semibold text-[#abb2bf]">{par}</dd>
-                    </div>
+                    </div>}
                 </dl>
-                <p className="mt-3 text-xs text-[#abb2bf]">打鍵数は少ないほど高記録。目安を超えてもクリアです。</p>
+                {!practice && <p className="mt-3 text-xs text-[#abb2bf]">{eligible && keystrokes <= par ? '目安の打鍵数を達成！' : '目安を超えてもクリアです。'}</p>}
+                {!eligible && <p className="mt-3 text-xs">貼り付け・IME使用のため、ベスト記録の更新対象外です。</p>}
 
                 <div className="mt-5 flex items-center gap-3 text-left">
                     <img src="/vimmy.png" alt="Vimmy" className="h-16 w-16 shrink-0 object-contain" />
                     {successMessage && <p className="text-sm leading-relaxed">{successMessage}</p>}
                 </div>
-                {!hasNextLevel && <p className="mt-4 text-sm text-[#98c379]">すべてのステージをクリアしました！</p>}
+                {completionMessage && <p className="mt-4 text-sm text-[#98c379]">{completionMessage}</p>}
 
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                     <button ref={!hasNextLevel ? primaryButtonRef : undefined} onClick={onRetry}
