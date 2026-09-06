@@ -24,8 +24,8 @@ function Playback({ comparison }: { comparison: Comparison }) {
                 return <section key={route.label} aria-label={route.label} className="min-w-0 rounded-lg border border-[#3e4451] bg-[#181a1f] p-4">
                     <h3 className="text-sm font-medium">{route.label}</h3>
                     <div className="mt-3 flex items-baseline gap-2"><strong className="font-mono text-3xl text-[#98c379]">{index}</strong><span className="text-xs">打鍵 {finished ? '・完了' : ''}</span></div>
-                    <pre aria-label={`テキスト: ${frame.text}。カーソル: ${frame.cursor + 1}文字目`} className="mt-4 overflow-x-auto py-2 font-mono text-lg text-white">{Array.from(frame.text + ' ').map((char, i) => <span key={i} className={i === frame.cursor ? 'bg-[#abb2bf] text-[#181a1f] outline outline-1 outline-[#abb2bf]' : frame.changed.includes(i) ? 'bg-[#98c379]/20 text-[#98c379]' : ''}>{char}</span>)}</pre>
-                    <p className="mt-1 text-xs font-mono text-[#61afef]">{frame.mode}</p>
+                    <pre aria-label={`テキスト: ${frame.text}。カーソル: ${frame.cursor + 1}文字目`} className="mt-4 overflow-x-auto py-2 font-mono text-lg text-white">{Array.from(frame.text + ' ').map((char, i) => <span key={i} className={i === frame.cursor ? frame.mode === 'TEXT' ? 'border-l-2 border-[#abb2bf]' : 'bg-[#abb2bf] text-[#181a1f] outline outline-1 outline-[#abb2bf]' : frame.changed.includes(i) ? 'bg-[#98c379]/20 text-[#98c379]' : ''}>{char}</span>)}</pre>
+                    <p className="mt-1 text-xs font-mono text-[#61afef]">{frame.mode === 'TEXT' ? '\u00a0' : frame.mode}</p>
                     <div aria-label="入力キー履歴" className="mt-3 min-h-24 flex content-start flex-wrap gap-1">{route.frames.slice(1, index + 1).map((item, keyIndex) => <kbd key={keyIndex} className={`px-1.5 py-0.5 rounded text-xs border ${keyIndex === index - 1 ? 'border-[#e5c07b] text-[#e5c07b]' : 'border-[#3e4451] text-[#abb2bf]'}`}>{item.key}</kbd>)}</div>
                 </section>;
             })}
