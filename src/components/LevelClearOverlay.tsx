@@ -10,10 +10,11 @@ interface LevelClearOverlayProps {
     keystrokes: number;
     bestScore?: number;
     par: number;
+    onOpenSettings: () => void;
 }
 
 export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({
-    isVisible, onNextLevel, hasNextLevel, successMessage, onRetry, keystrokes, bestScore, par,
+    isVisible, onNextLevel, hasNextLevel, successMessage, onRetry, keystrokes, bestScore, par, onOpenSettings,
 }) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const primaryButtonRef = useRef<HTMLButtonElement>(null);
@@ -32,6 +33,7 @@ export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({
         <dialog ref={dialogRef} aria-label="ステージクリア" onCancel={(event) => event.preventDefault()}
             className="fixed inset-0 m-0 w-screen h-screen max-w-none max-h-none border-0 p-4 bg-black/60 backdrop-blur-sm z-50 open:flex items-center justify-center text-[#abb2bf]">
             <div className="w-full max-w-md max-h-full overflow-y-auto rounded-xl border border-[#3e4451] bg-[#21252b] p-6 shadow-xl text-center">
+                <button onClick={onOpenSettings} className="float-right text-xs px-2 py-1 rounded hover:bg-[#3e4451]">設定</button>
                 <p className="font-mono text-xs tracking-widest text-[#98c379]">LEVEL CLEAR</p>
                 <h2 className="mt-2 text-2xl font-semibold text-white">ステージクリア！</h2>
 

@@ -1,4 +1,4 @@
-import { RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
+import { RefreshCw, ChevronLeft, ChevronRight, Settings } from 'lucide-react';
 import { useVimGame } from './hooks/useVimGame';
 import { LevelSelector } from './components/LevelSelector';
 import { TargetArea } from './components/TargetArea';
@@ -10,8 +10,11 @@ import { CheatSheetModal } from './components/CheatSheetModal';
 import { LevelClearOverlay } from './components/LevelClearOverlay';
 import { levels } from './data/levels/index';
 import { useState } from 'react';
+import { Introduction } from './components/Introduction';
+import { SettingsModal } from './components/SettingsModal';
+import { hasSeenIntro, INTRO_KEY, resetAppData } from './game/preferences';
 
-const App = () => {
+const GameApp = ({ blocked, introductionOpen, onOpenSettings }: { blocked: boolean; introductionOpen: boolean; onOpenSettings: () => void }) => {
   const [isCheatSheetOpen, setIsCheatSheetOpen] = useState(false);
   const {
     currentLevel,
@@ -37,7 +40,7 @@ const App = () => {
 
   return (
     <>
-      {gameState === 'DIALOGUE' && (
+      {gameState === 'DIALOGUE' && !introductionOpen && (
         <DialogueScreen key={currentLevel.id} dialogue={currentLevel.introDialogue} onComplete={startPlaying} />
       )}
     {/* Existing layout retained while the development baseline is stabilized. */}
@@ -125,7 +128,7 @@ const App = () => {
             <div className="h-64 rounded bg-[#21252b] border border-[#181a1f] overflow-hidden shadow-lg relative">
               <EditorArea
                 key={editorSession}
-                disabled={gameState !== 'PLAYING' || isCheatSheetOpen}
+                disabled={blocked || gameState !== 'PLAYING' || isCheatSheetOpen}
                 initialContent={editorContent}
                 targetText={currentLevel.targetText}
                 onCodeChange={onCodeChange}
@@ -186,7 +189,8 @@ const App = () => {
         bestScore={bestScores[currentLevel.id]}
         par={currentLevel.par}
         onRetry={resetLevel}
-        isVisible={isCleared}
+        onOpenSettings={onOpenSettings}
+        isVisible={isCleared && !introductionOpen}
         onNextLevel={() => {
           nextLevel();
         }}
@@ -194,6 +198,37 @@ const App = () => {
         successMessage={characterMessage}
       />
     </div>
+    </>
+  );
+};
+
+const App = () => {
+  const [showIntro, setShowIntro] = useState(() => {
+    try { return !hasSeenIntro(localStorage); } catch { return true; }
+  });
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [session, setSession] = useState(0);
+  const finishIntro = () => {
+    try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* Playable without persistence. */ }
+    setShowIntro(false);
+  };
+  const reset = () => {
+    resetAppData(localStorage);
+    setSettingsOpen(false);
+    setShowIntro(true);
+    setSession(value => value + 1);
+  };
+  return (
+    <>
+      <div hidden={showIntro} inert={showIntro || settingsOpen}>
+        <GameApp key={session} blocked={showIntro || settingsOpen} introductionOpen={showIntro} onOpenSettings={() => setSettingsOpen(true)} />
+      </div>
+      {showIntro && <Introduction onComplete={finishIntro} />}
+      <button onClick={() => setSettingsOpen(true)} title="設定" aria-label="設定を開く"
+        className="fixed top-3 right-3 z-40 h-9 w-9 flex items-center justify-center rounded-md border border-[#3e4451] bg-[#21252b] text-[#abb2bf] hover:bg-[#3e4451]">
+        <Settings size={18} />
+      </button>
+      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} onReplayIntro={() => { setSettingsOpen(false); setShowIntro(true); }} onReset={reset} />}
     </>
   );
 };

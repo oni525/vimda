@@ -3,6 +3,7 @@
 Vimを全く知らない人が、Key Golfを通じてテキスト編集を段階的に学ぶブラウザ教材です。キャラクターによる案内とレベル制を中心に改善しています。
 
 - 方針: [PROJECT_DIRECTION.md](PROJECT_DIRECTION.md)
+- ストーリー・導入・設定: [docs/STORY_AND_ONBOARDING.md](docs/STORY_AND_ONBOARDING.md)
 - カリキュラム詳細設計（全52レベル）: [docs/CURRICULUM_SPEC.md](docs/CURRICULUM_SPEC.md)
 - カリキュラム設計計画: [docs/CURRICULUM_PLAN.md](docs/CURRICULUM_PLAN.md)
 - 現状調査と検証記録: [docs/BASELINE_AUDIT.md](docs/BASELINE_AUDIT.md)
@@ -56,11 +57,14 @@ Dockerの構成検証は実施済みですが、コンテナ内での起動・�
 
 進捗はブラウザのlocalStorageに保存します。ホスト名・ポートが異なると別の保存領域になるため、普段は同じURLを使用してください。
 
-初回体験を確認したい場合は、別のブラウザプロファイルを使ってください。自分の進捗を消してよい場合のみ、開発者ツールで次を実行します（他のキーは削除しません）。
+画面右上の設定から、導入の再表示と学習データの初期化ができます。クリア画面にも設定ボタンがあります。初期化は確認後に自己ベスト・解放状況・導入閲覧記録を削除し、最初の導入から再開します。
+
+初回体験を進捗を残して確認したい場合は、別のブラウザプロファイルを使ってください。開発者ツールで初期化する場合は次を実行します（他のキーは削除しません）。
 
 ```js
 localStorage.removeItem('vimGolfBestScores');
 localStorage.removeItem('vimGolfUnlockedLevels');
+localStorage.removeItem('vimGolfIntroSeen');
 location.reload();
 ```
 
