@@ -139,17 +139,17 @@ const App = () => {
 
         {/* Minimal Footer / Status */}
         <footer className="flex items-center justify-between border-t border-[#3e4451] pt-6 mt-4">
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2">
             <button
               onClick={replayDialogue}
-              className="px-14 py-5 text-2xl font-black tracking-wide text-[#282c34] bg-[#abb2bf] border-4 border-[#abb2bf] rounded-full hover:bg-[#c8ccd4] hover:border-[#c8ccd4] transition-all shadow-xl flex items-center gap-2 hover:scale-105 active:scale-95"
+              className="h-9 px-3 text-sm font-medium text-[#abb2bf] bg-[#2c313a] border border-[#3e4451] rounded-md hover:bg-[#3e4451] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#61afef]"
             >
               Show Instructions
             </button>
 
             <button
               onClick={() => setIsCheatSheetOpen(true)}
-              className="w-16 h-16 flex items-center justify-center text-3xl font-black text-[#282c34] bg-[#98c379] border-4 border-[#98c379] rounded-full hover:bg-[#b5e495] hover:border-[#b5e495] transition-all shadow-xl hover:scale-105 active:scale-95"
+              className="w-9 h-9 flex items-center justify-center text-base font-semibold text-[#98c379] bg-[#2c313a] border border-[#3e4451] rounded-md hover:bg-[#3e4451] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#61afef]"
               title="Vim Command Dictionary"
             >
               ?

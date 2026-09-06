@@ -65,7 +65,7 @@ export const LevelClearOverlay: FC<LevelClearOverlayProps> = ({ isVisible, onNex
                     <button
                         autoFocus
                         onClick={onNextLevel}
-                        className="px-40 py-16 text-6xl font-black tracking-wide text-[#282c34] bg-[#abb2bf] border-4 border-[#abb2bf] rounded-full hover:bg-[#98c379] hover:border-[#98c379] hover:text-[#181a1f] transition-all duration-150 shadow-2xl hover:shadow-[0_0_60px_rgba(152,195,121,0.8)] flex items-center justify-center gap-2 hover:scale-110 active:scale-95 animate-in fade-in zoom-in"
+                        className="h-11 px-6 text-base font-semibold text-[#282c34] bg-[#98c379] border border-[#98c379] rounded-md hover:bg-[#b5d69e] hover:border-[#b5d69e] transition-colors duration-150 shadow-sm flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#98c379]"
                         style={{ animationDelay: '500ms', animationFillMode: 'both' }}
                     >
                         次のステージへ
