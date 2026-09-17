@@ -3,7 +3,7 @@ import CodeMirror from '@uiw/react-codemirror';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { vim, getCM, Vim } from '@replit/codemirror-vim';
-import { vscodeDark } from '../themes/vscode-dark';
+import { vscodeDark } from '../../shared/editor/vscode-dark';
 import type { Checkpoint, Lesson, Mode, Observation, Snapshot } from './types';
 
 interface Props { lesson: Lesson; disabled: boolean; target?: Checkpoint; onObserve: (event: Observation) => void }

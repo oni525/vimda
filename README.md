@@ -2,14 +2,25 @@
 
 Vimを全く知らない人が、Key Golfを通じてテキスト編集を段階的に学ぶブラウザ教材です。キャラクターによる案内とレベル制を中心に改善しています。
 
-- 方針: [PROJECT_DIRECTION.md](PROJECT_DIRECTION.md)
+- 方針: [PROJECT_DIRECTION.md](docs/PROJECT_DIRECTION.md)
 - ストーリー・導入・設定: [docs/STORY_AND_ONBOARDING.md](docs/STORY_AND_ONBOARDING.md)
 - カリキュラム詳細設計（全52レベル）: [docs/CURRICULUM_SPEC.md](docs/CURRICULUM_SPEC.md)
 - カリキュラム実装・検証記録: [docs/CURRICULUM_IMPLEMENTATION.md](docs/CURRICULUM_IMPLEMENTATION.md)
 - カリキュラム設計計画: [docs/CURRICULUM_PLAN.md](docs/CURRICULUM_PLAN.md)
 - 現状調査と検証記録: [docs/BASELINE_AUDIT.md](docs/BASELINE_AUDIT.md)
-- 旧実装の引き継ぎ資料: [HANDOVER.md](HANDOVER.md)
+- 旧実装の引き継ぎ資料: [HANDOVER.md](docs/archive/HANDOVER.md)
 - 改変前の保存点: Gitタグ `ver0.0`
+
+## 構成
+
+- `src/features/curriculum/`: 教材画面・判定・進行。`data/` に章別の52課題。
+- `src/features/onboarding/`: 導入と操作比較デモ。
+- `src/features/settings/`: 設定と学習データの初期化。
+- `src/shared/`: エディタのテーマと音声。
+- `tests/`: 現行機能の回帰テスト。
+- `docs/`: 設計・検証記録。[構成と変更方針](docs/ARCHITECTURE.md)、[TODO](docs/TODO.md)。
+- `archive/legacy/`: 旧16ステージの実装とテスト。
+- `scripts/experiments/`: 過去のAPI調査スクリプト。
 
 ## ローカル開発（標準）
 
@@ -72,6 +83,6 @@ localStorage.removeItem('vimGolfCurriculum.v1');
 location.reload();
 ```
 
-手動で確認する基本操作は調査記録にまとめています。ルートの `test-vim*.cjs` / `test-vim.js` / `test-uiw.cjs` は旧API調査用で、`npm run test` の対象ではありません。
+手動で確認する基本操作は調査記録にまとめています。`scripts/experiments/` のスクリプト は旧API調査用で、`npm run test` の対象ではありません。
 
 比較デモの入力列は、`vim`が利用できる環境ではヘッドレスVimでも検証します。Vimがない環境ではその4件だけスキップし、アプリの実行にはVimのインストールを必要としません。

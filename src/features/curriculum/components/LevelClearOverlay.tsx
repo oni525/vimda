@@ -1,5 +1,5 @@
 import { type FC, useEffect, useRef } from 'react';
-import { soundEngine } from '../utils/sound';
+import { soundEngine } from '../../../shared/audio/sound';
 
 interface LevelClearOverlayProps {
     isVisible: boolean;

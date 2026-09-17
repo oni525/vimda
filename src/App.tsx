@@ -1,9 +1,9 @@
 import { Settings } from 'lucide-react';
 import { useState } from 'react';
-import { Introduction } from './components/Introduction';
-import { SettingsModal } from './components/SettingsModal';
-import { hasSeenIntro, INTRO_KEY, resetAppData } from './game/preferences';
-import { CurriculumGame } from './curriculum/CurriculumGame';
+import { Introduction } from './features/onboarding/Introduction';
+import { SettingsModal } from './features/settings/SettingsModal';
+import { hasSeenIntro, INTRO_KEY, resetAppData } from './features/settings/preferences';
+import { CurriculumGame } from './features/curriculum/CurriculumGame';
 
 const App = () => {
   const [showIntro, setShowIntro] = useState(() => {

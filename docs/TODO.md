@@ -19,4 +19,4 @@
 - [ ] 狭い画面と日本語IME・貼り付けの実機検証を拡充
 - [ ] 操作音と達成演出の調整
 
-実装・検証の詳細: [docs/CURRICULUM_IMPLEMENTATION.md](docs/CURRICULUM_IMPLEMENTATION.md)
+実装・検証の詳細: [docs/CURRICULUM_IMPLEMENTATION.md](CURRICULUM_IMPLEMENTATION.md)

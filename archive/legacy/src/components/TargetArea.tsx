@@ -2,7 +2,7 @@ import { type FC } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { cpp } from '@codemirror/lang-cpp';
 import { EditorView } from '@codemirror/view';
-import { vscodeDark } from '../themes/vscode-dark';
+import { vscodeDark } from '../../../../src/shared/editor/vscode-dark';
 
 interface TargetAreaProps {
     targetText: string;

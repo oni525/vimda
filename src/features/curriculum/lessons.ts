@@ -1,0 +1,26 @@
+import type { Lesson } from './types.ts';
+import { chapter01 } from './data/01-input.ts';
+import { chapter02 } from './data/02-movement.ts';
+import { chapter03 } from './data/03-correction.ts';
+import { chapter04 } from './data/04-word-motion.ts';
+import { chapter05 } from './data/05-insertion.ts';
+import { chapter06 } from './data/06-selection.ts';
+import { chapter07 } from './data/07-operators.ts';
+import { chapter08 } from './data/08-text-objects.ts';
+import { chapter09 } from './data/09-search.ts';
+import { chapter10 } from './data/10-formatting.ts';
+import { chapter11 } from './data/11-golf.ts';
+
+export const lessons: Lesson[] = [
+    ...chapter01,
+    ...chapter02,
+    ...chapter03,
+    ...chapter04,
+    ...chapter05,
+    ...chapter06,
+    ...chapter07,
+    ...chapter08,
+    ...chapter09,
+    ...chapter10,
+    ...chapter11
+];

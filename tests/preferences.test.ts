@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { APP_STORAGE_KEYS, hasSeenIntro, INTRO_KEY, resetAppData } from '../src/game/preferences.ts';
+import { APP_STORAGE_KEYS, hasSeenIntro, INTRO_KEY, resetAppData } from '../src/features/settings/preferences.ts';
 
 test('initialization removes all owned data, preserves unrelated data and restores first visit', () => {
     const data = new Map<string, string>(APP_STORAGE_KEYS.map(key => [key, '1']));

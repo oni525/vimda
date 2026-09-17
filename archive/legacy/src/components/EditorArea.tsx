@@ -1,7 +1,7 @@
 import { type FC, useMemo, useState, useRef, useEffect } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { cpp } from '@codemirror/lang-cpp';
-import { vscodeDark } from '../themes/vscode-dark';
+import { vscodeDark } from '../../../../src/shared/editor/vscode-dark';
 import { vim, getCM } from '@replit/codemirror-vim';
 import { EditorView, Decoration, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { RangeSetBuilder } from '@codemirror/state';

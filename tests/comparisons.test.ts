@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { comparisons } from '../src/data/comparisons.ts';
+import { comparisons } from '../src/features/onboarding/comparisons.ts';
 
 const vimAvailable = spawnSync('vim', ['--version']).status === 0;
 for (const comparison of comparisons) {

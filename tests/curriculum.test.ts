@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lessons } from '../src/curriculum/lessons.ts';
-import { advance, startAttempt, saveCompletion, readCurriculum, isUnlocked, PROGRESS_KEY } from '../src/curriculum/engine.ts';
-import type { Observation } from '../src/curriculum/types.ts';
+import { lessons } from '../src/features/curriculum/lessons.ts';
+import { advance, startAttempt, saveCompletion, readCurriculum, isUnlocked, PROGRESS_KEY } from '../src/features/curriculum/engine.ts';
+import type { Observation } from '../src/features/curriculum/types.ts';
 
 const event = (index: number, patch: Partial<Observation> = {}): Observation => ({
     ...lessons[index].initialState, commands: [], keyCount: 1, externalInput: false, ...patch,

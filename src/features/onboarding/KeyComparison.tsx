@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { comparisons, type Comparison } from '../data/comparisons';
+import { comparisons, type Comparison } from './comparisons';
 
 const buttonClass = 'h-9 px-3 rounded-md border border-[#3e4451] text-sm hover:bg-[#3e4451] disabled:opacity-40';
 

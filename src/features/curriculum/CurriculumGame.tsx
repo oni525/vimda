@@ -1,40 +1,19 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useState } from 'react';
+import { useCurriculum } from './useCurriculum';
 import { lessons } from './lessons';
-import { advance, isUnlocked, readCurriculum, saveCompletion, startAttempt, PROGRESS_KEY, type Progress } from './engine';
-import type { Observation } from './types';
+import { isUnlocked } from './engine';
 import { LessonEditor } from './LessonEditor';
-import { CharacterGuide } from '../components/CharacterGuide';
-import { CheatSheetModal } from '../components/CheatSheetModal';
-import { LevelClearOverlay } from '../components/LevelClearOverlay';
+import { CharacterGuide } from './components/CharacterGuide';
+import { CheatSheetModal } from './components/CheatSheetModal';
+import { LevelClearOverlay } from './components/LevelClearOverlay';
 
 const chapterStories = ['Vimmyへの短い返事を書こう。', 'メモの目印をたどってみよう。', '間違ったメモも、直して戻せるよ。', '必要な言葉への近道を見つけよう。', 'メモに続きを書き足そう。', '散らばったメモを並べよう。', 'まとまった編集で片付けよう。', '名前や中身を入れ替えよう。', '長いメモから言葉を探そう。', '読みやすい手順書に仕上げよう。', '自分の手で編集を完結しよう。'];
-function initialize() {
-    let progress: Progress = {};
-    try { progress = readCurriculum(localStorage, lessons); } catch { /* no persistence */ }
-    const next = lessons.findIndex(lesson => !progress[lesson.id]?.completed && isUnlocked(lesson, progress));
-    const index = Math.max(0, next);
-    return { index, progress, attempt: startAttempt(lessons[index], progress), session: 0 };
-}
-type State = ReturnType<typeof initialize>;
-type Action = { type: 'observe'; event: Observation } | { type: 'select'; index: number } | { type: 'reset' } | { type: 'hint' };
-function reducer(state: State, action: Action): State {
-    const lesson = lessons[state.index];
-    if (action.type === 'observe') {
-        const attempt = advance(lesson, state.attempt, action.event);
-        return { ...state, attempt, progress: attempt.cleared ? saveCompletion(lesson, attempt, state.progress) : state.progress };
-    }
-    if (action.type === 'hint') return { ...state, attempt: { ...state.attempt, hint: Math.min(3, state.attempt.hint + 1) } };
-    const index = action.type === 'reset' ? state.index : action.index;
-    if (!lessons[index] || !isUnlocked(lessons[index], state.progress)) return state;
-    return { ...state, index, session: state.session + 1, attempt: startAttempt(lessons[index], state.progress) };
-}
 const button = 'h-9 px-3 text-sm border border-[#3e4451] rounded-md hover:bg-[#3e4451] disabled:opacity-40';
 
 export function CurriculumGame({ blocked, introductionOpen, onOpenSettings }: { blocked: boolean; introductionOpen: boolean; onOpenSettings: () => void }) {
-    const [state, dispatch] = useReducer(reducer, undefined, initialize);
+    const { state, dispatch, saved } = useCurriculum();
     const [dictionary, setDictionary] = useState(false);
     const [showAdvice, setShowAdvice] = useState(false);
-    const [saved, setSaved] = useState(true);
     const lesson = lessons[state.index];
     const attempt = state.attempt;
     const point = lesson.checkpoints[Math.min(attempt.checkpoint, lesson.checkpoints.length - 1)];
@@ -42,15 +21,6 @@ export function CurriculumGame({ blocked, introductionOpen, onOpenSettings }: { 
     const missing = lesson.completion.requiredCommands.filter(command => !attempt.commands.includes(command));
     const next = state.index + 1;
     const canNext = !!lessons[next] && isUnlocked(lessons[next], state.progress);
-    useEffect(() => {
-        let active = true;
-        Promise.resolve().then(() => {
-            if (!active) return;
-            try { localStorage.setItem(PROGRESS_KEY, JSON.stringify({ schema: 1, records: state.progress })); setSaved(true); }
-            catch { setSaved(false); }
-        });
-        return () => { active = false; };
-    }, [state.progress]);
     const navigate = (index: number) => { setShowAdvice(false); dispatch({ type: 'select', index }); };
     const review = lessons.find(item => item.kind === 'review' && state.progress[item.id]?.hintsUsed && item.id !== lesson.id);
     return <div className="min-h-screen bg-[#282c34] text-[#abb2bf] px-4 pt-14 pb-44">
