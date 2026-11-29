@@ -28,13 +28,15 @@ export const chapter02: Lesson[] = [
         "text": "a.b.c",
         "cursor": 4,
         "mode": "NORMAL",
-        "label": "1行目・5文字目へ移動"
+        "label": "1行目・5文字目へ移動",
+        "guidance": {"tip": "右へ2文字進もう。", "keys": "ll"}
       },
       {
         "text": "a.b.c",
         "cursor": 0,
         "mode": "NORMAL",
-        "label": "1行目・1文字目へ移動"
+        "label": "1行目・1文字目へ移動",
+        "guidance": {"tip": "今いる右端から、左端まで戻ろう。", "keys": "hhhh"}
       }
     ],
     "completion": {
@@ -43,13 +45,13 @@ export const chapter02: Lesson[] = [
         "h"
       ]
     },
-    "intro": "lは右、hは左。まず右端のcへ、そのあと左端のaへ戻ろう。",
+    "intro": "`l`（小文字のエル）は右、`h` は左へ動くよ。まず右端のcへ移動して、そのあと左端のaへ戻ろう。",
     "hints": [
       "1行目・5文字目へ移動",
-      "右へ2回、左へ4回。目印は現在の課題だけを表示する。",
+      "右へ2回なら `l`、左へ4回なら `h` を使おう。",
       "llhhhh"
     ],
-    "feedback": "左右の目印へ移動できたね。",
+    "feedback": "左右の移動で、右端と左端の目印に着けたね。",
     "referenceSolutions": [
       "llhhhh"
     ],
@@ -82,13 +84,15 @@ export const chapter02: Lesson[] = [
         "text": "A\nB\nC",
         "cursor": 4,
         "mode": "NORMAL",
-        "label": "3行目・1文字目へ移動"
+        "label": "3行目・1文字目へ移動",
+        "guidance": {"tip": "下へ2行移動しよう。", "keys": "jj"}
       },
       {
         "text": "A\nB\nC",
         "cursor": 0,
         "mode": "NORMAL",
-        "label": "1行目・1文字目へ移動"
+        "label": "1行目・1文字目へ移動",
+        "guidance": {"tip": "Aの行まで上に戻ろう。", "keys": "kk"}
       }
     ],
     "completion": {
@@ -97,13 +101,13 @@ export const chapter02: Lesson[] = [
         "k"
       ]
     },
-    "intro": "jは下、kは上。Cへ降りてからAへ戻ろう。",
+    "intro": "`j` は下、`k` は上へ動くよ。Cの行へ降りてから、Aの行へ戻ろう。",
     "hints": [
       "3行目・1文字目へ移動",
-      "jを2回、そのあとkを2回。",
+      "`j` を2回、そのあと `k` を2回押そう。",
       "jjkk"
     ],
-    "feedback": "上下に移動して元の場所に戻れたね。",
+    "feedback": "上下に移動して、元の行まで戻れたね。",
     "referenceSolutions": [
       "jjkk"
     ],
@@ -133,25 +137,27 @@ export const chapter02: Lesson[] = [
         "text": "abc\ndef\nghi",
         "cursor": 10,
         "mode": "NORMAL",
-        "label": "3行目・3文字目へ移動"
+        "label": "3行目・3文字目へ移動",
+        "guidance": {"tip": "下に2行移動してから、右へ2文字進もう。", "keys": "jjll"}
       },
       {
         "text": "abc\ndef\nghi",
         "cursor": 5,
         "mode": "NORMAL",
-        "label": "2行目・2文字目へ移動"
+        "label": "2行目・2文字目へ移動",
+        "guidance": {"tip": "上に1行、左に1文字移動しよう。", "keys": "kh"}
       }
     ],
     "completion": {
       "requiredCommands": []
     },
-    "intro": "iの文字へ移動してから、真ん中のeへ行こう。まだ文字は変えないよ。",
+    "intro": "右下のiへ移動してから、真ん中のeへ行こう。まだ文字は変えないよ。",
     "hints": [
       "3行目・3文字目へ移動",
-      "上下はj/k、左右はh/l。文字iと入力キーiは別だよ。",
+      "上下は `j` / `k`、左右は `h` / `l` で動かせるよ。まずは3行目のiを目指そう。",
       "jjllkh"
     ],
-    "feedback": "方向を組み合わせて目印を巡れたね。",
+    "feedback": "上下左右の動きを組み合わせて、二つの目印へ移動できたね。",
     "referenceSolutions": [
       "jjllkh"
     ],
@@ -189,10 +195,10 @@ export const chapter02: Lesson[] = [
     "intro": "tの前にaを入れて、catにしよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "lでtへ移動してからiで入力。",
+      "`l` でtへ移動してから、`i` でaを入力して `Esc` で戻ろう。",
       "lia<Esc>"
     ],
-    "feedback": "移動して、必要な場所に入力できたね。",
+    "feedback": "目標の位置へ移動して、必要な文字を入れられたね。",
     "referenceSolutions": [
       "lia<Esc>"
     ],

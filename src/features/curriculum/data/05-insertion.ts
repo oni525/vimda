@@ -34,10 +34,10 @@ export const chapter05: Lesson[] = [
         "a"
       ]
     },
-    "intro": "aはカーソルの後ろから入力を始めるよ。末尾にtを足そう。",
+    "intro": "`a` はカーソルの後ろから入力を始めるよ。末尾に `t` を入力してNormalに戻ろう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "同じaでも、Normalでは命令、Insertでは入力文字になる。",
+      "今はカーソルが末尾のaの上にあるよ。`a` を押すと後ろから入力できるから、`t` を入力して `Esc` で戻ろう。",
       "at<Esc>"
     ],
     "feedback": "カーソルの後ろに文字を追加できたね。",
@@ -81,13 +81,13 @@ export const chapter05: Lesson[] = [
         "A"
       ]
     },
-    "intro": "Iは本文の先頭、Aは行末から入力を始めるよ。",
+    "intro": "`I` は本文の先頭、`A` は行末から入力を始めるよ。先頭にaと空白、行末に!を足そう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "Iでaと空白を追加し、Esc。Aで!を追加し、Esc。",
+      "`I` で `a` と `Space` を入力して `Esc`。続けて `A` で `!` を入力して `Esc` で戻ろう。",
       "Ia <Esc>A!<Esc>"
     ],
-    "feedback": "行頭と行末に必要な文字を追加できたね。",
+    "feedback": "行頭と行末から、必要な文字を追加できたね。",
     "referenceSolutions": [
       "Ia <Esc>A!<Esc>"
     ],
@@ -126,13 +126,13 @@ export const chapter05: Lesson[] = [
         "o"
       ]
     },
-    "intro": "oは現在行の下に新しい行を作って入力を始めるよ。",
+    "intro": "`o` は今いる行の下に新しい行を作って入力を始めるよ。間にgreenの行を追加しよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "Enterで既存行を割る必要はないよ。",
+      "`o` を押すと、今いる行の下に空行ができてすぐ入力できるよ。greenを打ったら `Esc` で戻ろう。",
       "ogreen<Esc>"
     ],
-    "feedback": "下に新しい行を作って入力できたね。",
+    "feedback": "下に新しい行を作って文字を入力できたね。",
     "referenceSolutions": [
       "ogreen<Esc>"
     ],
@@ -171,13 +171,13 @@ export const chapter05: Lesson[] = [
         "O"
       ]
     },
-    "intro": "大文字のOは現在行の上に新しい行を作るよ。",
+    "intro": "大文字の `O` は今いる行の上に新しい行を作って入力を始めるよ。上にredの行を追加しよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "Shift+oがO。",
+      "大文字の `O` は上、小文字の `o` は下に新しい行を作るよ。",
       "Ored<Esc>"
     ],
-    "feedback": "上に新しい行を作って入力できたね。",
+    "feedback": "上に新しい行を作って文字を入力できたね。",
     "referenceSolutions": [
       "Ored<Esc>"
     ],
@@ -215,10 +215,10 @@ export const chapter05: Lesson[] = [
     "intro": "行末にコロンを足して、下にreadの行を追加しよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "Aとoを使える。新しい行に入力し終えたらEsc。",
+      "行末への追記には `A`、下の新しい行の追加には `o` が使えるよ。入力し終えたら `Esc` で戻ろう。",
       "A:<Esc>oread<Esc>"
     ],
-    "feedback": "追記する位置を選んで、メモを書き足せたね。",
+    "feedback": "追記する場所を選んで、2行目のメモまで書き足せたね。",
     "referenceSolutions": [
       "A:<Esc>oread<Esc>"
     ],

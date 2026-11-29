@@ -34,13 +34,13 @@ export const chapter01: Lesson[] = [
         "Esc"
       ]
     },
-    "intro": "今は移動や編集を指示するNormalモードだよ。iで文字を入力するInsertモードに入り、aとスペースを入力して、Escで戻ろう。",
+    "intro": "`i` で文字を入力するInsertモードに切り替えよう。`a` と `Space` を入力したら、`Esc` でNormalに戻ろう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "i → a → Space → Esc",
+      "`i` → `a` → `Space` → `Esc`",
       "ia <Esc>"
     ],
-    "feedback": "入力を終えてNormalに戻れたね。",
+    "feedback": "先頭に文字を入力して、Normalに戻れたね。",
     "referenceSolutions": [
       "ia <Esc>"
     ],
@@ -75,13 +75,13 @@ export const chapter01: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "今度は自分で、先頭にaとスペースを足してみよう。最後はNormalに戻ろう。",
+    "intro": "今度は自分で、先頭にaとスペースを足してみよう。終わったらNormalに戻ろう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "入力を始めるキーはi。終わったらEsc。",
+      "入力を始めるキーは `i`。入力し終えたら `Esc` で戻ろう。",
       "ia <Esc>"
     ],
-    "feedback": "自分で入力の開始と終了を選べたね。",
+    "feedback": "自分の操作で文字を入力し、Normalに戻れたね。",
     "referenceSolutions": [
       "ia <Esc>"
     ],

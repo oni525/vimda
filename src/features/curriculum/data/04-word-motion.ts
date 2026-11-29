@@ -28,19 +28,22 @@ export const chapter04: Lesson[] = [
         "text": "red green blue",
         "cursor": 4,
         "mode": "NORMAL",
-        "label": "1行目・5文字目へ移動"
+        "label": "1行目・5文字目へ移動",
+        "guidance": {"tip": "greenの先頭へ進もう。", "keys": "w"}
       },
       {
         "text": "red green blue",
         "cursor": 10,
         "mode": "NORMAL",
-        "label": "1行目・11文字目へ移動"
+        "label": "1行目・11文字目へ移動",
+        "guidance": {"tip": "次はblueの先頭へ進もう。", "keys": "w"}
       },
       {
         "text": "red green blue",
         "cursor": 4,
         "mode": "NORMAL",
-        "label": "1行目・5文字目へ移動"
+        "label": "1行目・5文字目へ移動",
+        "guidance": {"tip": "一つ前の単語greenの先頭へ戻ろう。", "keys": "b"}
       }
     ],
     "completion": {
@@ -49,13 +52,13 @@ export const chapter04: Lesson[] = [
         "b"
       ]
     },
-    "intro": "wで次の単語の先頭、bで前の単語の先頭へ移動しよう。",
+    "intro": "`w` で次の単語の先頭、`b` で前の単語の先頭へ移動するよ。green、blueの順に進んでから、greenへ戻ろう。",
     "hints": [
       "1行目・5文字目へ移動",
-      "green → blue → green。",
+      "green → blue → green。単語移動の `w` と `b` を使おう。",
       "wwb"
     ],
-    "feedback": "単語の先頭を行き来できたね。",
+    "feedback": "単語の先頭どうしを前後に行き来できたね。",
     "referenceSolutions": [
       "wwb"
     ],
@@ -87,13 +90,15 @@ export const chapter04: Lesson[] = [
         "text": "red blue",
         "cursor": 2,
         "mode": "NORMAL",
-        "label": "1行目・3文字目へ移動"
+        "label": "1行目・3文字目へ移動",
+        "guidance": {"tip": "redの末尾へ進もう。", "keys": "e"}
       },
       {
         "text": "red blue",
         "cursor": 7,
         "mode": "NORMAL",
-        "label": "1行目・8文字目へ移動"
+        "label": "1行目・8文字目へ移動",
+        "guidance": {"tip": "もう一度 `e` を押すと、blueの末尾へ進むよ。", "keys": "e"}
       }
     ],
     "completion": {
@@ -101,13 +106,13 @@ export const chapter04: Lesson[] = [
         "e"
       ]
     },
-    "intro": "eは単語の末尾に移動するよ。redの末尾、そのあとblueの末尾へ進もう。",
+    "intro": "`e` は単語の末尾に移動するよ。redの末尾、そのあとblueの末尾へ進もう。",
     "hints": [
       "1行目・3文字目へ移動",
-      "末尾にいるときのeは次の単語の末尾へ進む。",
+      "単語の末尾にいるときに `e` を押すと、次の単語の末尾へ進むよ。",
       "ee"
     ],
-    "feedback": "単語の末尾を目印に移動できたね。",
+    "feedback": "単語の末尾へ順に移動できたね。",
     "referenceSolutions": [
       "ee"
     ],
@@ -141,19 +146,22 @@ export const chapter04: Lesson[] = [
         "text": "  red blue",
         "cursor": 0,
         "mode": "NORMAL",
-        "label": "1行目・1文字目へ移動"
+        "label": "1行目・1文字目へ移動",
+        "guidance": {"tip": "空白も含めた行の先頭へ移動しよう。", "keys": "0"}
       },
       {
         "text": "  red blue",
         "cursor": 2,
         "mode": "NORMAL",
-        "label": "1行目・3文字目へ移動"
+        "label": "1行目・3文字目へ移動",
+        "guidance": {"tip": "先頭の空白を飛ばした、本文の先頭へ進もう。", "keys": "^"}
       },
       {
         "text": "  red blue",
         "cursor": 9,
         "mode": "NORMAL",
-        "label": "1行目・10文字目へ移動"
+        "label": "1行目・10文字目へ移動",
+        "guidance": {"tip": "行の最後の文字へ進もう。", "keys": "$"}
       }
     ],
     "completion": {
@@ -163,10 +171,10 @@ export const chapter04: Lesson[] = [
         "$"
       ]
     },
-    "intro": "0は行の最初、^は空白を除いた最初、$は行の最後だよ。",
+    "intro": "`0` は行の先頭、`^` は空白を除いた先頭、`$` は行末へ移動するよ。この順に端から端へ動かしてみよう。",
     "hints": [
       "1行目・1文字目へ移動",
-      "空白2文字も行の一部。0と^の位置の違いを見よう。",
+      "先頭の空白2文字も含むのが `0`、飛ばして文字の先頭に止まるのが `^` だよ。",
       "0^$"
     ],
     "feedback": "行頭・本文の先頭・行末を使い分けられたね。",
@@ -207,10 +215,10 @@ export const chapter04: Lesson[] = [
     "intro": "2つ目の単語の誤字を直そう。単語移動と一文字置換を組み合わせられるよ。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "wでblueの先頭へ。xの位置まで移動してru。",
+      "`w` で2つ目の単語の先頭へ移り、xの位置で `r`、`u` の順に押そう。",
       "wllru"
     ],
-    "feedback": "目的の単語まで移動して、一文字を直せたね。",
+    "feedback": "離れた単語まで移動して、誤字の一文字を直せたね。",
     "referenceSolutions": [
       "wllru"
     ],

@@ -18,7 +18,8 @@ export function readCurriculum(storage: Pick<Storage, 'getItem'>, lessons: Lesso
     } catch { return {}; }
 }
 export function isUnlocked(lesson: Lesson, progress: Progress): boolean {
-    return lesson.prerequisites.every(id => progress[id]?.completed);
+    const record = progress[lesson.id];
+    return (record?.completed === true && record.revision === lesson.revision) || lesson.prerequisites.every(id => progress[id]?.completed);
 }
 export function matches(point: Checkpoint, state: Snapshot): boolean {
     return (point.text === undefined || point.text === state.text)
@@ -32,6 +33,7 @@ export interface Attempt {
     checkpoint: number;
     commands: string[];
     keystrokes: number;
+    keyHistory: string[];
     hint: number;
     externalInput: boolean;
     cleared: boolean;
@@ -39,7 +41,7 @@ export interface Attempt {
     firstClear: boolean;
 }
 export function startAttempt(lesson: Lesson, progress: Progress): Attempt {
-    return { snapshot: lesson.initialState, checkpoint: 0, commands: [], keystrokes: 0, hint: 0, externalInput: false, cleared: false,
+    return { snapshot: lesson.initialState, checkpoint: 0, commands: [], keystrokes: 0, keyHistory: [], hint: 0, externalInput: false, cleared: false,
         previousBest: progress[lesson.id]?.best, firstClear: !progress[lesson.id]?.completed };
 }
 export function advance(lesson: Lesson, attempt: Attempt, event: Observation): Attempt {
@@ -48,7 +50,8 @@ export function advance(lesson: Lesson, attempt: Attempt, event: Observation): A
     const checkpoint = attempt.checkpoint + (lesson.checkpoints[attempt.checkpoint] && matches(lesson.checkpoints[attempt.checkpoint], event) ? 1 : 0);
     const cleared = checkpoint === lesson.checkpoints.length && matches(lesson.checkpoints[lesson.checkpoints.length - 1], event)
         && lesson.completion.requiredCommands.every(command => commands.includes(command));
-    return { ...attempt, snapshot: event, checkpoint, commands, keystrokes: attempt.keystrokes + event.keyCount,
+    return { ...attempt, snapshot: event, checkpoint, commands, keystrokes: attempt.keystrokes + event.keys.length,
+        keyHistory: event.keys.length ? [...attempt.keyHistory, ...event.keys] : attempt.keyHistory,
         externalInput: attempt.externalInput || event.externalInput, cleared };
 }
 export function saveCompletion(lesson: Lesson, attempt: Attempt, progress: Progress): Progress {

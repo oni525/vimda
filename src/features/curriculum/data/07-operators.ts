@@ -34,13 +34,13 @@ export const chapter07: Lesson[] = [
         "dw"
       ]
     },
-    "intro": "dは削除の操作。続けてwを押すと、次の単語の先頭までを削除するよ。",
+    "intro": "`d` は削除の操作。続けて `w` を押すと、次の単語の先頭までを削除するよ。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "dだけでは待機中。wで範囲が決まる。Escで待機をやめられる。",
+      "`d` を押しただけでは実行待ちの状態だよ。続けて `w` を押すと範囲が決まって削除される。やめたいときは `Esc` を押そう。",
       "dw"
     ],
-    "feedback": "削除と単語移動を組み合わせられたね。",
+    "feedback": "削除と単語移動を組み合わせて、空白ごと消せたね。",
     "referenceSolutions": [
       "dw"
     ],
@@ -79,13 +79,13 @@ export const chapter07: Lesson[] = [
         "ce"
       ]
     },
-    "intro": "cとeで、今いる位置から単語末尾までを書き換えよう。",
+    "intro": "`c` と `e` を押すと、今いる位置から単語の末尾までを消して入力を始められるよ。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "cは変更、eは末尾まで。cwの特殊な挙動はここでは持ち込まない。",
+      "`c` は変更、`e` は単語の末尾までを指すよ。`c`、`e` のあとbigを入力して `Esc` で戻ろう。",
       "cebig<Esc>"
     ],
-    "feedback": "単語の末尾までを新しい言葉に変更できたね。",
+    "feedback": "単語の末尾までを消して、新しい言葉に書き換えられたね。",
     "referenceSolutions": [
       "cebig<Esc>"
     ],
@@ -118,12 +118,14 @@ export const chapter07: Lesson[] = [
       {
         "text": "A\nB",
         "mode": "NORMAL",
-        "label": "文章を「A\nB」にする"
+        "label": "Xの行を消して2行にする",
+        "guidance": {"tip": "Xの行で `d` を2回押して、行ごと削除しよう。", "keys": "dd"}
       },
       {
         "text": "A\nB\nB",
         "mode": "NORMAL",
-        "label": "文章を「A\nB\nB」にする"
+        "label": "Bの行を複製して3行にする",
+        "guidance": {"tip": "今いるBの行で `y` を2回押してコピーし、`p` で下に貼り付けよう。", "keys": "yyp"}
       }
     ],
     "completion": {
@@ -133,10 +135,10 @@ export const chapter07: Lesson[] = [
         "p"
       ]
     },
-    "intro": "ddでXの行を削除。次にyyでBの行をコピーし、pで複製しよう。",
+    "intro": "`d` を2回押してXの行を削除しよう。次に `y` を2回押してBの行をコピーし、`p` で複製しよう。",
     "hints": [
-      "文章を「A\nB」にする",
-      "同じ操作キーを2回押すと一行が対象になる。各キーは順に押す。",
+      "Xの行を消して2行にする",
+      "同じ操作キーを2回続けて押すと、今いる1行全体が対象になるよ。",
       "ddyyp"
     ],
     "feedback": "削除・コピー・貼り付けを行単位で使えたね。",
@@ -178,13 +180,13 @@ export const chapter07: Lesson[] = [
         "cc"
       ]
     },
-    "intro": "ccで現在行の内容を書き換えよう。",
+    "intro": "`c` を2回押して、今いる行の内容を丸ごと書き換えよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "行の途中からでも一行を変更できる。",
+      "カーソルが行の途中にあっても、`c` を2回押せばその行全体を消して入力を始められるよ。",
       "ccnew text<Esc>"
     ],
-    "feedback": "一行の内容をまとめて書き換えられたね。",
+    "feedback": "今いる行の内容をまとめて書き換えられたね。",
     "referenceSolutions": [
       "ccnew text<Esc>"
     ],
@@ -217,12 +219,14 @@ export const chapter07: Lesson[] = [
         "text": "A\nX\nY\nB",
         "cursor": 4,
         "mode": "NORMAL",
-        "label": "3行目・1文字目へ移動"
+        "label": "3行目・1文字目へ移動",
+        "guidance": {"tip": "数字を先に押してから `j` を押すと、その行数だけ下へ移動できるよ。", "keys": "2j"}
       },
       {
         "text": "A\nB",
         "mode": "NORMAL",
-        "label": "文章を「A\nB」にする"
+        "label": "XとYを消して2行にする",
+        "guidance": {"tip": "`k` でXの行に戻り、`2`、`d`、`d` でXとYをまとめて削除しよう。", "keys": "k2dd"}
       }
     ],
     "completion": {
@@ -231,13 +235,13 @@ export const chapter07: Lesson[] = [
         "countDelete"
       ]
     },
-    "intro": "2jで2行下へ移動し、kでXへ戻ろう。2ddで2行をまとめて削除しよう。",
+    "intro": "`2`、`j` の順に押して2行下へ移動し、`k` でXへ戻ろう。`2`、`d`、`d` の順に押すと2行をまとめて削除できるよ。",
     "hints": [
       "3行目・1文字目へ移動",
-      "数字は次の操作の回数。移動と編集の両方に付けられる。",
+      "数字は次の操作の回数だよ。移動にも削除にも付けられる。",
       "2jk2dd"
     ],
-    "feedback": "回数を付けて、移動と削除をまとめられたね。",
+    "feedback": "回数を指定して、複数行の移動と削除をまとめられたね。",
     "referenceSolutions": [
       "2jk2dd"
     ],
@@ -275,10 +279,10 @@ export const chapter07: Lesson[] = [
     "intro": "先頭の単語を書き換え、不要な2行目を消そう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "ceで単語末尾まで変更し、jddで次の行を消す。",
+      "1行目の単語は変更と移動の組み合わせで書き換え、2行目は1行削除で消してみよう。",
       "cebig<Esc>jdd"
     ],
-    "feedback": "単語の変更と行の削除を組み合わせられたね。",
+    "feedback": "単語の書き換えと行の削除を組み合わせて直せたね。",
     "referenceSolutions": [
       "cebig<Esc>jdd"
     ],

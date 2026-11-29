@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCurriculum, reduceCurriculum } from '../src/features/curriculum/state.ts';
-import { lessons } from '../src/features/curriculum/lessons.ts';
+import { createCurriculum, nextStage, reduceCurriculum } from '../src/features/curriculum/state.ts';
+import { allLessons, courses, lessons } from '../src/features/curriculum/lessons.ts';
+import { PROGRESS_KEY, readCurriculum } from '../src/features/curriculum/engine.ts';
 
 test('curriculum resumes first unlocked incomplete lesson and rejects locked navigation', () => {
     const initial = createCurriculum();
@@ -16,14 +17,49 @@ test('curriculum completion records hints and score; reset isolates the next att
     assert.equal(state.attempt.hint, 3);
     state = reduceCurriculum(state, { type: 'observe', event: {
         text: 'a cat', cursor: 1, mode: 'NORMAL', selection: null,
-        commands: ['i', 'Esc'], keyCount: 4, externalInput: false,
+        commands: ['i', 'Esc'], keys: ['i', 'a', ' ', 'Esc'], externalInput: false,
     } });
     assert.equal(state.attempt.cleared, true);
     assert.deepEqual(state.progress[lessons[0].id], { revision: 1, completed: true, best: 4, hintsUsed: true });
     const reset = reduceCurriculum(state, { type: 'reset' });
     assert.equal(reset.session, state.session + 1);
     assert.equal(reset.attempt.keystrokes, 0);
+    assert.deepEqual(reset.attempt.keyHistory, []);
     assert.equal(reset.attempt.hint, 0);
     assert.equal(reset.progress, state.progress);
     assert.equal(reduceCurriculum(reset, { type: 'select', index: 1 }).index, 1);
+});
+
+test('the two courses have independent stage lists and Enter cannot cross their boundaries', () => {
+    const lastTutorial = lessons[lessons.length - 1];
+    const progress = { [lastTutorial.id]: { revision: lastTutorial.revision, completed: true, best: 4, hintsUsed: false } };
+    const tutorial = reduceCurriculum(createCurriculum(progress), { type: 'select', index: lessons.length - 1 });
+    assert.equal(nextStage(tutorial), undefined);
+    const practice = reduceCurriculum(tutorial, { type: 'switchCourse', course: 'practice' });
+    assert.equal(practice.course, 'practice');
+    assert.equal(practice.index, 0);
+    assert.equal(practice.progress, tutorial.progress);
+    assert.equal(practice.session, tutorial.session + 1);
+    assert.equal(nextStage(practice), 1);
+    const lastPracticeIndex = courses.practice.lessons.length - 1;
+    const lastPractice = reduceCurriculum(practice, { type: 'select', index: lastPracticeIndex });
+    assert.equal(lastPractice.index, lastPracticeIndex);
+    assert.equal(nextStage(lastPractice), undefined);
+});
+
+test('saved tutorial scores survive clearing a practice stage and both courses reload from the same key', () => {
+    const firstTutorial = lessons[0];
+    const firstPractice = courses.practice.lessons[0];
+    const previous = { revision: firstTutorial.revision, completed: true as const, best: 4, hintsUsed: false };
+    const state = createCurriculum({ [firstTutorial.id]: previous }, 'practice');
+    const cleared = reduceCurriculum(state, { type: 'observe', event: {
+        text: firstPractice.checkpoints[0].text!, cursor: 0, mode: 'NORMAL', selection: null,
+        commands: [], keys: Array<string>(16).fill('.'), externalInput: false,
+    } });
+    const persisted = JSON.stringify({ schema: 1, records: cleared.progress });
+    const loaded = readCurriculum({ getItem: key => key === PROGRESS_KEY ? persisted : null }, allLessons);
+    assert.deepEqual(loaded[firstTutorial.id], previous);
+    assert.equal(loaded[firstPractice.id]?.best, 16);
+    assert.equal(createCurriculum(loaded, 'practice').index, 1);
+    assert.equal(createCurriculum(loaded).index, 1);
 });

@@ -1,4 +1,4 @@
-import { Settings } from 'lucide-react';
+import { Settings, Terminal } from 'lucide-react';
 import { useState } from 'react';
 import { Introduction } from './features/onboarding/Introduction';
 import { SettingsModal } from './features/settings/SettingsModal';
@@ -23,14 +23,18 @@ const App = () => {
   };
   return (
     <>
+      <header className="dojo-topbar">
+        <div className="dojo-shell dojo-topbar-inner">
+          <span className="dojo-brand dojo-mono"><Terminal size={19} aria-hidden="true" />Vim Golf Dojo</span>
+          <button type="button" onClick={() => setSettingsOpen(true)} aria-label="設定を開く" className="dojo-button dojo-button-quiet">
+            <Settings size={16} aria-hidden="true" />設定
+          </button>
+        </div>
+      </header>
       <div hidden={showIntro} inert={showIntro || settingsOpen}>
-        <CurriculumGame key={session} blocked={showIntro || settingsOpen} introductionOpen={showIntro} onOpenSettings={() => setSettingsOpen(true)} />
+        <CurriculumGame key={session} blocked={showIntro || settingsOpen} />
       </div>
-      {showIntro && <Introduction onComplete={finishIntro} />}
-      <button onClick={() => setSettingsOpen(true)} title="設定" aria-label="設定を開く"
-        className="fixed top-3 right-3 z-40 h-9 w-9 flex items-center justify-center rounded-md border border-[#3e4451] bg-[#21252b] text-[#abb2bf] hover:bg-[#3e4451]">
-        <Settings size={18} />
-      </button>
+      {showIntro && <div inert={settingsOpen}><Introduction onComplete={finishIntro} blocked={settingsOpen} /></div>}
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} onReplayIntro={() => { setSettingsOpen(false); setShowIntro(true); }} onReset={reset} />}
     </>
   );

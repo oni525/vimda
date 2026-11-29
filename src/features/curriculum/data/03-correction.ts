@@ -34,13 +34,13 @@ export const chapter03: Lesson[] = [
         "x"
       ]
     },
-    "intro": "xでカーソルが指している一文字を消そう。",
+    "intro": "`x` でカーソル位置の一文字を消そう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "今いる2つ目のaが削除対象だよ。",
+      "今カーソルがある2つ目のaを `x` で消そう。",
       "x"
     ],
-    "feedback": "カーソルの一文字を削除できたね。",
+    "feedback": "カーソル位置の余分な一文字を消せたね。",
     "referenceSolutions": [
       "x"
     ],
@@ -72,12 +72,14 @@ export const chapter03: Lesson[] = [
       {
         "text": "at",
         "mode": "NORMAL",
-        "label": "文章を「at」にする"
+        "label": "文章を「at」にする",
+        "guidance": {"tip": "カーソル位置のcを `x` で消そう。", "keys": "x"}
       },
       {
         "text": "cat",
         "mode": "NORMAL",
-        "label": "文章を「cat」にする"
+        "label": "文章を「cat」にする",
+        "guidance": {"tip": "消したcを `u` で元に戻そう。", "keys": "u"}
       }
     ],
     "completion": {
@@ -86,13 +88,13 @@ export const chapter03: Lesson[] = [
         "u"
       ]
     },
-    "intro": "まずxでcを消してみよう。次にuでその編集を取り消そう。",
+    "intro": "まず `x` でcを消してみよう。そのあと `u` を押すと、今の削除を取り消せるよ。",
     "hints": [
       "文章を「at」にする",
-      "削除を確認してからu。最初からcatでも完了にはならない。",
+      "先に `x` でcを消してから、`u` で元に戻そう。",
       "xu"
     ],
-    "feedback": "削除した文字をUndoで取り戻せたね。",
+    "feedback": "消した文字を `u`（取り消し）で元に戻せたね。",
     "referenceSolutions": [
       "xu"
     ],
@@ -125,17 +127,20 @@ export const chapter03: Lesson[] = [
       {
         "text": "at",
         "mode": "NORMAL",
-        "label": "文章を「at」にする"
+        "label": "cを消して「at」にする",
+        "guidance": {"tip": "カーソル位置のcを `x` で消そう。", "keys": "x"}
       },
       {
         "text": "cat",
         "mode": "NORMAL",
-        "label": "文章を「cat」にする"
+        "label": "取り消して「cat」に戻す",
+        "guidance": {"tip": "直前の削除を `u` で取り消そう。", "keys": "u"}
       },
       {
         "text": "at",
         "mode": "NORMAL",
-        "label": "文章を「at」にする"
+        "label": "復元して「at」にする",
+        "guidance": {"tip": "取り消した削除を `Ctrl+r` で復元しよう。", "keys": "<C-r>"}
       }
     ],
     "completion": {
@@ -145,13 +150,13 @@ export const chapter03: Lesson[] = [
         "Ctrl+r"
       ]
     },
-    "intro": "uで戻した編集はCtrlを押しながらrで復元できるよ。",
+    "intro": "`u` で取り消した変更は、`Ctrl+r` で復元できるよ。cを消して取り消したあと、もう一度戻してみよう。",
     "hints": [
-      "文章を「at」にする",
-      "x → u → Ctrl+r。Ctrl単体は打鍵数に含めない。",
+      "cを消して「at」にする",
+      "`x` → `u` → `Ctrl+r`。`Ctrl+r` は `Ctrl` を押しながら `r` を押すよ。",
       "xu<C-r>"
     ],
-    "feedback": "取り消した編集をRedoで復元できたね。",
+    "feedback": "取り消した削除を `Ctrl+r` で復元できたね。",
     "referenceSolutions": [
       "xu<C-r>"
     ],
@@ -186,13 +191,13 @@ export const chapter03: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "余分なaを一つ消そう。移動と削除を自分で選んでね。間違えたらuで戻せるよ。",
+    "intro": "余分なaを1つ消そう。移動と削除を自分で選んでみてね。間違えたら `u` で戻せるよ。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "余分なaへ移動してx。両方のaは同じなので別解も認める。",
+      "余分なaまで移動して `x` で消そう。2つのaのどちらを消しても同じ結果になるよ。",
       "llx"
     ],
-    "feedback": "余分な文字を自分で見つけて直せたね。",
+    "feedback": "移動して、余分なaを1つ消せたね。",
     "referenceSolutions": [
       "llx"
     ],
@@ -231,13 +236,13 @@ export const chapter03: Lesson[] = [
         "r"
       ]
     },
-    "intro": "rの次に入力した一文字で、カーソルの文字を置き換えるよ。",
+    "intro": "`r` のあとに押した一文字で、カーソル位置の文字を置き換えられるよ。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "rを押したら置き換え先のa。Insertには入らない。",
+      "`r` を押したあと、続けて `a` を押そう。Insertモードには入らないよ。",
       "ra"
     ],
-    "feedback": "一文字をNormalのまま置き換えられたね。",
+    "feedback": "Normalのまま、カーソル位置の一文字を置き換えられたね。",
     "referenceSolutions": [
       "ra"
     ],

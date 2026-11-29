@@ -34,13 +34,13 @@ export const chapter08: Lesson[] = [
         "ciw"
       ]
     },
-    "intro": "単語の途中からでも、cとiwで単語全体を書き換えられるよ。",
+    "intro": "単語の途中からでも、`c`、`i`、`w` の順に押すと単語全体を書き換えられるよ。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "iwは単語の中身。iはここでは入力開始の命令ではない。",
+      "`i` と `w` を続けると、カーソルがある単語の内側全体を指すよ。",
       "ciwbig<Esc>"
     ],
-    "feedback": "単語の途中からでも、全体を書き換えられたね。",
+    "feedback": "単語の途中からでも、単語全体を書き換えられたね。",
     "referenceSolutions": [
       "ciwbig<Esc>"
     ],
@@ -79,10 +79,11 @@ export const chapter08: Lesson[] = [
         "daw"
       ]
     },
-    "intro": "awは単語と周囲の空白を対象にするよ。redとその後ろの空白を削除しよう。",
+    "intro": "`d` で削除。続く `a`（around）と `w`（word）で、単語と隣の空白を指定しよう。",
+    "explanation": "先に「何をするか（`d`）」を伝え、そのあと「どこを（`a` と `w`）」を指定する順番だからだよ。`d` を押すとVimは範囲を待ち、続く `a` と `w` でカーソルがある単語と隣の空白が選ばれるため、redの途中からでも後ろの空白ごと消せるよ。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "dとaw。空白の取り込みは文脈で変わるので、この例で境界を確認する。",
+      "カーソルはredの途中にあるね。`d` で削除、`a` と `w` で単語と隣の空白を指定しよう。",
       "daw"
     ],
     "feedback": "単語と隣の空白をまとめて削除できたね。",
@@ -124,13 +125,14 @@ export const chapter08: Lesson[] = [
         "ci\""
       ]
     },
-    "intro": "引用符を残して、中身だけを書き換えよう。",
+    "intro": "`c` で書き換え。続く `i`（inside）と `\"` で、引用符（`\"`）の内側を指定しよう。",
+    "explanation": "先に「何をするか（`c`）」を決め、そのあと「どこを（`i` と `\"`）」で囲まれた範囲を伝える順番だからだよ。`i` は内側、`\"` は境界の記号を表し、引用符の内側だけが消えてInsertに入るため、引用符を残したまま入力できるよ。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "c + i\"。カーソルは引用符の内側にあるよ。",
+      "カーソルは引用符の内側にあるね。`c`、`i`、`\"` で中身を消し、newを入力して `Esc` で戻ろう。",
       "ci\"new<Esc>"
     ],
-    "feedback": "引用符を残して、中身だけを変更できたね。",
+    "feedback": "引用符を残して、中身だけを書き換えられたね。",
     "referenceSolutions": [
       "ci\"new<Esc>"
     ],
@@ -148,7 +150,7 @@ export const chapter08: Lesson[] = [
       "vim.change-quotes"
     ],
     "objectives": "括弧の中だけ変更",
-    "introducedCommands": [],
+    "introducedCommands": ["i("],
     "initialState": {
       "text": "sum(old)",
       "cursor": 5,
@@ -165,13 +167,13 @@ export const chapter08: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "今度は丸括弧の中身をnewに変えよう。",
+    "intro": "`i` と `(` を続けると、丸括弧の内側を指すよ。`c` と組み合わせて、括弧を残したまま中身をnewに変えよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "中身はi(、変更はc。括弧は残す。",
+      "カーソルはすでに括弧の内側にあるよ。書き換えのコマンドと、丸括弧の内側を表す `i`、`(` を組み合わせてみよう。",
       "ci(new<Esc>"
     ],
-    "feedback": "括弧を残して、中身だけを変更できたね。",
+    "feedback": "括弧を残して、中身だけを書き換えられたね。",
     "referenceSolutions": [
       "ci(new<Esc>"
     ],

@@ -4,28 +4,43 @@ import { tags as t } from '@lezer/highlight';
 
 const vscodeDarkTheme = EditorView.theme({
     "&": {
-        color: "#d4d4d4",
-        backgroundColor: "#21252b",
+        color: "var(--dojo-text)",
+        backgroundColor: "var(--dojo-editor)",
+        fontSize: "var(--dojo-code-size)",
+    },
+    ".cm-scroller": {
+        fontFamily: "var(--dojo-mono)",
+        lineHeight: "var(--dojo-code-line-height)",
     },
     ".cm-content": {
-        fontFamily: "Menlo, Monaco, 'Courier New', monospace",
-        caretColor: "#528bff"
+        padding: ".65rem 0",
+        caretColor: "var(--dojo-accent)",
     },
+    ".cm-line": { padding: "0 .5rem 0 .2rem" },
     "&.cm-focused .cm-cursor": {
-        borderLeftColor: "#528bff"
+        borderLeftColor: "var(--dojo-accent)",
+    },
+    ".cm-fat-cursor": {
+        background: "var(--dojo-accent)",
+        color: "var(--dojo-accent-ink)",
     },
     ".cm-activeLine": {
-        backgroundColor: "#2c313a"
+        backgroundColor: "var(--dojo-active-line)",
+    },
+    ".cm-dojo-selected-text": {
+        backgroundColor: "var(--dojo-cyan)",
+        color: "var(--dojo-accent-ink)",
     },
     ".cm-gutters": {
-        backgroundColor: "#21252b",
-        color: "#858585",
-        border: "none"
+        backgroundColor: "var(--dojo-editor)",
+        color: "var(--dojo-muted)",
+        border: "none",
     },
+    ".cm-lineNumbers .cm-gutterElement": { minWidth: "2.4rem", padding: "0 .7rem 0 .4rem", boxSizing: "border-box" },
     ".cm-activeLineGutter": {
-        backgroundColor: "#2c313a",
-        color: "#c6c6c6"
-    }
+        backgroundColor: "var(--dojo-active-line)",
+        color: "var(--dojo-text)",
+    },
 }, { dark: true });
 
 const vscodeHighlightStyle = HighlightStyle.define([

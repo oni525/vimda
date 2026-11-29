@@ -31,13 +31,15 @@ export const chapter06: Lesson[] = [
           "to": 3
         },
         "mode": "VISUAL",
-        "label": "redの3文字を選択"
+        "label": "redの3文字を選択",
+        "guidance": {"tip": "文字選択を始め、右へ2文字動いてred全体を選ぼう。", "keys": "vll"}
       },
       {
         "text": "red blue",
         "selection": null,
         "mode": "NORMAL",
-        "label": "Escで選択を解除"
+        "label": "`Esc` で選択を解除",
+        "guidance": {"tip": "選択した文字を残して、選択だけ解除しよう。", "keys": "<Esc>"}
       }
     ],
     "completion": {
@@ -46,13 +48,13 @@ export const chapter06: Lesson[] = [
         "Esc"
       ]
     },
-    "intro": "vで文字選択を始めよう。red全体を選んでからEscで解除しよう。",
+    "intro": "`v` で文字単位の選択（Visualモード）を始めよう。red全体を選んでから `Esc` で解除しよう。",
     "hints": [
       "redの3文字を選択",
-      "選択は両端の文字を含む。lを2回で3文字。",
+      "選択には開始位置とカーソル位置の両端が含まれるよ。`v` のあと `l` を2回押すと3文字選べる。",
       "vll<Esc>"
     ],
-    "feedback": "文字の範囲を選んで、Normalに戻れたね。",
+    "feedback": "文字の範囲を選んでから、Normalに戻れたね。",
     "referenceSolutions": [
       "vll<Esc>"
     ],
@@ -93,10 +95,10 @@ export const chapter06: Lesson[] = [
         "d"
       ]
     },
-    "intro": "余分なXXを選んでdで消そう。",
+    "intro": "余分なXXを選んで `d` で消そう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "v → l → d。選択後のdはすぐに実行される。",
+      "`v` → `l` → `d`。選択中に `d` を押すと、選んだ範囲がすぐ消えてNormalに戻るよ。",
       "vld"
     ],
     "feedback": "選んだ文字だけを削除できたね。",
@@ -140,13 +142,13 @@ export const chapter06: Lesson[] = [
         "c"
       ]
     },
-    "intro": "redを選んでc。選択部分を消して、そのまま新しい文字を入力できるよ。",
+    "intro": "redを選んで `c` を押そう。選んだ文字を消して、そのまま新しい文字を入力できるよ。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "vllで3文字を選び、cで書き換えを始める。",
+      "`v`、`l`、`l` の順に押して3文字を選び、`c` で書き換えを始めよう。",
       "vllcbig<Esc>"
     ],
-    "feedback": "選んだ範囲を新しい言葉に置き換えられたね。",
+    "feedback": "選んだ範囲を消して、新しい言葉に置き換えられたね。",
     "referenceSolutions": [
       "vllcbig<Esc>"
     ],
@@ -189,64 +191,56 @@ export const chapter06: Lesson[] = [
         "p"
       ]
     },
-    "intro": "goを選んでyでコピー。末尾のコロンの後ろにpで貼り付けよう。",
+    "intro": "goを選んで `y` でコピーしよう。そのあと末尾のコロンの後ろに `p` で貼り付けよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "Vimの中のコピーだよ。OSのクリップボードとは別に扱う。",
+      "`v` と `l` でgoを選んで `y` でコピーし、`$` でコロンへ移動してから `p` で後ろに貼り付けよう。",
       "vly$p"
     ],
-    "feedback": "文字をコピーして、必要な場所に貼り付けられたね。",
+    "feedback": "選んだ文字をコピーして、コロンの後ろに貼り付けられたね。",
     "referenceSolutions": [
       "vly$p"
     ],
     "scoringPolicy": "practice"
   },
   {
-    "id": "vim.yank-line",
+    "id": "vim.review-character-selection",
     "revision": 1,
     "order": 25,
     "chapterId": 6,
     "chapter": "選択して操作する",
-    "title": "行を選んで複製",
-    "kind": "guided",
+    "title": "文字の範囲を整理する",
+    "kind": "review",
     "prerequisites": [
       "vim.yank-characters"
     ],
-    "objectives": "行を選んで複製",
-    "introducedCommands": [
-      "V",
-      "y",
-      "p"
-    ],
+    "objectives": "文字の範囲ごとに、削除・変更・コピーを使い分ける",
+    "introducedCommands": [],
     "initialState": {
-      "text": "red\nblue",
+      "text": "XX red:",
       "cursor": 0,
       "mode": "NORMAL",
       "selection": null
     },
     "checkpoints": [
       {
-        "text": "red\nred\nblue",
+        "text": "blue:blue",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "余分な文字を消し、blue:blueにする"
       }
     ],
     "completion": {
-      "requiredCommands": [
-        "V",
-        "y",
-        "p"
-      ]
+      "requiredCommands": []
     },
-    "intro": "Vで行全体を選ぼう。yでコピーしてpで下に貼り付けよう。",
+    "intro": "XXと後ろの空白を消し、redをblueに変えて、コロンの後ろにもblueを置こう。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "文字のコピーと違い、行のコピーは下の行に貼り付く。",
-      "Vyp"
+      "余分な文字を消し、blue:blueにする",
+      "範囲を選んだあと、消すなら `d`、書き換えるなら `c`、コピーするなら `y` を使えるよ。",
+      "v2ldv2lcblue<Esc>0v3ly$p"
     ],
-    "feedback": "一行をまとめてコピーできたね。",
+    "feedback": "削除・書き換え・コピーを組み合わせて、目標の形に整理できたね。",
     "referenceSolutions": [
-      "Vyp"
+      "v2ldv2lcblue<Esc>0v3ly$p"
     ],
     "scoringPolicy": "practice"
   },
@@ -259,7 +253,7 @@ export const chapter06: Lesson[] = [
     "title": "行を移動する",
     "kind": "guided",
     "prerequisites": [
-      "vim.yank-line"
+      "vim.review-character-selection"
     ],
     "objectives": "行を移動する",
     "introducedCommands": [
@@ -287,13 +281,13 @@ export const chapter06: Lesson[] = [
         "p"
       ]
     },
-    "intro": "Aの行を選んでdで切り取り、Bの下へpで移動しよう。",
+    "intro": "大文字の `V` でAの行全体を選び、`d` で切り取ろう。`p` を押すと、今いる行の下に貼り付けられるよ。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "削除した行をpで貼り付けられる。間に別の削除はしない。",
+      "`V` と `d` でAの行を切り取ると、Bの行が上に繰り上がるよ。そのまま `p` を押せばBの下に貼り付けられる。",
       "Vdp"
     ],
-    "feedback": "一行を切り取って移動できたね。",
+    "feedback": "1行を切り取って、別の行の下へ移動できたね。",
     "referenceSolutions": [
       "Vdp"
     ],
@@ -336,13 +330,13 @@ export const chapter06: Lesson[] = [
         "P"
       ]
     },
-    "intro": "blueをコピーして、redの上に置こう。Pは行を現在行の上に貼り付けるよ。",
+    "intro": "大文字の `V` でblueの行全体を選び、`y` でコピーしよう。redの行へ移ってから大文字の `P` を押すと、その行の上に貼り付けられるよ。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "V → y → k → P。",
+      "`V` → `y` → `k` → `P`。",
       "VykP"
     ],
-    "feedback": "行の前にコピーを貼り付けられたね。",
+    "feedback": "コピーした行を、上の行のさらに前に貼り付けられたね。",
     "referenceSolutions": [
       "VykP"
     ],
@@ -380,10 +374,10 @@ export const chapter06: Lesson[] = [
     "intro": "順番をone、two、threeに直そう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "threeの行を切り取り、twoの下へ。",
+      "threeの行を切り取り、twoの下へ移してみよう。",
       "Vdp"
     ],
-    "feedback": "行を並べ替えて、メモを整理できたね。",
+    "feedback": "行を並べ替えて、正しい順番に整理できたね。",
     "referenceSolutions": [
       "Vdp"
     ],

@@ -1,10 +1,10 @@
 import { useEffect, useReducer, useState } from 'react';
-import { lessons } from './lessons';
+import { allLessons } from './lessons';
 import { readCurriculum, PROGRESS_KEY } from './engine';
 import { createCurriculum, reduceCurriculum } from './state';
 
 function initialize() {
-    try { return createCurriculum(readCurriculum(localStorage, lessons)); }
+    try { return createCurriculum(readCurriculum(localStorage, allLessons)); }
     catch { return createCurriculum(); }
 }
 

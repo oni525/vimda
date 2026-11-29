@@ -5,7 +5,7 @@ import { advance, startAttempt, saveCompletion, readCurriculum, isUnlocked, PROG
 import type { Observation } from '../src/features/curriculum/types.ts';
 
 const event = (index: number, patch: Partial<Observation> = {}): Observation => ({
-    ...lessons[index].initialState, commands: [], keyCount: 1, externalInput: false, ...patch,
+    ...lessons[index].initialState, commands: [], keys: ['x'], externalInput: false, ...patch,
 });
 test('52 stable lessons form an ordered curriculum with two independent optional Golf lessons', () => {
     assert.equal(lessons.length, 52);
@@ -23,13 +23,27 @@ test('52 stable lessons form an ordered curriculum with two independent optional
     assert.ok(isUnlocked(lessons[51], progress));
     assert.deepEqual(lessons.slice(50).map(l => l.par), [11, 4]);
 });
+test('each checkpoint of a multi-step lesson has a matching portion of the reference solution', () => {
+    for (const lesson of lessons.filter(item => item.checkpoints.length > 1)) {
+        assert.ok(lesson.checkpoints.every(point => point.guidance?.tip && point.guidance.keys), lesson.id);
+        assert.equal(lesson.checkpoints.map(point => point.guidance?.keys).join(''), lesson.referenceSolutions[0], lesson.id);
+    }
+});
+test('a completed lesson stays available when an earlier lesson is replaced', () => {
+    const review = lessons[24];
+    const next = lessons[25];
+    assert.deepEqual(next.prerequisites, [review.id]);
+    assert.equal(isUnlocked(next, {}), false);
+    assert.equal(isUnlocked(next, { [next.id]: { revision: next.revision, completed: true, hintsUsed: false } }), true);
+});
 test('matching inserted text is insufficient until Escape returns to Normal', () => {
     const lesson = lessons[0];
-    let attempt = advance(lesson, startAttempt(lesson, {}), event(0, { text: 'a cat', mode: 'INSERT', commands: ['i'], keyCount: 3 }));
+    let attempt = advance(lesson, startAttempt(lesson, {}), event(0, { text: 'a cat', mode: 'INSERT', commands: ['i'], keys: ['i', 'a', ' '] }));
     assert.equal(attempt.cleared, false);
-    attempt = advance(lesson, attempt, event(0, { text: 'a cat', commands: ['Esc'] }));
+    attempt = advance(lesson, attempt, event(0, { text: 'a cat', commands: ['Esc'], keys: ['Esc'] }));
     assert.equal(attempt.cleared, true);
     assert.equal(attempt.keystrokes, 4);
+    assert.deepEqual(attempt.keyHistory, ['i', 'a', ' ', 'Esc']);
     assert.equal(advance(lesson, attempt, event(0)), attempt);
 });
 test('guided lessons require the taught operation while review accepts an alternative', () => {

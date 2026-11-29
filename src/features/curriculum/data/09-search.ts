@@ -28,13 +28,15 @@ export const chapter09: Lesson[] = [
         "text": "a,b,c",
         "cursor": 1,
         "mode": "NORMAL",
-        "label": "1行目・2文字目へ移動"
+        "label": "1行目・2文字目へ移動",
+        "guidance": {"tip": "カーソルより右にある最初のカンマを探そう。", "keys": "f,"}
       },
       {
         "text": "a,b,c",
         "cursor": 3,
         "mode": "NORMAL",
-        "label": "1行目・4文字目へ移動"
+        "label": "1行目・4文字目へ移動",
+        "guidance": {"tip": "同じ文字を同じ方向にもう一度探そう。", "keys": ";"}
       }
     ],
     "completion": {
@@ -43,13 +45,13 @@ export const chapter09: Lesson[] = [
         ";"
       ]
     },
-    "intro": "fの後ろに文字を指定すると、その文字へ移動するよ。;で同じ方向に繰り返そう。",
+    "intro": "`f` のあとに1文字押すと、同じ行の右にあるその文字へ移動するよ。最初のカンマへ移ってから、`;` で次のカンマへ進もう。",
     "hints": [
       "1行目・2文字目へ移動",
-      "f → , → ;。",
+      "`f` → `,` → `;`。",
       "f,;"
     ],
-    "feedback": "目印の文字へ進み、次の同じ文字も探せたね。",
+    "feedback": "目印の文字へ移動し、`;` で次の同じ文字も探せたね。",
     "referenceSolutions": [
       "f,;"
     ],
@@ -89,13 +91,13 @@ export const chapter09: Lesson[] = [
         "t"
       ]
     },
-    "intro": "tは指定文字の一つ手前まで進むよ。コロンの直前へ移動しよう。",
+    "intro": "`t` は指定した文字の一つ手前まで進むよ。コロンの直前にある文字へ移動しよう。",
     "hints": [
       "1行目・3文字目へ移動",
-      "f:ならコロン上、t:ならその左のd。",
+      "`f`、`:` ならコロンの上に止まるけれど、`t`、`:` ならその1つ左の文字dに止まるよ。",
       "t:"
     ],
-    "feedback": "目印の文字の一つ手前に移動できたね。",
+    "feedback": "指定した文字の一つ手前へ移動できたね。",
     "referenceSolutions": [
       "t:"
     ],
@@ -129,19 +131,22 @@ export const chapter09: Lesson[] = [
         "text": "cat\ndog\ncat\ncat",
         "cursor": 8,
         "mode": "NORMAL",
-        "label": "3行目・1文字目へ移動"
+        "label": "3行目・1文字目へ移動",
+        "guidance": {"tip": "今いる場所の次に現れるcatを検索しよう。", "keys": "/cat<Enter>"}
       },
       {
         "text": "cat\ndog\ncat\ncat",
         "cursor": 12,
         "mode": "NORMAL",
-        "label": "4行目・1文字目へ移動"
+        "label": "4行目・1文字目へ移動",
+        "guidance": {"tip": "次のcatへ進もう。", "keys": "n"}
       },
       {
         "text": "cat\ndog\ncat\ncat",
         "cursor": 8,
         "mode": "NORMAL",
-        "label": "3行目・1文字目へ移動"
+        "label": "3行目・1文字目へ移動",
+        "guidance": {"tip": "反対方向へ進み、一つ前のcatへ戻ろう。", "keys": "N"}
       }
     ],
     "completion": {
@@ -151,13 +156,13 @@ export const chapter09: Lesson[] = [
         "N"
       ]
     },
-    "intro": "/で語句を入力し、Enterで検索。nで次、Nで反対方向へ進もう。",
+    "intro": "`/` に続けて語句を入力し、`Enter` で検索するよ。catを検索したあと、`n` で次へ進み、`N` で一つ前へ戻ろう。",
     "hints": [
       "3行目・1文字目へ移動",
-      "最初の検索は今の位置より先の一致へ進む。",
+      "`/` に続けてcatと打ち、`Enter` で最初の検索ができるよ。`n` で次、`N` で反対方向へ進もう。",
       "/cat<Enter>nN"
     ],
-    "feedback": "語句を検索して、次と前の候補へ移動できたね。",
+    "feedback": "語句を検索して、`n` と `N` で前後の候補へ移動できたね。",
     "referenceSolutions": [
       "/cat<Enter>nN"
     ],
@@ -190,13 +195,15 @@ export const chapter09: Lesson[] = [
         "text": "top\nmiddle\nbottom",
         "cursor": 0,
         "mode": "NORMAL",
-        "label": "1行目・1文字目へ移動"
+        "label": "1行目・1文字目へ移動",
+        "guidance": {"tip": "文章の先頭へ移動しよう。", "keys": "gg"}
       },
       {
         "text": "top\nmiddle\nbottom",
         "cursor": 11,
         "mode": "NORMAL",
-        "label": "3行目・1文字目へ移動"
+        "label": "3行目・1文字目へ移動",
+        "guidance": {"tip": "文章の末尾へ移動しよう。", "keys": "G"}
       }
     ],
     "completion": {
@@ -205,13 +212,13 @@ export const chapter09: Lesson[] = [
         "G"
       ]
     },
-    "intro": "ggで文章の最初へ、Gで最後へ移動しよう。",
+    "intro": "`g` を2回押すと文章の最初の行へ、大文字の `G` を押すと最後の行へ移動できるよ。先頭へ行ってから末尾へ移ろう。",
     "hints": [
       "1行目・1文字目へ移動",
-      "この課題は短いけれど、長い文章でも使える。",
+      "`g` を2回押すと文章の先頭、大文字の `G` を押すと文章の末尾へ移動できるよ。",
       "ggG"
     ],
-    "feedback": "文章の先頭と末尾へ移動できたね。",
+    "feedback": "文章の先頭行と末尾行へ大きく移動できたね。",
     "referenceSolutions": [
       "ggG"
     ],
@@ -249,10 +256,10 @@ export const chapter09: Lesson[] = [
     "intro": "oldを検索し、単語全体をnewへ変更しよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "検索の入力はInsertとは別の入力欄。Enterで確定してからciw。",
+      "検索の入力はInsertとは別の入力欄だよ。語句を打って `Enter` で移動できたら、単語全体を書き換える操作でnewに変えよう。",
       "/old<Enter>ciwnew<Esc>"
     ],
-    "feedback": "検索で見つけた言葉を書き換えられたね。",
+    "feedback": "検索で見つけた単語を、目標の言葉に書き換えられたね。",
     "referenceSolutions": [
       "/old<Enter>ciwnew<Esc>"
     ],

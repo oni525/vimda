@@ -11,6 +11,7 @@ export interface Checkpoint {
     cursor?: number;
     selection?: { from: number; to: number } | null;
     mode: Mode;
+    guidance?: { tip: string; keys: string };
 }
 export interface Lesson {
     id: string;
@@ -27,10 +28,11 @@ export interface Lesson {
     checkpoints: Checkpoint[];
     completion: { requiredCommands: string[] };
     intro: string;
+    explanation?: string;
     hints: string[];
     feedback: string;
     referenceSolutions: string[];
     scoringPolicy: 'practice' | 'golf';
     par?: number;
 }
-export interface Observation extends Snapshot { commands: string[]; keyCount: number; externalInput: boolean }
+export interface Observation extends Snapshot { commands: string[]; keys: string[]; externalInput: boolean }

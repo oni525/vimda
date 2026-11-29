@@ -10,17 +10,23 @@ import { chapter08 } from './data/08-text-objects.ts';
 import { chapter09 } from './data/09-search.ts';
 import { chapter10 } from './data/10-formatting.ts';
 import { chapter11 } from './data/11-golf.ts';
+import { practiceLessons } from './practice/competitive.ts';
 
-export const lessons: Lesson[] = [
-    ...chapter01,
-    ...chapter02,
-    ...chapter03,
-    ...chapter04,
-    ...chapter05,
-    ...chapter06,
-    ...chapter07,
-    ...chapter08,
-    ...chapter09,
-    ...chapter10,
-    ...chapter11
+export const chapters = [
+    chapter01, chapter02, chapter03, chapter04, chapter05, chapter06,
+    chapter07, chapter08, chapter09, chapter10, chapter11,
 ];
+
+export const lessons: Lesson[] = chapters.flat();
+
+export const courses = {
+    tutorial: { title: 'チュートリアル', prefix: 'L', chapters, lessons },
+    practice: { title: '実践', prefix: 'P', chapters: [practiceLessons], lessons: practiceLessons },
+};
+
+export type CourseId = keyof typeof courses;
+export const allLessons = [...lessons, ...practiceLessons];
+
+export function stageNumber(course: CourseId, lesson: Lesson): string {
+    return `${courses[course].prefix}${String(lesson.order).padStart(2, '0')}`;
+}

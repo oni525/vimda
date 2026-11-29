@@ -1,12 +1,38 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { EditorState } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
+import { Decoration, EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 import { vim, getCM, Vim } from '@replit/codemirror-vim';
+import { cpp } from '@codemirror/lang-cpp';
 import { vscodeDark } from '../../shared/editor/vscode-dark';
-import type { Checkpoint, Lesson, Mode, Observation, Snapshot } from './types';
+import type { Lesson, Mode, Observation, Snapshot } from './types';
 
-interface Props { lesson: Lesson; disabled: boolean; target?: Checkpoint; onObserve: (event: Observation) => void }
+interface Props {
+    lesson: Lesson;
+    disabled: boolean;
+    language?: 'cpp';
+    keystrokes?: number;
+    onObserve: (event: Observation) => void;
+}
+
+const selectedText = Decoration.mark({ class: 'cm-dojo-selected-text' });
+
+function selectionMarks(state: EditorState) {
+    return Decoration.set(state.selection.ranges.filter(range => !range.empty).map(range => selectedText.range(range.from, range.to)));
+}
+
+const markSelection = ViewPlugin.fromClass(class {
+    decorations;
+
+    constructor(view: EditorView) {
+        this.decorations = selectionMarks(view.state);
+    }
+
+    update(update: ViewUpdate) {
+        if (update.selectionSet || update.docChanged) this.decorations = selectionMarks(update.state);
+    }
+}, { decorations: plugin => plugin.decorations });
+
 function snapshot(view: EditorView, root: HTMLDivElement | null): Snapshot {
     const cm = getCM(view);
     const state = cm?.state.vim;
@@ -31,13 +57,18 @@ function commandsFor(buffer: string, executed: boolean): string[] {
     return result;
 }
 
-export function LessonEditor({ lesson, disabled, target, onObserve }: Props) {
+function positionAt(text: string, offset: number) {
+    const lines = text.slice(0, offset).split('\n');
+    return { line: lines.length, column: lines[lines.length - 1].length + 1 };
+}
+
+export function LessonEditor({ lesson, disabled, language, keystrokes, onObserve }: Props) {
     const viewRef = useRef<EditorView | null>(null);
     const rootRef = useRef<HTMLDivElement>(null);
     const callbacks = useRef({ onObserve, disabled });
     useEffect(() => { callbacks.current = { onObserve, disabled }; }, [onObserve, disabled]);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const keys = useRef(0);
+    const keys = useRef<string[]>([]);
     const buffer = useRef('');
     const didCommand = useRef(false);
     const external = useRef(false);
@@ -48,13 +79,13 @@ export function LessonEditor({ lesson, disabled, target, onObserve }: Props) {
         if (timer.current) clearTimeout(timer.current);
         timer.current = null;
         const view = viewRef.current;
-        if (!view || callbacks.current.disabled || (!keys.current && !external.current)) return;
+        if (!view || callbacks.current.disabled || (!keys.current.length && !external.current)) return;
         const next = snapshot(view, rootRef.current);
         const executed = didCommand.current || next.text !== last.current.text || next.cursor !== last.current.cursor || next.mode !== last.current.mode;
         const completed = next.mode !== 'PENDING' && next.mode !== 'SEARCH';
         const commands = completed ? commandsFor(buffer.current, executed) : [];
-        const observation = { ...next, commands, keyCount: keys.current, externalInput: external.current };
-        keys.current = 0;
+        const observation = { ...next, commands, keys: keys.current, externalInput: external.current };
+        keys.current = [];
         external.current = false;
         if (completed) { buffer.current = ''; didCommand.current = false; }
         last.current = next;
@@ -67,18 +98,16 @@ export function LessonEditor({ lesson, disabled, target, onObserve }: Props) {
         timer.current = setTimeout(flush, 0);
     };
     useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-    useEffect(() => { if (!disabled) viewRef.current?.focus(); }, [disabled]);
+    useEffect(() => {
+        viewRef.current?.requestMeasure();
+        if (!disabled) viewRef.current?.focus();
+    }, [disabled]);
     // A new instance isolates local history; Vim's global registers/search/repeat are reset on creation.
     const extensions = useMemo(() => [
-        vim(), EditorState.tabSize.of(2),
+        vim(), markSelection, ...(language === 'cpp' ? [cpp()] : []), EditorState.tabSize.of(2), EditorView.contentAttributes.of({ 'aria-label': 'Vimエディタ' }),
         EditorView.domEventHandlers({ mousedown: (event, view) => { event.preventDefault(); view.focus(); return true; } }),
-    ], []);
-    useEffect(() => {
-        const view = viewRef.current;
-        if (!view) return;
-        // The target marker is rendered by the goal preview; the editor's own cursor remains the real Vim cursor.
-        view.requestMeasure();
-    }, [target]);
+    ], [language]);
+    const { line, column } = positionAt(status.text, status.cursor);
     return <div ref={rootRef} className="h-full flex flex-col min-h-0"
         onKeyDownCapture={event => {
             flush();
@@ -89,8 +118,8 @@ export function LessonEditor({ lesson, disabled, target, onObserve }: Props) {
             if (before.mode === 'NORMAL' && [':', 'q', 'Q'].includes(event.key)) { event.preventDefault(); event.stopPropagation(); return; }
             if (event.metaKey || event.altKey || (event.ctrlKey && event.key.toLowerCase() !== 'r')) return;
             if (event.nativeEvent.isComposing || event.key === 'Process' || event.key === 'Dead') { external.current = true; schedule(); return; }
-            keys.current++;
             const key = event.ctrlKey ? 'Ctrl+r' : event.key === 'Escape' ? 'Esc' : event.key;
+            keys.current.push(key);
             if (before.mode !== 'INSERT' || key === 'Esc') buffer.current += key;
             schedule();
         }}
@@ -101,7 +130,7 @@ export function LessonEditor({ lesson, disabled, target, onObserve }: Props) {
         onCompositionEnd={() => { external.current = true; schedule(); }}>
         <div className="flex-1 min-h-0 overflow-auto">
             <CodeMirror value={lesson.initialState.text} height="100%" theme={vscodeDark} extensions={extensions}
-                editable={!disabled} autoFocus={!disabled} onUpdate={schedule}
+                editable={!disabled} readOnly={disabled} autoFocus={!disabled} onUpdate={schedule}
                 onCreateEditor={view => {
                     viewRef.current = view;
                     Vim.resetVimGlobalState_();
@@ -115,11 +144,13 @@ export function LessonEditor({ lesson, disabled, target, onObserve }: Props) {
                     last.current = snapshot(view, rootRef.current);
                 }}
                 basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true, indentOnInput: false, autocompletion: false, closeBrackets: false }}
-                className="h-full font-mono text-base" />
+                className="h-full" />
         </div>
-        <div className="shrink-0 border-t border-[#3e4451] px-3 py-2 flex flex-wrap gap-3 text-xs font-mono text-[#61afef]">
-            <span>{status.mode}</span><span>{pendingKeys}</span>
-            <span className="text-[#abb2bf]">{status.text.slice(0, status.cursor).split('\n').length}行・{status.cursor - status.text.lastIndexOf('\n', status.cursor - 1)}列</span>
+        <div className="dojo-statusline dojo-mono" aria-label="エディタの状態">
+            <span className="dojo-status-mode" data-mode={status.mode}>{status.mode}</span>
+            {pendingKeys && <span className="dojo-status-pending" aria-label={`入力待ち ${pendingKeys}`}>{pendingKeys}…</span>}
+            <span className="dojo-status-position" aria-label={`${line}行 ${column}列`}>{line}:{column}</span>
+            {keystrokes !== undefined && <span>{keystrokes} 打鍵</span>}
         </div>
     </div>;
 }

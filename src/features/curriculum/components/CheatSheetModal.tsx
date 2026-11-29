@@ -1,5 +1,5 @@
 import { type FC, useEffect, useRef } from 'react';
-import { X, Command, Move, Edit3, Clipboard } from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface CheatSheetModalProps {
     isOpen: boolean;
@@ -16,8 +16,7 @@ export const CheatSheetModal: FC<CheatSheetModalProps> = ({ isOpen, onClose }) =
 
     const commandSections = [
         {
-            title: "カーソル移動 (Movement)",
-            icon: <Move className="text-[#61afef] mb-2" size={24} />,
+            title: "カーソル移動",
             commands: [
                 { key: "h", desc: "左に移動" },
                 { key: "j", desc: "下に移動" },
@@ -38,8 +37,7 @@ export const CheatSheetModal: FC<CheatSheetModalProps> = ({ isOpen, onClose }) =
             ]
         },
         {
-            title: "編集・削除 (Editing)",
-            icon: <Edit3 className="text-[#e06c75] mb-2" size={24} />,
+            title: "編集・削除",
             commands: [
                 { key: "i", desc: "インサートモードに入る (カーソル位置)" },
                 { key: "a", desc: "インサートモードに入る (カーソルの次)" },
@@ -63,8 +61,7 @@ export const CheatSheetModal: FC<CheatSheetModalProps> = ({ isOpen, onClose }) =
             ]
         },
         {
-            title: "コピー＆ペースト (Copy & Paste)",
-            icon: <Clipboard className="text-[#98c379] mb-2" size={24} />,
+            title: "コピーと貼り付け",
             commands: [
                 { key: "yy", desc: "1行コピー (ヤンク)" },
                 { key: "yw", desc: "1単語コピー" },
@@ -73,8 +70,7 @@ export const CheatSheetModal: FC<CheatSheetModalProps> = ({ isOpen, onClose }) =
             ]
         },
         {
-            title: "モード変更など (Others)",
-            icon: <Command className="text-[#c678dd] mb-2" size={24} />,
+            title: "モード変更",
             commands: [
                 { key: "<Esc>", desc: "ノーマルモードに戻る" },
                 { key: "v", desc: "ビジュアルモードに入る" },
@@ -86,63 +82,24 @@ export const CheatSheetModal: FC<CheatSheetModalProps> = ({ isOpen, onClose }) =
     ];
 
     return (
-        <dialog ref={dialogRef} aria-label="Vim Command Dictionary"
+        <dialog ref={dialogRef} aria-labelledby="dictionary-title"
             onCancel={(event) => { event.preventDefault(); onClose(); }}
-            className="fixed inset-0 m-0 w-screen h-screen max-w-none max-h-none border-0 p-0 bg-transparent">
-            {/* Backdrop — full screen, click to close */}
-            <div
-                className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
-                onClick={onClose}
-            />
-            {/* Modal — centered, above backdrop */}
-            <div className="fixed inset-0 z-[51] flex items-center justify-center p-4 pointer-events-none">
-            <div 
-                className="pointer-events-auto bg-[#282c34] border-2 border-[#3e4451] rounded-2xl shadow-2xl w-full max-w-5xl min-h-[70vh] max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200"
-            >
-                <div className="p-6 border-b border-[#3e4451] bg-[#21252b]">
-                    <h2 className="text-3xl font-black text-[#abb2bf] text-center">
-                        Vim Command Dictionary
-                    </h2>
-                </div>
-
-                <div className="p-8 overflow-y-auto flex-1">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        {commandSections.map((section, idx) => (
-                            <div key={idx} className="bg-[#21252b] p-6 rounded-xl border border-[#181a1f] shadow-inner">
-                                <div className="flex items-center gap-3 mb-6 border-b border-[#3e4451] pb-4">
-                                    {section.icon}
-                                    <h3 className="text-xl font-bold text-[#abb2bf]">{section.title}</h3>
-                                </div>
-                                <div className="grid grid-cols-1 gap-3">
-                                    {section.commands.map((cmd, i) => (
-                                        <div key={i} className="flex items-center justify-between group hover:bg-[#2c313a] p-2 rounded transition-colors">
-                                            <div className="flex items-center">
-                                                <kbd className="font-mono font-bold text-[#e5c07b] bg-[#282c34] border border-[#3e4451] px-3 py-1 rounded shadow-sm group-hover:border-[#e5c07b] transition-colors min-w-[3rem] text-center">
-                                                    {cmd.key}
-                                                </kbd>
-                                            </div>
-                                            <span className="text-[#abb2bf] text-sm md:text-base font-medium flex-1 ml-6 text-right">
-                                                {cmd.desc}
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                <div className="p-6 border-t border-[#3e4451] bg-[#21252b] flex items-center justify-center">
-                    <button
-                        onClick={onClose}
-                        className="flex items-center justify-center gap-2 bg-[#2c313a] text-[#abb2bf] hover:bg-[#3e4451] hover:text-white border border-[#3e4451] px-8 py-3 rounded-lg font-bold text-lg transition-colors shadow-sm w-full max-w-xs"
-                    >
-                        <X size={24} strokeWidth={2} />
-                        閉じる
-                    </button>
-                </div>
-            </div>  {/* modal */}
-        </div>      {/* centering wrapper */}
+            onClick={event => { if (event.target === event.currentTarget) onClose(); }} className="dojo-dialog dojo-dictionary">
+            <header className="dojo-dialog-header">
+                <h2 id="dictionary-title">コマンド辞書</h2>
+                <button type="button" autoFocus onClick={onClose} className="dojo-button dojo-button-quiet"><X size={16} aria-hidden="true" />閉じる</button>
+            </header>
+            <div className="dojo-dialog-content dojo-dictionary-content">
+                {commandSections.map(section => <section key={section.title}>
+                    <h3>{section.title}</h3>
+                    <dl>
+                        {section.commands.map(command => <div key={command.key}>
+                            <dt><kbd className="dojo-mono">{command.key}</kbd></dt>
+                            <dd>{command.desc}</dd>
+                        </div>)}
+                    </dl>
+                </section>)}
+            </div>
         </dialog>
     );
 };

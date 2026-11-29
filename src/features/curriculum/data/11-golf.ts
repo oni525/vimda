@@ -30,13 +30,13 @@ export const chapter11: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "タイトルの末尾に!を足し、本文を一行にして不要行を削除しよう。",
+    "intro": "タイトルの末尾に `!` を足し、本文を1行につなげて不要なremoveの行を削除しよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "行末入力、結合、行削除の組み合わせ。別解でもよい。",
+      "行末への追記、2つの行をつなぐ操作、1行の削除を組み合わせよう。やり方は1つだけではないよ。",
       "A!<Esc>jJjdd"
     ],
-    "feedback": "追記・行の結合・削除で文章を仕上げられたね。",
+    "feedback": "追記・行の結合・不要行の削除で文章を仕上げられたね。",
     "referenceSolutions": [
       "A!<Esc>jJjdd"
     ],
@@ -71,13 +71,13 @@ export const chapter11: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "引用符の中身と最後の数字を変更しよう。構文の知識は不要だよ。",
+    "intro": "1行目の引用符の中身と、2行目の最後の数字を変更しよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "引用符の内側へ入りci\"。2行目の末尾はr2。各キーは順に押す。",
+      "1行目は引用符の内側へ移って中身だけを書き換えよう。2行目は末尾へ移動して最後の数字を置き換えると早いよ。",
       "f\"lci\"new<Esc>j$r2"
     ],
-    "feedback": "目的の場所を選び、設定の値を更新できたね。",
+    "feedback": "目的の場所へ移動して、設定の値を更新できたね。",
     "referenceSolutions": [
       "f\"lci\"new<Esc>j$r2"
     ],
@@ -115,10 +115,10 @@ export const chapter11: Lesson[] = [
     "intro": "三つの単語を書き換えよう。解けたら、繰り返しを使って打鍵を減らしてみよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "ciwで最初を変更して、次の単語へw、変更を.。",
+      "1つ目の単語をまとめて書き換えて `Esc` で戻ったら、次の単語へ移動して `.` で同じ変更を繰り返せるよ。",
       "ciwnew<Esc>w.w."
     ],
-    "feedback": "同じ変更を繰り返して、三つの単語を直せたね。",
+    "feedback": "三つの単語をすべてnewに書き換えられたね。",
     "referenceSolutions": [
       "ciwnew<Esc>w.w."
     ],
@@ -157,10 +157,10 @@ export const chapter11: Lesson[] = [
     "intro": "不要なXとYを消そう。選択して消す方法と回数を指定する方法を比べてみよう。",
     "hints": [
       "目標の文章にして、Normalに戻る",
-      "Vで2行選択する方法も、2ddで消す方法も有効。",
+      "`V` で2行選んで消す方法も、`2`、`d`、`d` の順に押して消す方法もあるよ。",
       "j2dd"
     ],
-    "feedback": "必要な行を残して文章を整理できたね。",
+    "feedback": "不要な2行を消して、必要な行だけを残せたね。",
     "referenceSolutions": [
       "j2dd"
     ],
