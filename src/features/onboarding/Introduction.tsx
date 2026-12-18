@@ -1,9 +1,8 @@
 import { soundEngine } from '../../shared/audio/sound';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Lightbulb } from 'lucide-react';
 import { GoalBuffer } from '../curriculum/components/GoalBuffer';
 import { VimmySpeech } from '../../shared/ui/VimmySpeech';
-import { VimInstruction, VimKey } from '../../shared/ui/VimKey';
 import { ComparisonLine, KeyComparison } from './KeyComparison';
 import { comparisons, type Frame } from './comparisons';
 
@@ -16,33 +15,33 @@ const insertFrames: Frame[] = [
 
 const practices = [
     {
-        title: 'カーソルを目標へ動かそう',
-        goal: 'カーソルを blue の先頭へ',
+        title: 'カーソルを動かそう',
+        goal: 'blue の先頭に移動する',
         text: 'red blue',
         cursor: 4,
         frames: comparisons[1].routes[1].frames,
-        prompts: [<>目標では <code>b</code> に印が付いているね。<VimKey value="w" /> を押して、エディタのカーソルを次の単語の先頭まで動かそう。</>],
-        hints: ['緑の四角が今のカーソル。`w` を1回押すと、目標の印と同じ位置に移るよ。'],
-        success: 'カーソルが目標の位置に着いたよ。`Enter` で次に進もう。',
-        next: '文字を直す練習へ',
+        prompts: ['`w` を押して、次の単語に移動しよう。'],
+        hints: ['緑の四角がカーソルだよ。`w` を押すと、blue の b に移るよ。'],
+        success: '`w` で次の単語の先頭に移動できたね！',
+        next: '次の練習へ',
     },
     {
-        title: '目標と同じ文字に直そう',
-        goal: 'ct を cat にして、Normal に戻る',
+        title: '文字を入れよう',
+        goal: 'ct を cat に直す',
         text: 'cat',
         frames: insertFrames,
         prompts: [
-            <>目標は <code>cat</code>。エディタの <code>ct</code> に一文字足そう。まず <VimKey value="i" /> を押して、文字を入力できるモードに切り替えてね。</>,
-            <>下の表示が <code>INSERT</code> に変わったね。<VimKey value="a" /> を入力して、目標と同じ文字にしよう。</>,
-            <>文字はそろったよ。Normal に戻るとクリアになるから、<VimKey value="Esc" /> を押してね。</>,
+            '`i` を押すと、文字を入力できるよ。',
+            '次は `a` を押して、cat にしよう。',
+            '最後に `Esc` を押して、入力を終えよう。',
         ],
         hints: [
-            'Normal ではキーが編集の指示になるよ。`i` を押すと、カーソルの手前から文字を入力できるよ。',
-            '今なら `a` を押すと、c と t の間に a が入るよ。',
-            '`Esc` を押すと、下の表示が INSERT から NORMAL に戻るよ。',
+            '`i` を押すと、カーソルのある文字の前に入力できるよ。',
+            '今は入力モード（INSERT）だよ。`a` を押すと、c と t の間に入るよ。',
+            '`Esc` を押すと、入力モードからノーマルモード（NORMAL）に戻るよ。',
         ],
-        success: '文字がそろって Normal に戻れたね。本編でも、クリアすると結果はエディタの下に表示されるよ。',
-        next: '打鍵数の比較へ',
+        success: '`i` で入力を始めて、`Esc` で終える。これが基本だよ！',
+        next: 'デモを見る',
     },
 ];
 
@@ -64,6 +63,13 @@ export function Introduction({ onComplete, blocked }: { onComplete: () => void; 
         setTick(tick + 1);
         setHintOpen(false);
     }, [practice, tick]);
+
+    const retry = () => {
+        soundEngine.play('retry');
+        setTick(0);
+        setHintOpen(false);
+        heading.current?.focus({ preventScroll: true });
+    };
 
     const advance = () => {
         soundEngine.play('navigate');
@@ -97,28 +103,45 @@ export function Introduction({ onComplete, blocked }: { onComplete: () => void; 
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [blocked, canAdvance, expectedKey, playKey]);
 
-    return <main className="dojo-intro">
+    const actions = practice && (cleared ? <>
+        <div className="dojo-clear-score">
+            <span role="status" className="dojo-clear-title"><Check size={16} aria-hidden="true" />クリア</span>
+            <strong className="dojo-mono">{tick} 打鍵</strong>
+        </div>
+        <div className="dojo-guide-advance">
+            <button type="button" className="dojo-button" onClick={retry}>再挑戦</button>
+            <button ref={nextButton} type="button" className="dojo-button dojo-button-primary" aria-keyshortcuts="Enter" onClick={advance}>
+                {practice.next}<kbd aria-hidden="true">Enter</kbd>
+            </button>
+        </div>
+    </> : <div className="dojo-guide-controls">
+        <button type="button" aria-pressed={hintOpen} onClick={() => {
+            soundEngine.play(hintOpen ? 'toggle' : 'hint');
+            setHintOpen(!hintOpen);
+        }}><Lightbulb size={14} aria-hidden="true" />ヒント</button>
+    </div>);
+
+    return <main className={practice ? 'dojo-intro dojo-intro-practice' : 'dojo-intro'}>
         <header className="dojo-intro-header">
             <span className="dojo-stage-context">遊び方 · {step + 1}/{practices.length + 2}</span>
-            <button type="button" className="dojo-button dojo-button-quiet" onClick={onComplete}>導入をスキップ</button>
+            <button type="button" className="dojo-button dojo-button-quiet" onClick={onComplete}>スキップ</button>
         </header>
-        <h1 ref={heading} tabIndex={-1}>{welcome ? 'Vim打の遊び方' : practice?.title ?? '同じゴールを、少ない打鍵で'}</h1>
+        <h1 ref={heading} tabIndex={-1}>{welcome ? 'Vim打の遊び方' : practice?.title ?? '同じ編集、何回キーを押す？'}</h1>
 
-        <VimmySpeech cue={`${step}-${tick}`}>
-            {welcome ? 'やあ、Vimmyだよ。ここではキーボードだけでカーソルを動かしたり文字を直したりして、目標どおりの形にするよ。まずは小さな練習を一緒にやってみよう。' :
+        <VimmySpeech key={step} actions={actions} cue={`${tick}-${hintOpen}`}>
+            {welcome ? 'やあ、Vimmyだよ！ まずはキーを押して、カーソルを動かしてみよう。' :
                 cleared ? practice.success :
-                practice ? practice.prompts[tick] : '本編ではまず、操作を覚えながら目標どおりに直してみよう。後半の Golf では、少ない打鍵数で解くことにも挑戦できるよ。'}
+                practice ? (hintOpen ? practice.hints[tick] : practice.prompts[tick]) :
+                    'Vimなら `.` で直前の変更を繰り返せるよ。今は覚えなくて大丈夫。後で一緒にやってみよう！'}
         </VimmySpeech>
 
-        {welcome ? <>
-            <div className="dojo-intro-rules">
-                <p><strong>目標を確認する</strong>文章を直したり、カーソルを指定の位置へ動かしたりします。</p>
-                <p><strong>キーボードで操作する</strong>迷ったら「ヒント」、最初から試すなら「やり直す」を使えます。</p>
-                <p><strong>条件を満たす</strong>クリアが表示されたら、<kbd>Enter</kbd> で次のステージへ進めます。</p>
+        {welcome ? (
+            <button ref={nextButton} type="button" className="dojo-button dojo-button-primary dojo-intro-next" aria-keyshortcuts="Enter" onClick={advance}>練習を始める<kbd aria-hidden="true">Enter</kbd></button>
+        ) : practice && frame ? <>
+            <div className="dojo-task-bar">
+                <p>{practice.goal}</p>
+                <button type="button" className="dojo-button dojo-retry" style={{ visibility: cleared ? 'hidden' : 'visible' }} onClick={retry}>やり直す</button>
             </div>
-            <button ref={nextButton} type="button" className="dojo-button dojo-button-primary dojo-intro-next" aria-keyshortcuts="Enter" onClick={advance}>練習問題へ<kbd aria-hidden="true">Enter</kbd></button>
-        </> : practice && frame ? <>
-            <p className="dojo-intro-objective">{practice.goal}</p>
             <div className="dojo-buffer-pair">
                 <GoalBuffer text={practice.text} point={{ label: practice.goal, mode: 'NORMAL', cursor: practice.cursor }} />
                 <section className="dojo-pane dojo-editor-pane" aria-label="エディタ">
@@ -130,19 +153,7 @@ export function Introduction({ onComplete, blocked }: { onComplete: () => void; 
                     </div>
                 </section>
             </div>
-            <div className="dojo-intro-controls">
-                {cleared ? <>
-                    <p role="status" className="dojo-intro-success"><Check size={16} aria-hidden="true" />クリア</p>
-                    <button ref={nextButton} type="button" className="dojo-button dojo-button-primary" aria-keyshortcuts="Enter" onClick={advance}>{practice.next}<kbd aria-hidden="true">Enter</kbd></button>
-                </> : <>
-                    <div className="dojo-actions">
-                        <button type="button" className="dojo-button" aria-expanded={hintOpen} aria-controls="intro-hint" onClick={() => { soundEngine.play(hintOpen ? 'toggle' : 'hint'); setHintOpen(!hintOpen); }}>ヒント</button>
-                        <button type="button" className="dojo-button dojo-button-quiet" onClick={() => { soundEngine.play('retry'); setTick(0); setHintOpen(false); }}>やり直す</button>
-                    </div>
-                    <button type="button" className="dojo-button" onClick={playKey}><kbd>{key}</kbd> を押す</button>
-                </>}
-            </div>
-            <p id="intro-hint" hidden={!hintOpen || cleared} className="dojo-hint" role="status"><VimInstruction text={practice.hints[tick] ?? ''} /></p>
+            {!cleared && <button type="button" className="dojo-button dojo-intro-next" onClick={playKey}><kbd>{key}</kbd> を押す</button>}
         </> : <>
             <KeyComparison />
             <button ref={nextButton} type="button" className="dojo-button dojo-button-primary dojo-intro-next" aria-keyshortcuts="Enter" onClick={onComplete}>本編を始める<kbd aria-hidden="true">Enter</kbd></button>

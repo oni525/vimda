@@ -38,15 +38,20 @@ export function KeyComparison() {
                     <div className="dojo-statusline dojo-mono">
                         <span className="dojo-status-mode" data-mode={frame.mode}>{frame.mode === 'TEXT' ? '通常入力' : frame.mode}</span>
                     </div>
-                    <div className="dojo-keys dojo-demo-keys" aria-label="直近の入力キー">
-                        {route.frames.slice(Math.max(1, index - 4), index + 1).map((item, itemIndex) => <kbd key={itemIndex}>{item.key}</kbd>)}
+                    <div className="dojo-keys dojo-demo-keys" role="group" aria-label="打鍵履歴">
+                        {route.frames.slice(1).map(({ key }, offset) => (
+                            <kbd key={offset} style={{ visibility: offset < index ? 'visible' : 'hidden' }}
+                                aria-current={!done && offset === tick - 1 ? 'true' : undefined}>
+                                {key}
+                            </kbd>
+                        ))}
                     </div>
                 </section>;
             })}
         </div>
-        <footer className="dojo-comparison-footer">
-            <p role="status">{done && <><strong>{ordinary.frames.length - 1} → {vim.frames.length - 1} 打鍵。</strong> <kbd>.</kbd> で同じ変更を繰り返せます。</>}</p>
-            {done && <button type="button" className="dojo-button" onClick={() => setTick(0)}><RotateCcw size={15} aria-hidden="true" />もう一度見る</button>}
+        <footer className="dojo-comparison-footer" style={{ visibility: done ? 'visible' : 'hidden' }}>
+            <p role="status"><strong>{ordinary.frames.length - 1} → {vim.frames.length - 1} 打鍵。</strong></p>
+            <button type="button" className="dojo-button" onClick={() => setTick(0)}><RotateCcw size={15} aria-hidden="true" />もう一度見る</button>
         </footer>
     </section>;
 }
