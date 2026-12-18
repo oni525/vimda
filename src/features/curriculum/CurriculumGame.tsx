@@ -1,6 +1,9 @@
 import { soundEngine } from '../../shared/audio/sound';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Columns2, RotateCcw, Rows2 } from 'lucide-react';
+import { ChapterIntro } from './components/ChapterIntro';
+import { chapterPreview, nextChapterId } from './chapterGuide';
+import { CHAPTERS_KEY, readSeenChapters } from '../settings/preferences';
 import { LessonGuide } from './components/LessonGuide';
 import { guideCue } from './engine';
 import { useCurriculum } from './useCurriculum';
@@ -31,6 +34,17 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
     const point = lesson.checkpoints[Math.min(attempt.checkpoint, lesson.checkpoints.length - 1)];
     const targetText = point.text ?? lesson.initialState.text;
     const next = nextStage(state);
+    const [seen, setSeen] = useState<number[]>(() => {
+        try { return readSeenChapters(localStorage); } catch { return []; }
+    });
+    const preview = chapterPreview(course, lesson, progress, seen);
+    const nextChapter = nextChapterId(course, lesson, next === undefined ? undefined : lessons[next]);
+    const startChapter = () => {
+        const updated = [...seen, lesson.chapterId];
+        setSeen(updated);
+        try { localStorage.setItem(CHAPTERS_KEY, JSON.stringify(updated)); } catch { /* Session only. */ }
+        soundEngine.play('navigate');
+    };
     const cue = guideCue(lesson, attempt);
     const courseComplete = attempt.cleared && (attempt.firstClear || state.index === lessons.length - 1)
         && lessons.every(item => progress[item.id]?.completed);
@@ -74,7 +88,7 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
 
     const hintVisible = state.hintFor === cue;
     useLayoutEffect(() => {
-        if (blocked || dictionary) return;
+        if (blocked || dictionary || preview) return;
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.metaKey || event.shiftKey) return;
             const target = event.target instanceof Element ? event.target : null;
@@ -94,7 +108,7 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
         };
         window.addEventListener('keydown', onKeyDown, true);
         return () => window.removeEventListener('keydown', onKeyDown, true);
-    }, [attempt.cleared, attempt.hint, hintVisible, blocked, dictionary, dispatch, retry, navigate, next]);
+    }, [attempt.cleared, attempt.hint, hintVisible, blocked, dictionary, preview, dispatch, retry, navigate, next]);
 
     return <div className="dojo-shell dojo-layout" data-navigation-open={navigationOpen}>
         <header className="dojo-stage-header">
@@ -109,7 +123,9 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
             <section aria-label="Vimmyのレッスン案内">
                 <LessonGuide key={`${state.session}-${cue}`} lesson={lesson} point={point} attempt={attempt} cue={cue}
                     bestScore={progress[lesson.id]?.best} beginner={!isPractice && lesson.order <= 10}
-                    completion={!isPractice && lesson.order === 50 ? '本編修了' : courseComplete ? '全問クリア' : undefined}
+                    completion={!isPractice && lesson.order === 50 ? '本編修了' : courseComplete ? '全問クリア' :
+                        nextChapter ? `第${lesson.chapterId}章クリア！` : undefined}
+                    nextChapter={nextChapter}
                     hintVisible={hintVisible} onHideHint={() => dispatch({ type: 'hideHint' })}
                     onHint={() => dispatch({ type: 'hint' })} onRetry={retry}
                     onNextLevel={next === undefined ? undefined : () => navigate(next)}
@@ -146,7 +162,7 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
                         </div>
                     </header>
                     <div id="lesson-editor-buffer" className="dojo-editor-buffer">
-                        <LessonEditor key={state.session} lesson={lesson} language={isPractice ? 'cpp' : undefined} disabled={blocked || dictionary || attempt.cleared}
+                        <LessonEditor key={state.session} lesson={lesson} language={isPractice ? 'cpp' : undefined} disabled={blocked || dictionary || !!preview || attempt.cleared}
                             keystrokes={isPractice || lesson.order > 10 ? attempt.keystrokes : undefined} onObserve={event => dispatch({ type: 'observe', event })} />
                     </div>
                 </section>
@@ -160,6 +176,7 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
             {attempt.externalInput && !attempt.cleared && <p className="dojo-note">貼り付け・IME入力を使用したため、この挑戦はベスト記録の対象外です。</p>}
             {!saved && <p className="dojo-coaching" role="status">進捗を保存できません。再読み込みで記録が失われる可能性があります。</p>}
         </main>
+        {!blocked && preview && <ChapterIntro lesson={lesson} preview={preview} onStart={startChapter} />}
         <CheatSheetModal isOpen={dictionary} onClose={() => setDictionary(false)} />
     </div>;
 }

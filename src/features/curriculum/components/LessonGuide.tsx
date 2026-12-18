@@ -16,6 +16,7 @@ interface Props {
     bestScore?: number;
     beginner: boolean;
     completion?: string;
+    nextChapter?: number;
     hintVisible: boolean;
     onHideHint: () => void;
     onHint: () => void;
@@ -86,9 +87,9 @@ export function LessonGuide(props: Props) {
             <button type="button" className="dojo-button" aria-keyshortcuts="Control+Enter" title="再挑戦（Ctrl + Enter）" onClick={onRetry}>再挑戦</button>
             {onOpenPractice && <button type="button" className={onNextLevel ? 'dojo-button' : 'dojo-button dojo-button-primary'}
                 onClick={onOpenPractice}>実践へ</button>}
-            {onNextLevel && <button type="button" className="dojo-button dojo-button-primary" aria-label="次のステージへ"
+            {onNextLevel && <button type="button" className="dojo-button dojo-button-primary" aria-label={props.nextChapter ? `第${props.nextChapter}章へ` : '次のステージへ'}
                 aria-keyshortcuts="Enter" onClick={onNextLevel}>
-                <span>次<span className="dojo-next-long">のステージ</span>へ</span><kbd aria-hidden="true">Enter</kbd>
+                {props.nextChapter ? `第${props.nextChapter}章へ` : <span>次<span className="dojo-next-long">のステージ</span>へ</span>}<kbd aria-hidden="true">Enter</kbd>
             </button>}
         </div>}
     </>;
