@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { soundEngine } from '../../shared/audio/sound';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { GoalBuffer } from '../curriculum/components/GoalBuffer';
 import { VimmySpeech } from '../../shared/ui/VimmySpeech';
@@ -58,7 +59,14 @@ export function Introduction({ onComplete, blocked }: { onComplete: () => void; 
     const cleared = Boolean(practice && !key);
     const canAdvance = !practice || cleared;
     const welcome = step === 0;
+    const playKey = useCallback(() => {
+        soundEngine.play(tick + 2 === practice.frames.length ? 'levelClear' : 'key');
+        setTick(tick + 1);
+        setHintOpen(false);
+    }, [practice, tick]);
+
     const advance = () => {
+        soundEngine.play('navigate');
         setStep(step + 1);
         setTick(0);
         setHintOpen(false);
@@ -76,21 +84,25 @@ export function Introduction({ onComplete, blocked }: { onComplete: () => void; 
                 nextButton.current?.click();
                 return;
             }
-            if (event.key !== expectedKey) return;
+            if (event.key !== expectedKey) {
+                if (expectedKey && (event.key.length === 1 || ['Escape', 'Enter', 'Backspace'].includes(event.key))) {
+                    soundEngine.play('key');
+                }
+                return;
+            }
             event.preventDefault();
-            setTick(tick + 1);
-            setHintOpen(false);
+            playKey();
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [blocked, canAdvance, expectedKey, tick]);
+    }, [blocked, canAdvance, expectedKey, playKey]);
 
     return <main className="dojo-intro">
         <header className="dojo-intro-header">
             <span className="dojo-stage-context">遊び方 · {step + 1}/{practices.length + 2}</span>
             <button type="button" className="dojo-button dojo-button-quiet" onClick={onComplete}>導入をスキップ</button>
         </header>
-        <h1 ref={heading} tabIndex={-1}>{welcome ? 'Vim Golf Dojo の遊び方' : practice?.title ?? '同じゴールを、少ない打鍵で'}</h1>
+        <h1 ref={heading} tabIndex={-1}>{welcome ? 'Vim打の遊び方' : practice?.title ?? '同じゴールを、少ない打鍵で'}</h1>
 
         <VimmySpeech cue={`${step}-${tick}`}>
             {welcome ? 'やあ、Vimmyだよ。ここではキーボードだけでカーソルを動かしたり文字を直したりして、目標どおりの形にするよ。まずは小さな練習を一緒にやってみよう。' :
@@ -124,10 +136,10 @@ export function Introduction({ onComplete, blocked }: { onComplete: () => void; 
                     <button ref={nextButton} type="button" className="dojo-button dojo-button-primary" aria-keyshortcuts="Enter" onClick={advance}>{practice.next}<kbd aria-hidden="true">Enter</kbd></button>
                 </> : <>
                     <div className="dojo-actions">
-                        <button type="button" className="dojo-button" aria-expanded={hintOpen} aria-controls="intro-hint" onClick={() => setHintOpen(!hintOpen)}>ヒント</button>
-                        <button type="button" className="dojo-button dojo-button-quiet" onClick={() => { setTick(0); setHintOpen(false); }}>やり直す</button>
+                        <button type="button" className="dojo-button" aria-expanded={hintOpen} aria-controls="intro-hint" onClick={() => { soundEngine.play(hintOpen ? 'toggle' : 'hint'); setHintOpen(!hintOpen); }}>ヒント</button>
+                        <button type="button" className="dojo-button dojo-button-quiet" onClick={() => { soundEngine.play('retry'); setTick(0); setHintOpen(false); }}>やり直す</button>
                     </div>
-                    <button type="button" className="dojo-button" onClick={() => { setTick(tick + 1); setHintOpen(false); }}><kbd>{key}</kbd> を押す</button>
+                    <button type="button" className="dojo-button" onClick={playKey}><kbd>{key}</kbd> を押す</button>
                 </>}
             </div>
             <p id="intro-hint" hidden={!hintOpen || cleared} className="dojo-hint" role="status"><VimInstruction text={practice.hints[tick] ?? ''} /></p>

@@ -1,6 +1,4 @@
-import { useEffect } from 'react';
 import { Check } from 'lucide-react';
-import { soundEngine } from '../../../shared/audio/sound';
 import { VimmySpeech } from '../../../shared/ui/VimmySpeech';
 import { VimKey } from '../../../shared/ui/VimKey';
 import { splitKeystrokes } from '../keystrokes';
@@ -40,10 +38,6 @@ export function LevelClearResult({
     isVisible, onNextLevel, onOpenPractice, successMessage, onRetry, keyHistory, bestScore, previousBest, par,
     practice, beginner, eligible, resultLabel, completionMessage, referenceSolution,
 }: Props) {
-    useEffect(() => {
-        if (isVisible) soundEngine.play('levelClear');
-    }, [isVisible]);
-
     const keystrokes = keyHistory.length;
     const referenceKeys = isVisible && referenceSolution ? splitKeystrokes(referenceSolution) : undefined;
     const difference = referenceKeys ? keystrokes - referenceKeys.length : 0;

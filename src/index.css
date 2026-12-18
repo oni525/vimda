@@ -42,9 +42,8 @@ body {
 
 .dojo-shell { max-width: 85rem; margin-inline: auto; padding-inline: clamp(.875rem, 3vw, 2.25rem); }
 .dojo-topbar { border-bottom: 1px solid var(--dojo-edge); }
-.dojo-topbar-inner { min-height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.dojo-brand { display: inline-flex; align-items: center; gap: .65rem; font-size: .92rem; font-weight: 650; }
-.dojo-brand svg { color: var(--dojo-accent); }
+.dojo-topbar-inner { min-height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: .25rem; }
+.dojo-brand { width: 6.5rem; height: auto; margin: 0 auto .375rem 0; }
 
 .dojo-button {
   display: inline-flex;
@@ -62,6 +61,13 @@ body {
 }
 .dojo-button:hover { background: var(--dojo-active-line); }
 .dojo-button-quiet { color: var(--dojo-muted); background: transparent; border-color: transparent; }
+.dojo-button.dojo-sound { font-size: .75rem; gap: .32rem; }
+.dojo-sound[aria-pressed="true"] { color: var(--dojo-accent); }
+.dojo-sound span { width: 3ch; text-align: left; }
+@media (max-width: 23rem) {
+  .dojo-sound span { display: none; }
+  .dojo-topbar-inner .dojo-button { padding-inline: .45rem; }
+}
 .dojo-button-primary { background: var(--dojo-accent); color: var(--dojo-accent-ink); border-color: var(--dojo-accent); font-weight: 650; }
 .dojo-button-primary:hover { background: #d0eab9; }
 .dojo-button-primary kbd { background: none; border-color: currentColor; }

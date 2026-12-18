@@ -1,4 +1,5 @@
-import { Settings, Terminal } from 'lucide-react';
+import { Settings, Volume2, VolumeX } from 'lucide-react';
+import { soundEngine } from './shared/audio/sound';
 import { useState } from 'react';
 import { Introduction } from './features/onboarding/Introduction';
 import { SettingsModal } from './features/settings/SettingsModal';
@@ -10,9 +11,11 @@ const App = () => {
     try { return !hasSeenIntro(localStorage); } catch { return true; }
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [soundOn, setSoundOn] = useState(soundEngine.isEnabled);
   const [session, setSession] = useState(0);
   const finishIntro = () => {
     try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* Playable without persistence. */ }
+    soundEngine.play('navigate');
     setShowIntro(false);
   };
   const reset = () => {
@@ -25,7 +28,13 @@ const App = () => {
     <>
       <header className="dojo-topbar">
         <div className="dojo-shell dojo-topbar-inner">
-          <span className="dojo-brand dojo-mono"><Terminal size={19} aria-hidden="true" />Vim Golf Dojo</span>
+          <img className="dojo-brand" src="/vimda-logo.svg" width="111" height="42" alt="Vim打" />
+          <button type="button" className="dojo-button dojo-button-quiet dojo-sound" aria-label="効果音"
+            aria-pressed={soundOn} title={soundOn ? '効果音をオフにする' : '効果音をオンにする'}
+            onMouseDown={event => event.preventDefault()} onClick={() => setSoundOn(soundEngine.toggleSound())}>
+            {soundOn ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
+            <span className="dojo-mono">{soundOn ? 'ON' : 'OFF'}</span>
+          </button>
           <button type="button" onClick={() => setSettingsOpen(true)} aria-label="設定を開く" className="dojo-button dojo-button-quiet">
             <Settings size={16} aria-hidden="true" />設定
           </button>

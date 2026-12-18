@@ -4,6 +4,7 @@ import { EditorState } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 import { vim, getCM, Vim } from '@replit/codemirror-vim';
 import { cpp } from '@codemirror/lang-cpp';
+import { soundEngine } from '../../shared/audio/sound';
 import { vscodeDark } from '../../shared/editor/vscode-dark';
 import type { Lesson, Mode, Observation, Snapshot } from './types';
 
@@ -120,6 +121,7 @@ export function LessonEditor({ lesson, disabled, language, keystrokes, onObserve
             if (event.nativeEvent.isComposing || event.key === 'Process' || event.key === 'Dead') { external.current = true; schedule(); return; }
             const key = event.ctrlKey ? 'Ctrl+r' : event.key === 'Escape' ? 'Esc' : event.key;
             keys.current.push(key);
+            soundEngine.unlock();
             if (before.mode !== 'INSERT' || key === 'Esc') buffer.current += key;
             schedule();
         }}

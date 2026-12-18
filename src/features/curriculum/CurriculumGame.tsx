@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { soundEngine } from '../../shared/audio/sound';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Columns2, Rows2 } from 'lucide-react';
 import { VimmySpeech } from '../../shared/ui/VimmySpeech';
 import { useCurriculum } from './useCurriculum';
@@ -48,16 +49,29 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
         return () => query.removeEventListener('change', update);
     }, []);
 
+    const previous = useRef({ session: state.session, attempt });
+    useLayoutEffect(() => {
+        const before = previous.current;
+        previous.current = { session: state.session, attempt };
+        if (before.session !== state.session || blocked || before.attempt.cleared) return;
+        // Choose a single sound after Vim has processed the key.
+        if (attempt.cleared) soundEngine.play('levelClear');
+        else if (attempt.checkpoint > before.attempt.checkpoint) soundEngine.play('checkpoint');
+        else if (attempt.keystrokes > before.attempt.keystrokes) soundEngine.play('key');
+    }, [state.session, attempt, blocked]);
+
     const navigate = useCallback((index: number) => {
         if (index === state.index) return;
         setShowAdvice(false);
         if (!window.matchMedia(wideNavigation).matches) setNavigationOpen(false);
+        soundEngine.play(attempt.cleared && index === next ? 'nextStage' : 'navigate');
         dispatch({ type: 'select', index });
-    }, [dispatch, state.index]);
+    }, [dispatch, state.index, attempt.cleared, next]);
 
     const switchCourse = (target: CourseId) => {
         if (target === course) return;
         setShowAdvice(false);
+        soundEngine.play('navigate');
         dispatch({ type: 'switchCourse', course: target });
     };
 
@@ -76,9 +90,11 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
 
     const retry = () => {
         setShowAdvice(false);
+        soundEngine.play('retry');
         dispatch({ type: 'reset' });
     };
     const toggleHint = () => {
+        soundEngine.play(showAdvice ? 'toggle' : 'hint');
         if (!attempt.hint) dispatch({ type: 'hint' });
         setShowAdvice(value => !value);
     };
@@ -89,9 +105,9 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
                 <p className="dojo-stage-context"><span className="dojo-mono">{stageNumber(course, lesson)}</span><span>{courseTitle} · {isPractice ? 'C++' : `第${lesson.chapterId}章 ${lesson.chapter}`}</span></p>
                 <h1>{lesson.title}</h1>
             </div>
-            <button type="button" className="dojo-button" onClick={() => setDictionary(true)}>コマンド辞書</button>
+            <button type="button" className="dojo-button" onClick={() => { soundEngine.play('hint'); setDictionary(true); }}>コマンド辞書</button>
         </header>
-        <StageNavigation course={course} current={lesson} progress={progress} expanded={navigationOpen} onToggle={() => setNavigationOpen(value => !value)} onSelect={navigate} onSwitchCourse={switchCourse} />
+        <StageNavigation course={course} current={lesson} progress={progress} expanded={navigationOpen} onToggle={() => { soundEngine.play('toggle'); setNavigationOpen(value => !value); }} onSelect={navigate} onSwitchCourse={switchCourse} />
         <main className="dojo-workspace">
             <section aria-label="Vimmyのレッスン案内">
                 <VimmySpeech cue={lesson.id} explanation={lesson.explanation}>{lesson.intro}</VimmySpeech>
@@ -109,7 +125,7 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
                             {!attempt.cleared && <button type="button" className="dojo-button" onClick={retry}>やり直す</button>}
                         </div>
                         <button type="button" className="dojo-button" aria-controls="lesson-buffers"
-                            onMouseDown={event => event.preventDefault()} onClick={() => setBufferLayout(stacked ? 'split' : 'stacked')}>
+                            onMouseDown={event => event.preventDefault()} onClick={() => { soundEngine.play('toggle'); setBufferLayout(stacked ? 'split' : 'stacked'); }}>
                             {stacked ? <><Columns2 size={14} aria-hidden="true" />横に並べる</> : <><Rows2 size={14} aria-hidden="true" />縦に並べる</>}
                         </button>
                     </header>
@@ -147,7 +163,7 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
                         {splitKeystrokes(exampleKeys).map((key, index) => <VimKey key={index} value={key} />)}
                     </div>
                 </> : <button type="button" className="dojo-button dojo-button-quiet" onMouseDown={event => event.preventDefault()}
-                    onClick={() => dispatch({ type: 'hint' })}>次のヒント</button>}
+                    onClick={() => { soundEngine.play('hint'); dispatch({ type: 'hint' }); }}>次のヒント</button>}
             </section>
 
             {attempt.externalInput && !attempt.cleared && <p className="dojo-note">貼り付け・IME入力を使用したため、この挑戦はベスト記録の対象外です。</p>}
