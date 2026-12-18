@@ -1,28 +1,16 @@
-import { Check } from 'lucide-react';
-import { VimmySpeech } from '../../../shared/ui/VimmySpeech';
+import { useRef } from 'react';
+import { Check, X } from 'lucide-react';
 import { VimKey } from '../../../shared/ui/VimKey';
+import type { Attempt } from '../engine';
 import { splitKeystrokes } from '../keystrokes';
+import type { Lesson } from '../types';
 
 interface Props {
-    isVisible: boolean;
-    onNextLevel?: () => void;
-    onOpenPractice?: () => void;
-    referenceSolution?: string;
-    onRetry: () => void;
-    successMessage: string;
-    keyHistory: string[];
+    attempt: Attempt;
+    lesson: Lesson;
     bestScore?: number;
-    previousBest?: number;
-    par: number;
-    practice: boolean;
     beginner: boolean;
-    eligible: boolean;
-    resultLabel?: string;
-    completionMessage?: string;
-}
-
-function BestScore({ value }: { value?: number }) {
-    return <div><dt>自己ベスト</dt><dd className="dojo-mono">{value ?? '—'}</dd></div>;
+    completion?: string;
 }
 
 function KeySequence({ title, keys }: { title: string; keys: string[] }) {
@@ -34,53 +22,56 @@ function KeySequence({ title, keys }: { title: string; keys: string[] }) {
     </section>;
 }
 
-export function LevelClearResult({
-    isVisible, onNextLevel, onOpenPractice, successMessage, onRetry, keyHistory, bestScore, previousBest, par,
-    practice, beginner, eligible, resultLabel, completionMessage, referenceSolution,
-}: Props) {
-    const keystrokes = keyHistory.length;
-    const referenceKeys = isVisible && referenceSolution ? splitKeystrokes(referenceSolution) : undefined;
-    const difference = referenceKeys ? keystrokes - referenceKeys.length : 0;
+function resultLabel({ firstClear, externalInput, previousBest, keystrokes }: Attempt) {
+    if (firstClear) return '初クリア';
+    if (externalInput) return;
+    if (previousBest === undefined || keystrokes < previousBest) return '自己ベスト更新';
+    if (keystrokes === previousBest) return '自己ベストタイ';
+}
 
-    return <>
-        <p role="status" className="sr-only">{isVisible && 'ステージクリア！'}</p>
-        {!isVisible && previousBest !== undefined && <section aria-label="自己ベスト" className="dojo-clear-score">
-            <dl><BestScore value={previousBest} /></dl>
-        </section>}
-        {isVisible && <section aria-labelledby="level-clear-title" className="dojo-clear">
-            <div className="dojo-clear-row">
-                <div className="dojo-clear-score">
-                    <h2 id="level-clear-title"><Check size={16} aria-hidden="true" />クリア</h2>
-                    <dl>
-                        <div><dt>今回の打鍵数</dt><dd><strong className="dojo-mono">{keystrokes}</strong></dd></div>
-                        {(!beginner || previousBest !== undefined) && <BestScore value={bestScore} />}
-                        {!practice && <div><dt>目安の打鍵数</dt><dd className="dojo-mono">{par}</dd></div>}
-                    </dl>
+export function LevelClearResult({ attempt, lesson, bestScore, beginner, completion }: Props) {
+    const dialog = useRef<HTMLDialogElement>(null);
+    const { previousBest, keyHistory, keystrokes, externalInput } = attempt;
+    if (!attempt.cleared) return previousBest === undefined ? null :
+        <span className="dojo-guide-best">自己ベスト {previousBest} 打鍵</span>;
+
+    const referenceKeys = splitKeystrokes(lesson.referenceSolutions[0]);
+    const difference = keystrokes - referenceKeys.length;
+    const label = beginner ? undefined : resultLabel(attempt);
+    const par = lesson.kind === 'golf' ? lesson.par : undefined;
+    const metPar = !externalInput && par !== undefined && keystrokes <= par;
+
+    return <div className="dojo-clear-score">
+        <span role="status" className="dojo-clear-title"><Check size={16} aria-hidden="true" />{completion ?? 'クリア'}</span>
+        <strong className="dojo-mono">{keystrokes} 打鍵</strong>
+        {(!beginner || previousBest !== undefined) && <span className="dojo-score-detail">ベスト {bestScore ?? '—'}</span>}
+        {par !== undefined && <span className="dojo-score-detail">目安 {par}</span>}
+        <button type="button" className="dojo-compare" aria-haspopup="dialog" aria-label="手順比較（打鍵履歴と参考手順を比べる）"
+            onMouseDown={event => event.preventDefault()} onClick={() => dialog.current?.showModal()}>
+            <span className="dojo-compare-long">手順</span>比較
+        </button>
+        <dialog ref={dialog} aria-labelledby="comparison-title" className="dojo-dialog dojo-comparison-dialog"
+            onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+            <header className="dojo-dialog-header">
+                <h2 id="comparison-title">打鍵履歴と参考手順を比べる</h2>
+                <button type="button" className="dojo-button dojo-button-quiet" onClick={() => dialog.current?.close()}>
+                    <X size={16} aria-hidden="true" />閉じる
+                </button>
+            </header>
+            <div className="dojo-dialog-content">
+                <div className="dojo-compare-summary">
+                    {label && <strong>{label}</strong>}
+                    <span>自己ベスト {bestScore ?? '—'} 打鍵</span>
+                    {par !== undefined && <span>目安 {par} 打鍵</span>}
+                    {metPar && <strong>目安の打鍵数を達成</strong>}
                 </div>
-                <div className="dojo-actions">
-                    <button type="button" className="dojo-button" onClick={onRetry}>再挑戦</button>
-                    {onOpenPractice && <button type="button" className={`dojo-button${onNextLevel ? '' : ' dojo-button-primary'}`} onClick={onOpenPractice}>実践へ</button>}
-                    {onNextLevel && <button type="button" className="dojo-button dojo-button-primary" aria-keyshortcuts="Enter" onClick={onNextLevel}>次のステージへ<kbd aria-hidden="true">Enter</kbd></button>}
-                </div>
-            </div>
-            <VimmySpeech>{successMessage}</VimmySpeech>
-            <details className="dojo-guide-explanation">
-                <summary>{referenceKeys ? '打鍵履歴と参考手順を比べる' : '打鍵履歴を見る'}
-                    {eligible && referenceKeys && <span className="dojo-key-difference" data-shorter={difference < 0}>
-                        {difference === 0 ? '同じ打鍵数' : `参考手順より ${Math.abs(difference)} 打鍵${difference < 0 ? '少ない' : '多い'}`}
-                    </span>}
-                </summary>
                 <div className="dojo-key-comparison">
                     <KeySequence title="今回の打鍵履歴" keys={keyHistory} />
-                    {referenceKeys && <KeySequence title="参考手順" keys={referenceKeys} />}
+                    <KeySequence title="参考手順" keys={referenceKeys} />
                 </div>
-            </details>
-            {((!beginner && resultLabel) || (!practice && eligible && keystrokes <= par)) && <div className="dojo-clear-feedback">
-                {!beginner && resultLabel && <span>{resultLabel}</span>}
-                {!practice && eligible && keystrokes <= par && <span>目安の打鍵数を達成</span>}
-            </div>}
-            {!eligible && <p className="dojo-note">貼り付け・IME入力を使用したため、ベスト記録の更新対象外です。</p>}
-            {completionMessage && <p className="dojo-note">{completionMessage}</p>}
-        </section>}
-    </>;
+                <p className="dojo-note">{externalInput ? '貼り付け・IME入力を使用したため、ベスト記録の更新対象外です。' :
+                    difference === 0 ? '同じ打鍵数' : `参考手順より ${Math.abs(difference)} 打鍵${difference < 0 ? '少ない' : '多い'}`}</p>
+            </div>
+        </dialog>
+    </div>;
 }

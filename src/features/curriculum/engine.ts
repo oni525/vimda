@@ -40,6 +40,16 @@ export interface Attempt {
     previousBest?: number;
     firstClear: boolean;
 }
+export function guideCue(lesson: Lesson, attempt: Attempt) {
+    if (attempt.cleared) return 'feedback';
+    const { snapshot, checkpoint } = attempt;
+    const point = lesson.checkpoints[Math.min(checkpoint, lesson.checkpoints.length - 1)];
+    if (snapshot.mode === 'INSERT' && point.mode === 'NORMAL' && snapshot.text === (point.text ?? lesson.initialState.text)) return 'escape';
+    // Checkpoints record past visits. The cursor may have left the target since then.
+    if (checkpoint === lesson.checkpoints.length && matches(point, snapshot)
+        && lesson.completion.requiredCommands.some(command => !attempt.commands.includes(command))) return 'missing';
+    return 'intro';
+}
 export function startAttempt(lesson: Lesson, progress: Progress): Attempt {
     return { snapshot: lesson.initialState, checkpoint: 0, commands: [], keystrokes: 0, keyHistory: [], hint: 0, externalInput: false, cleared: false,
         previousBest: progress[lesson.id]?.best, firstClear: !progress[lesson.id]?.completed };

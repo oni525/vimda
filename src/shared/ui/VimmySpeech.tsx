@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react';
 import { VimInstruction } from './VimKey';
 
-export function VimmySpeech({ cue, children, explanation }: { cue?: string | number; children: ReactNode; explanation?: string }) {
+export function VimmySpeech({ cue, children, actions }: { cue?: string | number; children: ReactNode; actions?: ReactNode }) {
     return <div className="dojo-guide">
         <img src="/vimmy.png" alt="" width="56" height="56" />
-        <div className="dojo-guide-dialogue" role="status">
-            <div className="dojo-guide-bubble" key={cue}>
-                <span className="dojo-guide-name dojo-mono">Vimmy</span>
-                <p>{typeof children === 'string' ? <VimInstruction text={children} /> : children}</p>
-                {explanation && <details className="dojo-guide-explanation">
-                    <summary onMouseDown={event => event.preventDefault()}>なぜこの順番？</summary>
-                    <p><VimInstruction text={explanation} /></p>
-                </details>}
+        <div className="dojo-guide-dialogue">
+            <div className="dojo-guide-bubble">
+                <div className="dojo-guide-heading">
+                    <span className="dojo-guide-name dojo-mono">Vimmy</span>
+                    {actions}
+                </div>
+                <div role="status" aria-atomic="true">
+                    <p className="dojo-guide-message" key={cue}>
+                        {typeof children === 'string' ? <VimInstruction text={children} /> : children}
+                    </p>
+                </div>
             </div>
         </div>
     </div>;

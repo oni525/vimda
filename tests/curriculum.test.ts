@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lessons } from '../src/features/curriculum/lessons.ts';
-import { advance, startAttempt, saveCompletion, readCurriculum, isUnlocked, PROGRESS_KEY } from '../src/features/curriculum/engine.ts';
+import { advance, guideCue, startAttempt, saveCompletion, readCurriculum, isUnlocked, PROGRESS_KEY } from '../src/features/curriculum/engine.ts';
 import type { Observation } from '../src/features/curriculum/types.ts';
 
 const event = (index: number, patch: Partial<Observation> = {}): Observation => ({
@@ -38,13 +38,28 @@ test('a completed lesson stays available when an earlier lesson is replaced', ()
 });
 test('matching inserted text is insufficient until Escape returns to Normal', () => {
     const lesson = lessons[0];
+    assert.equal(guideCue(lesson, startAttempt(lesson, {})), 'intro');
     let attempt = advance(lesson, startAttempt(lesson, {}), event(0, { text: 'a cat', mode: 'INSERT', commands: ['i'], keys: ['i', 'a', ' '] }));
     assert.equal(attempt.cleared, false);
+    assert.equal(guideCue(lesson, attempt), 'escape');
     attempt = advance(lesson, attempt, event(0, { text: 'a cat', commands: ['Esc'], keys: ['Esc'] }));
     assert.equal(attempt.cleared, true);
+    assert.equal(guideCue(lesson, attempt), 'feedback');
     assert.equal(attempt.keystrokes, 4);
     assert.deepEqual(attempt.keyHistory, ['i', 'a', ' ', 'Esc']);
     assert.equal(advance(lesson, attempt, event(0)), attempt);
+});
+test('missing-command advice follows the current position, not a past visit to the target', () => {
+    const lesson = lessons[2];
+    let attempt = startAttempt(lesson, {});
+    for (const cursor of [3, 4, 3, 2, 1, 0]) {
+        attempt = advance(lesson, attempt, event(2, { cursor }));
+    }
+    assert.equal(guideCue(lesson, attempt), 'missing');
+    attempt = advance(lesson, attempt, event(2, { cursor: 1, commands: ['l'] }));
+    assert.equal(guideCue(lesson, attempt), 'intro');
+    attempt = advance(lesson, attempt, event(2, { cursor: 0, commands: ['h'] }));
+    assert.equal(guideCue(lesson, attempt), 'feedback');
 });
 test('guided lessons require the taught operation while review accepts an alternative', () => {
     const guided = lessons[6];
