@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { commandsFor, splitKeystrokes } from '../src/features/curriculum/keystrokes.ts';
 import { allLessons } from '../src/features/curriculum/lessons.ts';
+import { shorterRoutes } from '../src/features/curriculum/shortest.ts';
 
 // Only the syntax used in the lesson data. Vim itself checks the resulting
 // document and cursor. Here we need to distinguish e.g. the n in "in<Esc>"
@@ -65,6 +66,17 @@ test('reference hints and practice use only operations taught by that point', ()
         for (const command of used) assert.ok(taught.has(command), `${id} uses untaught ${command}`);
         for (const command of [...introducedCommands, ...completion.requiredCommands]) {
             assert.ok(used.has(command), `${id} reference omits ${command}`);
+        }
+    }
+});
+
+test('shorter routes still include the operations required in guided lessons', () => {
+    for (const lesson of allLessons) {
+        const route = shorterRoutes[lesson.id];
+        if (!route || lesson.kind !== 'guided') continue;
+        const used = referenceCommands(route.steps.join(''));
+        for (const required of lesson.completion.requiredCommands) {
+            assert.ok(used.has(required), `${lesson.id} omits ${required}`);
         }
     }
 });

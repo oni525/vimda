@@ -235,6 +235,15 @@ body {
 .dojo-key-sequence { min-width: 0; padding: .55rem .65rem; border: 1px solid var(--dojo-edge); border-radius: .32rem; }
 .dojo-key-sequence h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .5rem; margin-bottom: .4rem; font-size: .8rem; font-weight: 570; }
 .dojo-key-sequence h3 span { color: var(--dojo-muted); }
+.dojo-shortest { margin-top: .85rem; border-radius: .36rem; border: 1px solid var(--dojo-edge); background: var(--dojo-active-line); }
+.dojo-shortest summary { display: flex; align-items: center; gap: .45rem; color: var(--dojo-accent); font-weight: 600; cursor: pointer; list-style: none; padding: .75rem; }
+.dojo-shortest summary::-webkit-details-marker { display: none; }
+.dojo-shortest summary span { margin-left: auto; font-size: .78rem; }
+.dojo-shortest:not([open]) svg { transform: rotate(-90deg); }
+.dojo-shortest .dojo-keys { padding-inline: .8rem; }
+.dojo-shortest p { line-height: 1.85; font-size: .8rem; padding: .6rem .8rem .75rem; }
+.dojo-shortest-scope { margin-top: .75rem; }
+.dojo-shortest-scope strong { color: var(--dojo-accent); }
 .dojo-note { color: var(--dojo-muted); font-size: .79rem; }
 .dojo-coaching { font-size: .86rem; color: var(--dojo-text); }
 .dojo-hint { display: grid; gap: .4rem; align-items: center; grid-template-columns: minmax(0, 1fr) auto; font-size: .86rem; }
