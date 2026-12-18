@@ -25,7 +25,7 @@ export const tutorialFinale = chapterChallenges.at(-1)!;
 
 export const courses = {
     tutorial: { title: 'チュートリアル', prefix: 'L', chapters, lessons },
-    practice: { title: '実践', prefix: 'P', chapters: [practiceLessons], lessons: practiceLessons },
+    practice: { title: 'チャレンジ', prefix: 'P', chapters: [practiceLessons], lessons: practiceLessons },
 };
 
 export type CourseId = keyof typeof courses;

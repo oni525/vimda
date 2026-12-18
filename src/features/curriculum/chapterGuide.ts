@@ -6,12 +6,12 @@ type Preview = { keys: string[]; recap?: string; message: string };
 export const previews: Record<number, Preview> = {
     1: {
         keys: ['i', 'Esc'],
-        message: 'まずは文字を入力して、見本と同じ文にしてみよう！',
+        message: '最初は文字の入力です。2つのキーで、入力の始め方と終わり方を覚えましょう！',
     },
     2: {
         keys: ['h', 'j', 'k', 'l'],
-        recap: '文字を入力できたね！',
-        message: '次は、矢印キーを使わずにカーソルを動かそう。',
+        recap: '文字の入力ができました！',
+        message: '次は、矢印キーを使わずにカーソルを動かしてみましょう！',
     },
     3: {
         keys: ['x', 'u'],

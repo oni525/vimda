@@ -34,13 +34,13 @@ export const chapter01: Lesson[] = [
         "Esc"
       ]
     },
-    "intro": "`i` で入力を始めよう。a と空白を入れたら、`Esc` で入力を終えてね。",
+    "intro": "`i` を押すと文字を入力できます。a と空白を入れたら、`Esc` で入力を終えましょう！",
     "hints": [
-      "a と cat の間に空白が1つあるよ。",
-      "`i` で入力モード（INSERT）に入るよ。a と `Space` を押して、`Esc` で NORMAL に戻ろう。",
+      "a と cat の間に空白が1つあります！",
+      "`i` で入力モード（INSERT）に入ります。a と `Space` を押して、`Esc` で NORMAL に戻りましょう！",
       "ia <Esc>"
     ],
-    "feedback": "先頭に a と空白を足せたね！",
+    "feedback": "a と cat の間に空白も入りました！",
     "referenceSolutions": [
       "ia <Esc>"
     ],
@@ -75,13 +75,13 @@ export const chapter01: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "先頭に n を足して、nice にしよう。",
+    "intro": "先頭に n を足して、nice にしましょう！",
     "hints": [
-      "最初の i の前に1文字入るよ。",
-      "`i` で入力を始めて、n を入れたら `Esc` を押そう。",
+      "最初の i の前に1文字入ります。",
+      "`i` で入力を始めて、n を入れたら `Esc` を押しましょう！",
       "in<Esc>"
     ],
-    "feedback": "nice ができたね！",
+    "feedback": "nice になりました！",
     "referenceSolutions": [
       "in<Esc>"
     ],

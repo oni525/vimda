@@ -6,7 +6,7 @@ import { chapterPreview, nextChapterId } from './chapterGuide';
 import { CHAPTERS_KEY, readSeenChapters } from '../settings/preferences';
 import { LessonGuide } from './components/LessonGuide';
 import { guideCue } from './engine';
-import { useCurriculum } from './useCurriculum';
+import type { useCurriculum } from './useCurriculum';
 import { chapterChallenges, courses, tutorialFinale, type CourseId } from './lessons';
 import { nextStage } from './state';
 import { LessonEditor } from './LessonEditor';
@@ -20,8 +20,8 @@ import { VimInstruction } from '../../shared/ui/VimKey';
 const wideNavigation = '(min-width: 960px)';
 const wideBuffers = '(min-width: 37rem)';
 
-export function CurriculumGame({ blocked }: { blocked: boolean }) {
-    const { state, dispatch, saved } = useCurriculum();
+export function CurriculumGame({ blocked, curriculum }: { blocked: boolean; curriculum: ReturnType<typeof useCurriculum> }) {
+    const { state, dispatch, saved } = curriculum;
     const [dictionary, setDictionary] = useState(false);
     const [navigationOpen, setNavigationOpen] = useState(() => window.matchMedia(wideNavigation).matches);
     const [wideViewport, setWideViewport] = useState(() => window.matchMedia(wideBuffers).matches);
@@ -120,7 +120,7 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
                     <StageMarker course={course} lesson={lesson} />
                     <span>{courseTitle} · {isPractice ? 'C++' : `第${lesson.chapterId}章 ${lesson.chapter}`}</span>
                     {chapterEnd && <span className="dojo-stage-type">章末チャレンジ</span>}
-                    {lesson.discovery && <span className="dojo-stage-type">組み合わせに挑戦</span>}
+                    {lesson.discovery && <span className="dojo-stage-type">練習問題</span>}
                     {!isPractice && lesson.kind === 'golf' && <span className="dojo-stage-type">Golf（任意）</span>}
                 </p>
                 <h1>{lesson.title}</h1>
@@ -129,7 +129,7 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
         </header>
         <StageNavigation course={course} current={lesson} progress={progress} expanded={navigationOpen} onToggle={() => { soundEngine.play('toggle'); setNavigationOpen(value => !value); }} onSelect={navigate} onSwitchCourse={switchCourse} />
         <main className="dojo-workspace">
-            <section aria-label="Vimmyのレッスン案内">
+            <section aria-label="レッスン案内">
                 <LessonGuide key={`${state.session}-${cue}-${attempt.checkpoint}`} lesson={lesson} point={point} attempt={attempt} cue={cue}
                     bestScore={progress[lesson.id]?.best} beginner={!isPractice && lesson.order <= 10}
                     completion={courseComplete ? '全問クリア' : finale ? '本編修了' :

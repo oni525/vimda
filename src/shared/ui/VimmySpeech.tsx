@@ -7,7 +7,6 @@ export function VimmySpeech({ cue, children, actions }: { cue?: string | number;
         <div className="dojo-guide-dialogue">
             <div className="dojo-guide-bubble">
                 <div className="dojo-guide-heading">
-                    <span className="dojo-guide-name dojo-mono">Vimmy</span>
                     {actions}
                 </div>
                 <div role="status" aria-atomic="true">

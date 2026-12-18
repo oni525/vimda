@@ -1,52 +1,78 @@
 import { Settings, Volume2, VolumeX } from 'lucide-react';
-import { soundEngine } from './shared/audio/sound';
 import { useState } from 'react';
+import { soundEngine } from './shared/audio/sound';
 import { Introduction } from './features/onboarding/Introduction';
+import { TitleScreen } from './features/onboarding/TitleScreen';
 import { SettingsModal } from './features/settings/SettingsModal';
 import { hasSeenIntro, INTRO_KEY, resetAppData } from './features/settings/preferences';
 import { CurriculumGame } from './features/curriculum/CurriculumGame';
+import { useCurriculum } from './features/curriculum/useCurriculum';
+import { courses, stageNumber } from './features/curriculum/lessons';
+import { nextStage } from './features/curriculum/state';
 
-const App = () => {
-  const [showIntro, setShowIntro] = useState(() => {
-    try { return !hasSeenIntro(localStorage); } catch { return true; }
+function Session({ onReset }: { onReset: () => void }) {
+  const [screen, setScreen] = useState<'title' | 'guide' | 'game'>('title');
+  const [played, setPlayed] = useState(false);
+  const [seen] = useState(() => {
+    try { return hasSeenIntro(localStorage); } catch { return false; }
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(soundEngine.isEnabled);
-  const [session, setSession] = useState(0);
-  const finishIntro = () => {
-    try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* Playable without persistence. */ }
-    soundEngine.play('navigate');
-    setShowIntro(false);
-  };
-  const reset = () => {
-    resetAppData(localStorage);
-    setSettingsOpen(false);
-    setShowIntro(true);
-    setSession(value => value + 1);
-  };
-  return (
-    <>
-      <header className="dojo-topbar">
-        <div className="dojo-shell dojo-topbar-inner">
-          <img className="dojo-brand" src="/vimda-logo.svg" width="111" height="42" alt="Vim打" />
-          <button type="button" className="dojo-button dojo-button-quiet dojo-sound" aria-label="効果音"
-            aria-pressed={soundOn} title={soundOn ? '効果音をオフにする' : '効果音をオンにする'}
-            onMouseDown={event => event.preventDefault()} onClick={() => setSoundOn(soundEngine.toggleSound())}>
-            {soundOn ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
-            <span className="dojo-mono">{soundOn ? 'ON' : 'OFF'}</span>
-          </button>
-          <button type="button" onClick={() => setSettingsOpen(true)} aria-label="設定を開く" className="dojo-button dojo-button-quiet">
-            <Settings size={16} aria-hidden="true" />設定
-          </button>
-        </div>
-      </header>
-      <div hidden={showIntro} inert={showIntro || settingsOpen}>
-        <CurriculumGame key={session} blocked={showIntro || settingsOpen} />
-      </div>
-      {showIntro && <div inert={settingsOpen}><Introduction onComplete={finishIntro} blocked={settingsOpen} /></div>}
-      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} onReplayIntro={() => { setSettingsOpen(false); setShowIntro(true); }} onReset={reset} />}
-    </>
-  );
-};
+  const curriculum = useCurriculum(screen === 'game');
+  const { state, dispatch } = curriculum;
+  const { course, progress } = state;
+  const { lessons, title } = courses[course];
+  const next = state.attempt.cleared ? nextStage(state) : undefined;
+  const lesson = lessons[next ?? state.index];
+  const returning = played || seen || !!state.bookmarks[course] || Object.keys(progress).length > 0;
+  const resume = returning ? `${title} · ${stageNumber(course, lesson)} ${lesson.title}` : undefined;
 
-export default App;
+  const navigate = (to: typeof screen) => {
+    soundEngine.play('navigate');
+    setScreen(to);
+    window.scrollTo(0, 0);
+  };
+  const play = () => {
+    if (screen === 'guide') {
+      try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* Session only. */ }
+    }
+    if (next !== undefined) dispatch({ type: 'select', index: next });
+    setPlayed(true);
+    navigate('game');
+  };
+  const guide = () => { setSettingsOpen(false); navigate('guide'); };
+  const home = screen === 'title';
+  return <>
+    <header className={home ? 'dojo-topbar dojo-home-bar' : 'dojo-topbar'}>
+      <div className="dojo-shell dojo-topbar-inner">
+        {!home && <button type="button" className="dojo-brand" aria-label="タイトルに戻る" onClick={() => navigate('title')}>
+          <img src="/vimda-logo.svg" width="111" height="42" alt="Vim打" />
+        </button>}
+        <button type="button" className="dojo-button dojo-button-quiet dojo-sound" aria-label="効果音"
+          aria-pressed={soundOn} title={soundOn ? '効果音をオフにする' : '効果音をオンにする'}
+          onMouseDown={event => event.preventDefault()} onClick={() => setSoundOn(soundEngine.toggleSound())}>
+          {soundOn ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
+          <span className="dojo-mono">{soundOn ? 'ON' : 'OFF'}</span>
+        </button>
+        <button type="button" onClick={() => setSettingsOpen(true)} aria-label="設定を開く" className="dojo-button dojo-button-quiet">
+          <Settings size={16} aria-hidden="true" />設定
+        </button>
+      </div>
+    </header>
+    {home && <TitleScreen blocked={settingsOpen} resume={resume} onStart={returning ? play : guide} />}
+    {played && <div hidden={screen !== 'game'} inert={screen !== 'game' || settingsOpen}>
+      <CurriculumGame curriculum={curriculum} blocked={screen !== 'game' || settingsOpen} />
+    </div>}
+    {screen === 'guide' && <Introduction replay={returning} onPlay={play} blocked={settingsOpen}
+      hasReview={Object.values(progress).some(item => item.reviewAdded)} />}
+    {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} onReplayIntro={returning && screen !== 'guide' ? guide : undefined} onReset={onReset} />}
+  </>;
+}
+
+export default function App() {
+  const [session, setSession] = useState(0);
+  return <Session key={session} onReset={() => {
+    resetAppData(localStorage);
+    setSession(value => value + 1);
+  }} />;
+}

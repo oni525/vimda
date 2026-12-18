@@ -52,7 +52,7 @@ export function StageNavigation({ course, current, progress, expanded, onToggle,
                     <StageMarker course={course} lesson={lesson} />
                     <span>
                         {challenge ? <span className="dojo-stage-type">章末チャレンジ<span className="sr-only"> {lesson.title}</span></span> : <>
-                            {lesson.discovery && <span className="sr-only">組み合わせに挑戦 </span>}
+                            {lesson.discovery && <span className="sr-only">練習問題 </span>}
                             {lesson.title}{course === 'tutorial' && lesson.kind === 'golf' && '（任意）'}
                         </>}
                         {progress[lesson.id]?.reviewAdded && <span className="dojo-review-added">復習に追加</span>}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCurriculum, nextStage, reduceCurriculum } from '../src/features/curriculum/state.ts';
+import { createCurriculum, nextStage, reduceCurriculum, restoreCurriculum, resumePoint } from '../src/features/curriculum/state.ts';
 import { allLessons, courses, lessons } from '../src/features/curriculum/lessons.ts';
 import { PROGRESS_KEY, readCurriculum } from '../src/features/curriculum/engine.ts';
 
@@ -82,4 +82,22 @@ test('saved tutorial scores survive clearing a practice stage and both courses r
     assert.equal(loaded[firstPractice.id]?.best, 16);
     assert.equal(createCurriculum(loaded, 'practice').index, 1);
     assert.equal(createCurriculum(loaded).index, 1);
+});
+
+test('resuming keeps each course position and advances cleared stages', () => {
+    const practice = reduceCurriculum(createCurriculum({}, 'practice'), { type: 'select', index: 4 });
+    const tutorial = reduceCurriculum(practice, { type: 'switchCourse', course: 'tutorial' });
+    const cleared = reduceCurriculum(tutorial, { type: 'observe', event: {
+        text: 'a cat', cursor: 1, mode: 'NORMAL', selection: null,
+        commands: ['i', 'Esc'], keys: ['i', 'a', ' ', 'Esc'], externalInput: false,
+    } });
+    const resumed = restoreCurriculum(cleared.progress, JSON.stringify(resumePoint(cleared)));
+    assert.equal(resumed.course, 'tutorial');
+    assert.equal(resumed.index, 1);
+    assert.equal(reduceCurriculum(resumed, { type: 'switchCourse', course: 'practice' }).index, 4);
+    assert.equal(restoreCurriculum(cleared.progress, 'invalid').index, 1);
+    for (const tutorial of ['unknown', 'vim.move-horizontal']) {
+        const raw = JSON.stringify({ course: 'tutorial', bookmarks: { tutorial } });
+        assert.equal(restoreCurriculum(cleared.progress, raw).index, 1);
+    }
 });

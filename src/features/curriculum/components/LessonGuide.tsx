@@ -6,6 +6,7 @@ import { LevelClearResult } from './LevelClearResult';
 import { VimmySpeech } from '../../../shared/ui/VimmySpeech';
 import type { Attempt, guideCue } from '../engine';
 import { splitKeystrokes } from '../keystrokes';
+import { courses } from '../lessons';
 import type { Checkpoint, Lesson } from '../types';
 
 interface Props {
@@ -98,7 +99,7 @@ export function LessonGuide(props: Props) {
         {attempt.cleared && <div className="dojo-guide-advance">
             <button type="button" className="dojo-button" aria-keyshortcuts="Control+Enter" title="再挑戦（Ctrl + Enter）" onClick={onRetry}>再挑戦</button>
             {onOpenPractice && <button type="button" className={onNextLevel ? 'dojo-button' : 'dojo-button dojo-button-primary'}
-                onClick={onOpenPractice}>実践へ</button>}
+                onClick={onOpenPractice}>{courses.practice.title}へ</button>}
             {onNextLevel && <button type="button" className="dojo-button dojo-button-primary" aria-label={nextLabel}
                 aria-keyshortcuts="Enter" onClick={onNextLevel}>
                 {props.nextChapter || props.startsGolf ? nextLabel : <span>次<span className="dojo-next-long">のステージ</span>へ</span>}<kbd aria-hidden="true">Enter</kbd>

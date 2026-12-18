@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 
 interface Props {
     onClose: () => void;
-    onReplayIntro: () => void;
+    onReplayIntro?: () => void;
     onReset: () => void;
 }
 
@@ -19,11 +19,11 @@ export function SettingsModal({ onClose, onReplayIntro, onReset }: Props) {
                 <button type="button" autoFocus onClick={onClose} className="dojo-button dojo-button-quiet"><X size={16} aria-hidden="true" />閉じる</button>
             </header>
             <div className="dojo-dialog-content dojo-settings-content">
-                <section>
-                    <h3>Vimmyの導入</h3>
+                {onReplayIntro && <section>
+                    <h3>遊び方</h3>
                     <p>操作の体験と打鍵比較を、進捗を保ったまま見直せます。</p>
                     <button type="button" onClick={onReplayIntro} className="dojo-button">導入をもう一度見る</button>
-                </section>
+                </section>}
                 <section>
                     <h3>学習データの初期化</h3>
                     <p>このブラウザに保存した自己ベスト、ステージの解放状況、導入の閲覧記録を削除します。編集中の内容も失われます。</p>

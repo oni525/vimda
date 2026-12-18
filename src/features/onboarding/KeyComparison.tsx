@@ -11,7 +11,7 @@ export function ComparisonLine({ frame, lineNumber = false }: { frame: Frame; li
     </pre>;
 }
 
-export function KeyComparison() {
+export function KeyComparison({ playing, onDone }: { playing: boolean; onDone: (done: boolean) => void }) {
     const comparison = comparisons[0];
     const [ordinary, vim] = comparison.routes;
     const total = Math.max(ordinary.frames.length, vim.frames.length) - 1;
@@ -20,16 +20,18 @@ export function KeyComparison() {
     const done = tick === total;
 
     useEffect(() => {
+        if (!playing) return;
+        onDone(done);
         if (done) return;
         const timer = window.setInterval(() => setTick(value => Math.min(value + 1, total)), 185);
         return () => window.clearInterval(timer);
-    }, [done, total]);
+    }, [playing, done, total, onDone]);
 
     return <section className="dojo-comparison" aria-label="編集方法と打鍵数の比較">
         <header className="dojo-comparison-header"><h2>目標 · <code>{comparison.goal}</code></h2></header>
         <div className="dojo-comparison-pair">
             {comparison.routes.map((route, routeIndex) => {
-                const index = Math.min(tick, route.frames.length - 1);
+                const index = playing ? Math.min(tick, route.frames.length - 1) : 0;
                 const frame = route.frames[index];
                 const heading = routeIndex === 0 ? '矢印キーと Backspace' : 'Vim の操作';
                 return <section key={route.label} aria-label={heading} className="dojo-pane">
@@ -49,7 +51,7 @@ export function KeyComparison() {
                 </section>;
             })}
         </div>
-        <footer className="dojo-comparison-footer" style={{ visibility: done ? 'visible' : 'hidden' }}>
+        <footer className="dojo-comparison-footer" style={{ visibility: playing && done ? 'visible' : 'hidden' }}>
             <p role="status"><strong>{ordinary.frames.length - 1} → {vim.frames.length - 1} 打鍵。</strong></p>
             <button type="button" className="dojo-button" onClick={() => setTick(0)}><RotateCcw size={15} aria-hidden="true" />もう一度見る</button>
         </footer>
