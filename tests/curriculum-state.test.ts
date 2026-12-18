@@ -6,9 +6,11 @@ import { PROGRESS_KEY, readCurriculum } from '../src/features/curriculum/engine.
 
 test('curriculum resumes first unlocked incomplete lesson and rejects locked navigation', () => {
     const initial = createCurriculum();
-    assert.equal(reduceCurriculum(initial, { type: 'select', index: 10 }), initial);
+    const locked = lessons.findIndex(lesson => lesson.id === 'vim.move-horizontal');
+    assert.ok(locked > 0);
+    assert.equal(reduceCurriculum(initial, { type: 'select', index: locked }), initial);
     assert.equal(reduceCurriculum(initial, { type: 'select', index: -1 }), initial);
-    const progress = { [lessons[0].id]: { revision: 1, completed: true, best: 4, hintsUsed: false } };
+    const progress = { [lessons[0].id]: { revision: lessons[0].revision, completed: true as const, best: 4, hintsUsed: false } };
     assert.equal(createCurriculum(progress).index, 1);
 });
 test('curriculum completion records hints and score; reset isolates the next attempt', () => {
@@ -20,7 +22,7 @@ test('curriculum completion records hints and score; reset isolates the next att
         commands: ['i', 'Esc'], keys: ['i', 'a', ' ', 'Esc'], externalInput: false,
     } });
     assert.equal(state.attempt.cleared, true);
-    assert.deepEqual(state.progress[lessons[0].id], { revision: 1, completed: true, best: 4, hintsUsed: true });
+    assert.deepEqual(state.progress[lessons[0].id], { revision: lessons[0].revision, completed: true, best: 4, hintsUsed: true });
     const reset = reduceCurriculum(state, { type: 'reset' });
     assert.equal(reset.session, state.session + 1);
     assert.equal(reset.attempt.keystrokes, 0);

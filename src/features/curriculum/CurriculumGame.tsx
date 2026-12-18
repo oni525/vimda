@@ -7,13 +7,14 @@ import { CHAPTERS_KEY, readSeenChapters } from '../settings/preferences';
 import { LessonGuide } from './components/LessonGuide';
 import { guideCue } from './engine';
 import { useCurriculum } from './useCurriculum';
-import { courses, stageNumber, type CourseId } from './lessons';
+import { chapterChallenges, courses, tutorialFinale, type CourseId } from './lessons';
 import { nextStage } from './state';
 import { LessonEditor } from './LessonEditor';
 import { CheatSheetModal } from './components/CheatSheetModal';
 import { GoalBuffer } from './components/GoalBuffer';
 import { BufferPair } from './components/BufferPair';
 import { StageNavigation } from './components/StageNavigation';
+import { StageMarker } from './components/StageMarker';
 import { VimInstruction } from '../../shared/ui/VimKey';
 
 const wideNavigation = '(min-width: 960px)';
@@ -30,7 +31,9 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
     const { lessons, title: courseTitle } = courses[course];
     const isPractice = course === 'practice';
     const lesson = lessons[state.index];
-    const tutorialMilestone = !isPractice && (lesson.order === 50 || lesson.order === lessons.length);
+    const chapterEnd = chapterChallenges.includes(lesson);
+    const finale = lesson === tutorialFinale;
+    const tutorialMilestone = finale || (!isPractice && lesson.order === lessons.length);
     const point = lesson.checkpoints[Math.min(attempt.checkpoint, lesson.checkpoints.length - 1)];
     const targetText = point.text ?? lesson.initialState.text;
     const next = nextStage(state);
@@ -113,7 +116,13 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
     return <div className="dojo-shell dojo-layout" data-navigation-open={navigationOpen}>
         <header className="dojo-stage-header">
             <div>
-                <p className="dojo-stage-context"><span className="dojo-mono">{stageNumber(course, lesson)}</span><span>{courseTitle} · {isPractice ? 'C++' : `第${lesson.chapterId}章 ${lesson.chapter}`}</span></p>
+                <p className="dojo-stage-context">
+                    <StageMarker course={course} lesson={lesson} />
+                    <span>{courseTitle} · {isPractice ? 'C++' : `第${lesson.chapterId}章 ${lesson.chapter}`}</span>
+                    {chapterEnd && <span className="dojo-stage-type">章末チャレンジ</span>}
+                    {lesson.discovery && <span className="dojo-stage-type">組み合わせに挑戦</span>}
+                    {!isPractice && lesson.kind === 'golf' && <span className="dojo-stage-type">Golf（任意）</span>}
+                </p>
                 <h1>{lesson.title}</h1>
             </div>
             <button type="button" className="dojo-button" onClick={() => { soundEngine.play('hint'); setDictionary(true); }}>コマンド辞書</button>
@@ -121,10 +130,11 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
         <StageNavigation course={course} current={lesson} progress={progress} expanded={navigationOpen} onToggle={() => { soundEngine.play('toggle'); setNavigationOpen(value => !value); }} onSelect={navigate} onSwitchCourse={switchCourse} />
         <main className="dojo-workspace">
             <section aria-label="Vimmyのレッスン案内">
-                <LessonGuide key={`${state.session}-${cue}`} lesson={lesson} point={point} attempt={attempt} cue={cue}
+                <LessonGuide key={`${state.session}-${cue}-${attempt.checkpoint}`} lesson={lesson} point={point} attempt={attempt} cue={cue}
                     bestScore={progress[lesson.id]?.best} beginner={!isPractice && lesson.order <= 10}
-                    completion={!isPractice && lesson.order === 50 ? '本編修了' : courseComplete ? '全問クリア' :
-                        nextChapter ? `第${lesson.chapterId}章クリア！` : undefined}
+                    completion={courseComplete ? '全問クリア' : finale ? '本編修了' :
+                        chapterEnd ? `第${lesson.chapterId}章クリア！` : undefined}
+                    startsGolf={finale}
                     nextChapter={nextChapter}
                     hintVisible={hintVisible} onHideHint={() => dispatch({ type: 'hideHint' })}
                     onHint={() => dispatch({ type: 'hint' })} onRetry={retry}

@@ -1,98 +1,151 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lessons } from '../src/features/curriculum/lessons.ts';
+import { chapters, chapterChallenges, lessons, tutorialFinale } from '../src/features/curriculum/lessons.ts';
 import { advance, guideCue, startAttempt, saveCompletion, readCurriculum, isUnlocked, PROGRESS_KEY } from '../src/features/curriculum/engine.ts';
-import type { Observation } from '../src/features/curriculum/types.ts';
+import { splitKeystrokes } from '../src/features/curriculum/keystrokes.ts';
+import type { Lesson, Observation } from '../src/features/curriculum/types.ts';
 
-const event = (index: number, patch: Partial<Observation> = {}): Observation => ({
-    ...lessons[index].initialState, commands: [], keys: ['x'], externalInput: false, ...patch,
+function lessonById(id: string): Lesson {
+    const lesson = lessons.find(item => item.id === id);
+    assert.ok(lesson, id);
+    return lesson;
+}
+
+const event = (lesson: Lesson, patch: Partial<Observation> = {}): Observation => ({
+    ...lesson.initialState, commands: [], keys: ['x'], externalInput: false, ...patch,
 });
-test('52 stable lessons form an ordered curriculum with two independent optional Golf lessons', () => {
-    assert.equal(lessons.length, 52);
-    assert.equal(new Set(lessons.map(l => l.id)).size, 52);
+
+test('62 core lessons unlock in order, followed by two independent optional Golf lessons', () => {
+    const core = lessons.filter(lesson => lesson.kind !== 'golf');
+    const golf = lessons.filter(lesson => lesson.kind === 'golf');
+    assert.equal(core.length, 62);
+    assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);
+    assert.deepEqual(lessons.slice(core.length), golf);
+    const completed = new Set<string>();
     lessons.forEach((lesson, index) => {
-        assert.equal(lesson.order, index + 1);
-        assert.equal(lesson.hints.length, 3);
-        assert.ok(lesson.checkpoints.length);
-        assert.equal(lesson.checkpoints.at(-1)?.mode, 'NORMAL');
-        for (const id of lesson.prerequisites) assert.ok(lessons.slice(0, index).some(l => l.id === id));
-        if (lesson.kind !== 'guided') assert.deepEqual(lesson.completion.requiredCommands, []);
+        assert.equal(lesson.order, index + 1, lesson.id);
+        assert.equal(lesson.hints.length, 3, lesson.id);
+        assert.ok(lesson.checkpoints.length, lesson.id);
+        assert.equal(lesson.checkpoints.at(-1)?.mode, 'NORMAL', lesson.id);
+        for (const id of lesson.prerequisites) assert.ok(completed.has(id), lesson.id);
+        if (lesson.kind !== 'guided') assert.deepEqual(lesson.completion.requiredCommands, [], lesson.id);
+        if (lesson.kind !== 'golf') {
+            if (index === 0) assert.ok(isUnlocked(lesson, {}));
+            else assert.ok(lesson.prerequisites.includes(lessons[index - 1].id), lesson.id);
+            completed.add(lesson.id);
+        }
     });
-    const progress = { [lessons[49].id]: { revision: 1, completed: true, hintsUsed: false } };
-    assert.ok(isUnlocked(lessons[50], progress));
-    assert.ok(isUnlocked(lessons[51], progress));
-    assert.deepEqual(lessons.slice(50).map(l => l.par), [11, 4]);
+    assert.equal(tutorialFinale, lessonById('vim.edit-settings'));
+    assert.equal(core.at(-1), tutorialFinale);
+    const progress = { [tutorialFinale.id]: { revision: tutorialFinale.revision, completed: true as const, hintsUsed: false } };
+    assert.deepEqual(golf.map(l => l.par), [11, 4]);
+    for (const lesson of golf) {
+        assert.ok(!isUnlocked(lesson, {}));
+        assert.ok(isUnlocked(lesson, progress));
+        assert.equal(splitKeystrokes(lesson.referenceSolutions[0]).length, lesson.par);
+    }
 });
-test('each checkpoint of a multi-step lesson has a matching portion of the reference solution', () => {
-    for (const lesson of lessons.filter(item => item.checkpoints.length > 1)) {
+test('each of the eleven chapters ends its required lessons with one open-ended challenge', () => {
+    assert.equal(chapters.length, 11);
+    assert.equal(chapterChallenges.length, chapters.length);
+    chapters.forEach((chapter, index) => {
+        const core = chapter.filter(item => item.kind !== 'golf');
+        const challenge = chapterChallenges[index];
+        assert.ok(chapter.every(item => item.chapterId === index + 1));
+        assert.deepEqual(chapter.filter(item => chapterChallenges.includes(item)), [challenge]);
+        assert.equal(core.at(-1), challenge);
+        assert.equal(challenge.kind, 'review', challenge.id);
+    });
+});
+test('checkpoint hints reconstruct the reference solution in order', () => {
+    for (const lesson of lessons) {
+        if (lesson.checkpoints.length === 1 && !lesson.checkpoints[0].guidance) continue;
         assert.ok(lesson.checkpoints.every(point => point.guidance?.tip && point.guidance.keys), lesson.id);
         assert.equal(lesson.checkpoints.map(point => point.guidance?.keys).join(''), lesson.referenceSolutions[0], lesson.id);
     }
 });
 test('a completed lesson stays available when an earlier lesson is replaced', () => {
-    const review = lessons[24];
-    const next = lessons[25];
+    const review = lessonById('vim.review-character-selection');
+    const next = lessonById('vim.move-line');
     assert.deepEqual(next.prerequisites, [review.id]);
     assert.equal(isUnlocked(next, {}), false);
     assert.equal(isUnlocked(next, { [next.id]: { revision: next.revision, completed: true, hintsUsed: false } }), true);
 });
 test('matching inserted text is insufficient until Escape returns to Normal', () => {
-    const lesson = lessons[0];
+    const lesson = lessonById('vim.insert-first');
     assert.equal(guideCue(lesson, startAttempt(lesson, {})), 'intro');
-    let attempt = advance(lesson, startAttempt(lesson, {}), event(0, { text: 'a cat', mode: 'INSERT', commands: ['i'], keys: ['i', 'a', ' '] }));
+    let attempt = advance(lesson, startAttempt(lesson, {}), event(lesson, { text: 'a cat', mode: 'INSERT', commands: ['i'], keys: ['i', 'a', ' '] }));
     assert.equal(attempt.cleared, false);
     assert.equal(guideCue(lesson, attempt), 'escape');
-    attempt = advance(lesson, attempt, event(0, { text: 'a cat', commands: ['Esc'], keys: ['Esc'] }));
+    attempt = advance(lesson, attempt, event(lesson, { text: 'a cat', commands: ['Esc'], keys: ['Esc'] }));
     assert.equal(attempt.cleared, true);
     assert.equal(guideCue(lesson, attempt), 'feedback');
     assert.equal(attempt.keystrokes, 4);
     assert.deepEqual(attempt.keyHistory, ['i', 'a', ' ', 'Esc']);
-    assert.equal(advance(lesson, attempt, event(0)), attempt);
+    assert.equal(advance(lesson, attempt, event(lesson)), attempt);
 });
 test('missing-command advice follows the current position, not a past visit to the target', () => {
-    const lesson = lessons[2];
+    const lesson = lessonById('vim.move-horizontal');
     let attempt = startAttempt(lesson, {});
     for (const cursor of [3, 4, 3, 2, 1, 0]) {
-        attempt = advance(lesson, attempt, event(2, { cursor }));
+        attempt = advance(lesson, attempt, event(lesson, { cursor }));
     }
     assert.equal(guideCue(lesson, attempt), 'missing');
-    attempt = advance(lesson, attempt, event(2, { cursor: 1, commands: ['l'] }));
+    attempt = advance(lesson, attempt, event(lesson, { cursor: 1, commands: ['l'] }));
     assert.equal(guideCue(lesson, attempt), 'intro');
-    attempt = advance(lesson, attempt, event(2, { cursor: 0, commands: ['h'] }));
+    attempt = advance(lesson, attempt, event(lesson, { cursor: 0, commands: ['h'] }));
     assert.equal(guideCue(lesson, attempt), 'feedback');
 });
 test('guided lessons require the taught operation while review accepts an alternative', () => {
-    const guided = lessons[6];
+    const guided = lessonById('vim.delete-character');
     const goal = guided.checkpoints[0].text!;
-    assert.equal(advance(guided, startAttempt(guided, {}), event(6, { text: goal, commands: ['dl'] })).cleared, false);
-    assert.equal(advance(guided, startAttempt(guided, {}), event(6, { text: goal, commands: ['x'] })).cleared, true);
-    const review = lessons[9];
-    assert.equal(advance(review, startAttempt(review, {}), event(9, { text: review.checkpoints[0].text!, commands: ['dl'] })).cleared, true);
+    assert.equal(advance(guided, startAttempt(guided, {}), event(guided, { text: goal, commands: ['dl'] })).cleared, false);
+    assert.equal(advance(guided, startAttempt(guided, {}), event(guided, { text: goal, commands: ['x'] })).cleared, true);
+    const review = lessonById('vim.edit-review');
+    const alternative = event(review, {
+        text: review.checkpoints[0].text!, commands: ['l', 'l', 'x', 'h', 'r'], keys: Array.from('llxhra'),
+    });
+    assert.equal(advance(review, startAttempt(review, {}), alternative).cleared, true);
+});
+test('a discovery exercise checks the inferred combination but its chapter challenge accepts other ranges', () => {
+    const discovery = lessonById('vim.yank-inner-word');
+    assert.equal(discovery.discovery, true);
+    assert.ok(!discovery.intro.includes('yiw') && !discovery.hints[0].includes('yiw'));
+    assert.ok(discovery.hints[1].includes('yiw'));
+    const result = (lesson: Lesson, commands: string[]) => advance(lesson, startAttempt(lesson, {}),
+        event(lesson, { text: lesson.checkpoints.at(-1)!.text!, commands }));
+    const other = result(discovery, ['h', 'v', 'l', 'l', 'y', '$', 'p']);
+    assert.equal(other.cleared, false);
+    assert.equal(guideCue(discovery, other), 'missing');
+    assert.ok(result(discovery, ['yiw', '$', 'p']).cleared);
+    const challenge = lessonById('vim.objects-review');
+    assert.ok(result(challenge, ['ci"', 'Esc']).cleared);
+    assert.ok(result(challenge, ['ci(', 'Esc']).cleared);
 });
 test('undo requires the changed document checkpoint before returning to the initial document', () => {
-    const lesson = lessons[7];
+    const lesson = lessonById('vim.undo');
     let attempt = startAttempt(lesson, {});
-    attempt = advance(lesson, attempt, event(7, { commands: ['u'] }));
+    attempt = advance(lesson, attempt, event(lesson, { commands: ['u'] }));
     assert.equal(attempt.checkpoint, 0);
-    attempt = advance(lesson, attempt, event(7, { text: lesson.checkpoints[0].text, commands: ['x'] }));
+    attempt = advance(lesson, attempt, event(lesson, { text: lesson.checkpoints[0].text, commands: ['x'] }));
     assert.equal(attempt.checkpoint, 1);
     assert.equal(attempt.cleared, false);
-    attempt = advance(lesson, attempt, event(7, { commands: ['u'] }));
+    attempt = advance(lesson, attempt, event(lesson, { commands: ['u'] }));
     assert.equal(attempt.cleared, true);
 });
 test('visual lesson needs the actual range, then release in Normal', () => {
-    const lesson = lessons[20];
+    const lesson = lessonById('vim.select-characters');
     let attempt = startAttempt(lesson, {});
-    attempt = advance(lesson, attempt, event(20, { mode: 'VISUAL', selection: { from: 0, to: 2 }, commands: ['v'] }));
+    attempt = advance(lesson, attempt, event(lesson, { mode: 'VISUAL', selection: { from: 0, to: 2 }, commands: ['v'] }));
     assert.equal(attempt.checkpoint, 0);
-    attempt = advance(lesson, attempt, event(20, { mode: 'VISUAL', selection: { from: 0, to: 3 } }));
+    attempt = advance(lesson, attempt, event(lesson, { mode: 'VISUAL', selection: { from: 0, to: 3 } }));
     assert.equal(attempt.cleared, false);
-    attempt = advance(lesson, attempt, event(20, { commands: ['Esc'] }));
+    attempt = advance(lesson, attempt, event(lesson, { commands: ['Esc'] }));
     assert.equal(attempt.cleared, true);
 });
 test('reset clears the attempt, preserves earlier records, and external input never improves best', () => {
-    const lesson = lessons[50];
-    const old = { [lesson.id]: { revision: 1, completed: true, best: 15, hintsUsed: false } };
+    const lesson = lessonById('vim.golf-repeat');
+    const old = { [lesson.id]: { revision: lesson.revision, completed: true as const, best: 15, hintsUsed: false } };
     const attempt = { ...startAttempt(lesson, old), cleared: true, keystrokes: 11, hint: 2 };
     assert.equal(saveCompletion(lesson, attempt, old)[lesson.id].best, 11);
     assert.equal(saveCompletion(lesson, { ...attempt, keystrokes: 20 }, old)[lesson.id].best, 15);
@@ -109,11 +162,13 @@ test('reset clears the attempt, preserves earlier records, and external input ne
 test('progress ignores legacy data, corrupt JSON, unknown IDs and incompatible revisions', () => {
     assert.deepEqual(readCurriculum({ getItem: () => '{' }, lessons), {});
     assert.deepEqual(readCurriculum({ getItem: () => JSON.stringify({ 1: 10 }) }, lessons), {});
+    const first = lessonById('vim.insert-first');
+    const review = lessonById('vim.insert-review');
     const records = {
-        [lessons[0].id]: { revision: 1, completed: true, best: -3, hintsUsed: true },
-        [lessons[1].id]: { revision: 99, completed: true, best: 4 },
+        [first.id]: { revision: first.revision, completed: true, best: -3, hintsUsed: true },
+        [review.id]: { revision: 99, completed: true, best: 4 },
         unknown: { revision: 1, completed: true },
     };
     const progress = readCurriculum({ getItem: key => { assert.equal(key, PROGRESS_KEY); return JSON.stringify({ schema: 1, records }); } }, lessons);
-    assert.deepEqual(progress, { [lessons[0].id]: { revision: 1, completed: true, hintsUsed: true } });
+    assert.deepEqual(progress, { [first.id]: { revision: first.revision, completed: true, hintsUsed: true } });
 });

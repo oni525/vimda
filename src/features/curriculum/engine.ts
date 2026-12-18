@@ -1,14 +1,43 @@
 import type { Checkpoint, Lesson, Observation, Snapshot } from './types.ts';
-export const PROGRESS_KEY = 'vimGolfCurriculum.v1';
-export interface RecordEntry { revision: number; completed: boolean; best?: number; hintsUsed: boolean }
+export const LEGACY_PROGRESS_KEY = 'vimGolfCurriculum.v1';
+export const PROGRESS_KEY = 'vimGolfCurriculum.v2';
+export interface RecordEntry { revision: number; completed: boolean; best?: number; hintsUsed: boolean; reviewAdded?: true }
 export type Progress = Record<string, RecordEntry>;
+
+// A player who already unlocked the next original lesson can do the inserted
+// exercises later. This does not count those exercises as completed.
+const addedLessons = new Set([
+    'vim.substitute-character', 'vim.move-deleted-line', 'vim.count-characters', 'vim.count-substitute',
+    'vim.yank-inner-word', 'vim.change-brackets', 'vim.objects-review', 'vim.change-field',
+    'vim.match-pair', 'vim.repeat-next-line', 'vim.repeat-search', 'vim.repeat-review',
+]);
+
+function allowsProgress(entry?: RecordEntry) {
+    return entry?.completed || entry?.reviewAdded;
+}
+
 export function readCurriculum(storage: Pick<Storage, 'getItem'>, lessons: Lesson[]): Progress {
     try {
-        const saved = JSON.parse(storage.getItem(PROGRESS_KEY) ?? '{}');
+        // The old snapshot remains intact. Both keys use the same record format.
+        const current = storage.getItem(PROGRESS_KEY);
+        const saved = JSON.parse(current ?? storage.getItem(LEGACY_PROGRESS_KEY) ?? '{}');
         if (saved.schema !== 1 || !saved.records || typeof saved.records !== 'object') return {};
         const progress: Progress = {};
         for (const lesson of lessons) {
             const value = saved.records[lesson.id];
+            if (addedLessons.has(lesson.id)) {
+                const inherited = current === null && lesson.prerequisites.every(id => allowsProgress(progress[id]));
+                const pending = value?.revision === lesson.revision && value.completed === false && value.reviewAdded === true;
+                if (inherited || pending) {
+                    progress[lesson.id] = { revision: lesson.revision, completed: false, hintsUsed: false, reviewAdded: true };
+                    continue;
+                }
+            }
+            if (current === null && lesson.revision === 2 && value?.revision === 1 && value.completed === true) {
+                // Keep credit, but a different task has a different personal best.
+                progress[lesson.id] = { revision: lesson.revision, completed: true, hintsUsed: value.hintsUsed === true };
+                continue;
+            }
             if (value?.revision === lesson.revision && value.completed === true) {
                 progress[lesson.id] = { revision: lesson.revision, completed: true, hintsUsed: value.hintsUsed === true,
                     ...(Number.isSafeInteger(value.best) && value.best >= 0 ? { best: value.best } : {}) };
@@ -19,7 +48,7 @@ export function readCurriculum(storage: Pick<Storage, 'getItem'>, lessons: Lesso
 }
 export function isUnlocked(lesson: Lesson, progress: Progress): boolean {
     const record = progress[lesson.id];
-    return (record?.completed === true && record.revision === lesson.revision) || lesson.prerequisites.every(id => progress[id]?.completed);
+    return (allowsProgress(record) && record.revision === lesson.revision) || lesson.prerequisites.every(id => allowsProgress(progress[id]));
 }
 export function matches(point: Checkpoint, state: Snapshot): boolean {
     return (point.text === undefined || point.text === state.text)

@@ -4,13 +4,13 @@ export const chapter11: Lesson[] = [
   {
     "id": "vim.edit-document",
     "revision": 1,
-    "order": 49,
+    "order": 61,
     "chapterId": 11,
     "chapter": "総合編集とGolf",
     "title": "文章の仕上げ",
     "kind": "review",
     "prerequisites": [
-      "vim.format-review"
+      "vim.repeat-review"
     ],
     "objectives": "文章の仕上げ",
     "introducedCommands": [],
@@ -30,13 +30,13 @@ export const chapter11: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "タイトルの末尾に `!` を足し、本文を1行につなげて不要なremoveの行を削除しよう。",
+    "intro": "タイトルに感嘆符を付けて、本文は hello world の1行だけにしよう。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "行末への追記、2つの行をつなぐ操作、1行の削除を組み合わせよう。やり方は1つだけではないよ。",
+      "タイトルの末尾と、本文の改行、最後の remove の行に注目しよう。",
+      "`A` で行末に追記し、本文の2行を `J` でつなごう。不要な行は `dd` で消せるよ。",
       "A!<Esc>jJjdd"
     ],
-    "feedback": "追記・行の結合・不要行の削除で文章を仕上げられたね。",
+    "feedback": "タイトルと本文が1行ずつにまとまったね。",
     "referenceSolutions": [
       "A!<Esc>jJjdd"
     ],
@@ -45,7 +45,7 @@ export const chapter11: Lesson[] = [
   {
     "id": "vim.edit-settings",
     "revision": 1,
-    "order": 50,
+    "order": 62,
     "chapterId": 11,
     "chapter": "総合編集とGolf",
     "title": "設定文の更新",
@@ -71,13 +71,13 @@ export const chapter11: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "1行目の引用符の中身と、2行目の最後の数字を変更しよう。",
+    "intro": "name を new に、count を 2 にしよう。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "1行目は引用符の内側へ移って中身だけを書き換えよう。2行目は末尾へ移動して最後の数字を置き換えると早いよ。",
+      "引用符は残してね。",
+      "`f\"` で引用符を探し、中に移って `ci\"`。次の行の末尾は `r` で直せるよ。",
       "f\"lci\"new<Esc>j$r2"
     ],
-    "feedback": "目的の場所へ移動して、設定の値を更新できたね。",
+    "feedback": "2つの値を更新できたね。これで本編は修了だよ！",
     "referenceSolutions": [
       "f\"lci\"new<Esc>j$r2"
     ],
@@ -86,7 +86,7 @@ export const chapter11: Lesson[] = [
   {
     "id": "vim.golf-repeat",
     "revision": 1,
-    "order": 51,
+    "order": 63,
     "chapterId": 11,
     "chapter": "総合編集とGolf",
     "title": "同じ修正を繰り返す",
@@ -112,13 +112,13 @@ export const chapter11: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "導入のデモで見せた編集だよ！ 三つの old を new に書き換えよう。今度は君の手で11打鍵に挑戦してみよう！",
+    "intro": "導入のデモと同じ問題だよ。今度は君の手で、3つの old を new に変えてみよう！ 目安は11打鍵だよ。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "1つ目の単語をまとめて書き換えて `Esc` で戻ったら、次の単語へ移動して `.` で同じ変更を繰り返せるよ。",
+      "同じ変更が3回続くね。最初の変更を次にも使えないかな？",
+      "`ciw` で最初の単語を直したら、`w` で次の単語に移って `.` で繰り返せるよ。",
       "ciwnew<Esc>w.w."
     ],
-    "feedback": "三つの単語をすべてnewに書き換えられたね。",
+    "feedback": "3つの単語をすべて new に変えられたね。",
     "referenceSolutions": [
       "ciwnew<Esc>w.w."
     ],
@@ -128,7 +128,7 @@ export const chapter11: Lesson[] = [
   {
     "id": "vim.golf-lines",
     "revision": 1,
-    "order": 52,
+    "order": 64,
     "chapterId": 11,
     "chapter": "総合編集とGolf",
     "title": "自分の解き方を選ぶ",
@@ -154,13 +154,13 @@ export const chapter11: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "不要なXとYを消そう。選択して消す方法と回数を指定する方法を比べてみよう。",
+    "intro": "X と Y の行を消そう。何通りの解き方を思いつくかな？",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "`V` で2行選んで消す方法も、`2`、`d`、`d` の順に押して消す方法もあるよ。",
+      "真ん中の2行をまとめて消す方法を考えてみよう。",
+      "`V` で2行選んで消す方法も、`2dd` でまとめて消す方法もあるよ。",
       "j2dd"
     ],
-    "feedback": "不要な2行を消して、必要な行だけを残せたね。",
+    "feedback": "A と B だけが残ったね！ 別の手順でも同じ打鍵数で解けるかな？",
     "referenceSolutions": [
       "j2dd"
     ],

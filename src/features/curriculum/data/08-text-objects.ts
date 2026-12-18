@@ -4,7 +4,7 @@ export const chapter08: Lesson[] = [
   {
     "id": "vim.change-inner-word",
     "revision": 1,
-    "order": 35,
+    "order": 39,
     "chapterId": 8,
     "chapter": "意味のあるまとまり",
     "title": "単語全体を書き換える",
@@ -34,28 +34,74 @@ export const chapter08: Lesson[] = [
         "ciw"
       ]
     },
-    "intro": "単語の途中からでも、`c`、`i`、`w` の順に押すと単語全体を書き換えられるよ。",
+    "intro": "red の途中から書き換えてみよう。`c` に続けて、単語全体を指す `iw` を押すよ。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "`i` と `w` を続けると、カーソルがある単語の内側全体を指すよ。",
+      "r まで戻らなくても、単語全体を指定できるよ。",
+      "`ciw` を押して big と入力したら、`Esc` で戻ろう。",
       "ciwbig<Esc>"
     ],
-    "feedback": "単語の途中からでも、単語全体を書き換えられたね。",
+    "feedback": "`iw` で今いる単語全体を指定できたね。",
     "referenceSolutions": [
       "ciwbig<Esc>"
     ],
     "scoringPolicy": "practice"
   },
   {
+    "id": "vim.yank-inner-word",
+    "revision": 1,
+    "order": 40,
+    "chapterId": 8,
+    "chapter": "意味のあるまとまり",
+    "title": "単語を丸ごとコピー",
+    "kind": "guided",
+    "discovery": true,
+    "prerequisites": [
+      "vim.change-inner-word"
+    ],
+    "objectives": "単語を丸ごとコピー",
+    "introducedCommands": [
+      "yiw"
+    ],
+    "initialState": {
+      "text": "tea:",
+      "cursor": 1,
+      "mode": "NORMAL",
+      "selection": null
+    },
+    "checkpoints": [
+      {
+        "text": "tea:tea",
+        "mode": "NORMAL",
+        "label": "目標の文章にして、Normalに戻る"
+      }
+    ],
+    "completion": {
+      "requiredCommands": [
+        "yiw"
+      ]
+    },
+    "intro": "`ciw` で単語を丸ごと書き換えたね。じゃあ、同じ範囲をコピーするには、どのキーを替えるといいかな？",
+    "hints": [
+      "単語全体を指す `iw` はそのまま。最初のキーを思い出そう。",
+      "コピーの `y` と `iw` で `yiw`。`$` で行末まで進み、`p` で後ろに貼ろう。",
+      "yiw$p"
+    ],
+    "feedback": "`ciw` は書き換え、`yiw` はコピー。最初のキーを替えて同じ範囲を使えたね！",
+    "referenceSolutions": [
+      "yiw$p"
+    ],
+    "scoringPolicy": "practice"
+  },
+  {
     "id": "vim.delete-a-word",
     "revision": 1,
-    "order": 36,
+    "order": 41,
     "chapterId": 8,
     "chapter": "意味のあるまとまり",
     "title": "単語と空白を扱う",
     "kind": "guided",
     "prerequisites": [
-      "vim.change-inner-word"
+      "vim.yank-inner-word"
     ],
     "objectives": "単語と空白を扱う",
     "introducedCommands": [
@@ -79,14 +125,14 @@ export const chapter08: Lesson[] = [
         "daw"
       ]
     },
-    "intro": "`d` で削除。続く `a`（around）と `w`（word）で、単語と隣の空白を指定しよう。",
-    "explanation": "先に「何をするか（`d`）」を伝え、そのあと「どこを（`a` と `w`）」を指定する順番だからだよ。`d` を押すとVimは範囲を待ち、続く `a` と `w` でカーソルがある単語と隣の空白が選ばれるため、redの途中からでも後ろの空白ごと消せるよ。",
+    "intro": "今度は red の後ろの空白も消そう。`d` に続けて、単語と隣の空白を指す `aw` を押すよ。",
+    "explanation": "最初の `d` が「削除」、次の `aw` が「単語と隣の空白」。操作を決めてから、範囲を指定するよ。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "カーソルはredの途中にあるね。`d` で削除、`a` と `w` で単語と隣の空白を指定しよう。",
+      "blue の前に空白が残らないようにしよう。",
+      "red の途中から `daw` で単語と空白をまとめて消せるよ。",
       "daw"
     ],
-    "feedback": "単語と隣の空白をまとめて削除できたね。",
+    "feedback": "単語と隣の空白をまとめて消せたね。",
     "referenceSolutions": [
       "daw"
     ],
@@ -94,8 +140,8 @@ export const chapter08: Lesson[] = [
   },
   {
     "id": "vim.change-quotes",
-    "revision": 1,
-    "order": 37,
+    "revision": 2,
+    "order": 42,
     "chapterId": 8,
     "chapter": "意味のあるまとまり",
     "title": "引用符の中だけ変更",
@@ -108,7 +154,7 @@ export const chapter08: Lesson[] = [
       "ci\""
     ],
     "initialState": {
-      "text": "say \"old\"",
+      "text": "say \"old name\"",
       "cursor": 6,
       "mode": "NORMAL",
       "selection": null
@@ -125,14 +171,14 @@ export const chapter08: Lesson[] = [
         "ci\""
       ]
     },
-    "intro": "`c` で書き換え。続く `i`（inside）と `\"` で、引用符（`\"`）の内側を指定しよう。",
-    "explanation": "先に「何をするか（`c`）」を決め、そのあと「どこを（`i` と `\"`）」で囲まれた範囲を伝える順番だからだよ。`i` は内側、`\"` は境界の記号を表し、引用符の内側だけが消えてInsertに入るため、引用符を残したまま入力できるよ。",
+    "intro": "引用符を残して、内側の2語を new に変えよう。`c` に続けて `i` と `\"` を押すよ。",
+    "explanation": "`c` は書き換え、`i` は内側。最後の `\"` でどの記号の内側かを指定するよ。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "カーソルは引用符の内側にあるね。`c`、`i`、`\"` で中身を消し、newを入力して `Esc` で戻ろう。",
+      "単語の途中からでも、引用符の内側をまとめて指定できるよ。",
+      "`ci\"` で引用符の中身を消し、new と入力して `Esc` で戻ろう。",
       "ci\"new<Esc>"
     ],
-    "feedback": "引用符を残して、中身だけを書き換えられたね。",
+    "feedback": "引用符を残して、中の2語だけを書き換えられたね。",
     "referenceSolutions": [
       "ci\"new<Esc>"
     ],
@@ -140,26 +186,117 @@ export const chapter08: Lesson[] = [
   },
   {
     "id": "vim.change-parentheses",
-    "revision": 1,
-    "order": 38,
+    "revision": 2,
+    "order": 43,
     "chapterId": 8,
     "chapter": "意味のあるまとまり",
     "title": "括弧の中だけ変更",
-    "kind": "review",
+    "kind": "guided",
     "prerequisites": [
       "vim.change-quotes"
     ],
     "objectives": "括弧の中だけ変更",
-    "introducedCommands": ["i("],
+    "introducedCommands": [
+      "ci("
+    ],
     "initialState": {
-      "text": "sum(old)",
-      "cursor": 5,
+      "text": "sum(a, b)",
+      "cursor": 4,
       "mode": "NORMAL",
       "selection": null
     },
     "checkpoints": [
       {
-        "text": "sum(new)",
+        "text": "sum(x)",
+        "mode": "NORMAL",
+        "label": "目標の文章にして、Normalに戻る"
+      }
+    ],
+    "completion": {
+      "requiredCommands": [
+        "ci("
+      ]
+    },
+    "intro": "丸括弧を残して、中を x にしよう。`c` の後に `i` と `(` を押すよ。",
+    "hints": [
+      "カンマも空白も丸括弧の中にあるね。",
+      "`ci(` で括弧の中身を消し、x と入力して `Esc` で戻ろう。",
+      "ci(x<Esc>"
+    ],
+    "feedback": "丸括弧の内側を一度に書き換えられたね。",
+    "referenceSolutions": [
+      "ci(x<Esc>"
+    ],
+    "scoringPolicy": "practice"
+  },
+  {
+    "id": "vim.change-brackets",
+    "revision": 1,
+    "order": 44,
+    "chapterId": 8,
+    "chapter": "意味のあるまとまり",
+    "title": "角括弧の中を書き換える",
+    "kind": "guided",
+    "discovery": true,
+    "prerequisites": [
+      "vim.change-parentheses"
+    ],
+    "objectives": "角括弧の中を書き換える",
+    "introducedCommands": [
+      "ci["
+    ],
+    "initialState": {
+      "text": "item[12]",
+      "cursor": 4,
+      "mode": "NORMAL",
+      "selection": null
+    },
+    "checkpoints": [
+      {
+        "text": "item[3]",
+        "mode": "NORMAL",
+        "label": "目標の文章にして、Normalに戻る"
+      }
+    ],
+    "completion": {
+      "requiredCommands": [
+        "ci["
+      ]
+    },
+    "intro": "丸括弧の中なら `ci(` だったね。角括弧の中の 12 を 3 に変えるなら、最後はどのキーかな？",
+    "hints": [
+      "今カーソルがあるのは、左の角括弧だよ。",
+      "`ci` の後に `[` を押して、3 と入力しよう。最後は `Esc` だよ。",
+      "ci[3<Esc>"
+    ],
+    "feedback": "`ci` に続ける記号で、どの括弧の内側を書き換えるかを選べたね。",
+    "referenceSolutions": [
+      "ci[3<Esc>"
+    ],
+    "scoringPolicy": "practice"
+  },
+  {
+    "id": "vim.objects-review",
+    "revision": 1,
+    "order": 45,
+    "chapterId": 8,
+    "chapter": "意味のあるまとまり",
+    "title": "メッセージを書き換える",
+    "kind": "review",
+    "prerequisites": [
+      "vim.change-brackets"
+    ],
+    "objectives": "メッセージを書き換える",
+    "introducedCommands": [],
+    "initialState": {
+      "text": "print(\"hello world\")",
+      "cursor": 8,
+      "mode": "NORMAL",
+      "selection": null
+    },
+    "checkpoints": [
+      {
+        "text": "print(\"hi\")",
         "mode": "NORMAL",
         "label": "目標の文章にして、Normalに戻る"
       }
@@ -167,15 +304,15 @@ export const chapter08: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "`i` と `(` を続けると、丸括弧の内側を指すよ。`c` と組み合わせて、括弧を残したまま中身をnewに変えよう。",
+    "intro": "表示する言葉を hi に変えよう。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "カーソルはすでに括弧の内側にあるよ。書き換えのコマンドと、丸括弧の内側を表す `i`、`(` を組み合わせてみよう。",
-      "ci(new<Esc>"
+      "そのまま残したい記号はどれかな？",
+      "`ci\"` なら引用符の中だけを変えられるよ。",
+      "ci\"hi<Esc>"
     ],
-    "feedback": "括弧を残して、中身だけを書き換えられたね。",
+    "feedback": "引用符も丸括弧も残せたね。",
     "referenceSolutions": [
-      "ci(new<Esc>"
+      "ci\"hi<Esc>"
     ],
     "scoringPolicy": "practice"
   }

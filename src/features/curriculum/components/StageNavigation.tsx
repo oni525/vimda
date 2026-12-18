@@ -1,7 +1,9 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Check, ChevronRight, LockKeyhole, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { isUnlocked, type Progress } from '../engine';
-import { courses, stageNumber, type CourseId } from '../lessons';
+import { chapterChallenges, courses, type CourseId } from '../lessons';
 import type { Lesson } from '../types';
+import { StageMarker } from './StageMarker';
 
 interface Props {
     course: CourseId;
@@ -18,15 +20,43 @@ const courseIds = ['tutorial', 'practice'] as const;
 export function StageNavigation({ course, current, progress, expanded, onToggle, onSelect, onSwitchCourse }: Props) {
     const { lessons, chapters } = courses[course];
     const completed = lessons.filter(lesson => progress[lesson.id]?.completed).length;
+    const list = useRef<HTMLDivElement>(null);
+    const active = useRef<HTMLButtonElement>(null);
+    useLayoutEffect(() => {
+        const container = list.current;
+        const button = active.current;
+        if (!expanded || !container || !button) return;
+        // Keep the active row visible without scrolling the page or moving the editor.
+        const reveal = () => {
+            const bounds = container.getBoundingClientRect();
+            const row = button.getBoundingClientRect();
+            if (!row.height || !bounds.height) return;
+            if (row.top < bounds.top) container.scrollTop -= bounds.top - row.top;
+            else if (row.bottom > bounds.bottom) container.scrollTop += row.bottom - bounds.bottom;
+        };
+        reveal();
+        const observer = new ResizeObserver(reveal);
+        observer.observe(container);
+        return () => observer.disconnect();
+    }, [current, expanded]);
+
     const renderStages = (stages: Lesson[]) => <ul>
         {stages.map(lesson => {
             const unlocked = isUnlocked(lesson, progress);
             const done = progress[lesson.id]?.completed;
+            const challenge = chapterChallenges.includes(lesson);
             return <li key={lesson.id}>
-                <button type="button" aria-current={lesson.id === current.id ? 'step' : undefined}
+                <button type="button" ref={lesson === current ? active : undefined} aria-current={lesson === current ? 'step' : undefined}
+                    title={challenge ? lesson.title : undefined}
                     disabled={!unlocked} onClick={() => onSelect(lessons.indexOf(lesson))}>
-                    <span className="dojo-mono">{stageNumber(course, lesson)}</span>
-                    <span>{lesson.title}{course === 'tutorial' && lesson.kind === 'golf' && '（任意）'}</span>
+                    <StageMarker course={course} lesson={lesson} />
+                    <span>
+                        {challenge ? <span className="dojo-stage-type">章末チャレンジ<span className="sr-only"> {lesson.title}</span></span> : <>
+                            {lesson.discovery && <span className="sr-only">組み合わせに挑戦 </span>}
+                            {lesson.title}{course === 'tutorial' && lesson.kind === 'golf' && '（任意）'}
+                        </>}
+                        {progress[lesson.id]?.reviewAdded && <span className="dojo-review-added">復習に追加</span>}
+                    </span>
                     {done && <span className="dojo-stage-done"><Check size={14} aria-hidden="true" /><span className="sr-only">クリア済み</span></span>}
                     {!unlocked && <span><LockKeyhole size={13} aria-hidden="true" /><span className="sr-only">未解放</span></span>}
                 </button>
@@ -43,7 +73,7 @@ export function StageNavigation({ course, current, progress, expanded, onToggle,
             </button></h2>
             <span className="dojo-navigation-count dojo-mono" aria-label={`${courses[course].title} ${completed} / ${lessons.length} ステージクリア`}>{completed}/{lessons.length}</span>
         </header>
-        <div id="stage-chapters" className="dojo-navigation-fold" inert={!expanded}>
+        <div id="stage-chapters" className="dojo-navigation-fold" ref={list} inert={!expanded}>
             <div className="dojo-course-selector" role="group" aria-label="コースを選ぶ">
                 {courseIds.map(id => <button key={id} type="button" className="dojo-button" aria-pressed={id === course}
                     onClick={() => onSwitchCourse(id)}>{courses[id].title}</button>)}

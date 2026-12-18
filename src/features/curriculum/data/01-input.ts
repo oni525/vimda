@@ -25,7 +25,7 @@ export const chapter01: Lesson[] = [
       {
         "text": "a cat",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "cat の前に a と空白を入れる"
       }
     ],
     "completion": {
@@ -34,13 +34,13 @@ export const chapter01: Lesson[] = [
         "Esc"
       ]
     },
-    "intro": "`i` で文字を入力するInsertモードに切り替えよう。`a` と `Space` を入力したら、`Esc` でNormalに戻ろう。",
+    "intro": "`i` で入力を始めよう。a と空白を入れたら、`Esc` で入力を終えてね。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "`i` → `a` → `Space` → `Esc`",
+      "a と cat の間に空白が1つあるよ。",
+      "`i` で入力モード（INSERT）に入るよ。a と `Space` を押して、`Esc` で NORMAL に戻ろう。",
       "ia <Esc>"
     ],
-    "feedback": "先頭に文字を入力して、Normalに戻れたね。",
+    "feedback": "先頭に a と空白を足せたね！",
     "referenceSolutions": [
       "ia <Esc>"
     ],
@@ -48,7 +48,7 @@ export const chapter01: Lesson[] = [
   },
   {
     "id": "vim.insert-review",
-    "revision": 1,
+    "revision": 2,
     "order": 2,
     "chapterId": 1,
     "chapter": "入力する",
@@ -60,30 +60,30 @@ export const chapter01: Lesson[] = [
     "objectives": "自分で入力する",
     "introducedCommands": [],
     "initialState": {
-      "text": "dog",
+      "text": "ice",
       "cursor": 0,
       "mode": "NORMAL",
       "selection": null
     },
     "checkpoints": [
       {
-        "text": "a dog",
+        "text": "nice",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "ice を nice にする"
       }
     ],
     "completion": {
       "requiredCommands": []
     },
-    "intro": "今度は自分で、先頭にaとスペースを足してみよう。終わったらNormalに戻ろう。",
+    "intro": "先頭に n を足して、nice にしよう。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "入力を始めるキーは `i`。入力し終えたら `Esc` で戻ろう。",
-      "ia <Esc>"
+      "最初の i の前に1文字入るよ。",
+      "`i` で入力を始めて、n を入れたら `Esc` を押そう。",
+      "in<Esc>"
     ],
-    "feedback": "自分の操作で文字を入力し、Normalに戻れたね。",
+    "feedback": "nice ができたね！",
     "referenceSolutions": [
-      "ia <Esc>"
+      "in<Esc>"
     ],
     "scoringPolicy": "practice"
   }

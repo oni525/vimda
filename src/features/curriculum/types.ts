@@ -11,7 +11,7 @@ export interface Checkpoint {
     cursor?: number;
     selection?: { from: number; to: number } | null;
     mode: Mode;
-    guidance?: { tip: string; keys: string };
+    guidance?: { intro?: string; clue?: string; tip: string; keys: string };
 }
 export interface Lesson {
     id: string;
@@ -21,6 +21,7 @@ export interface Lesson {
     chapter: string;
     title: string;
     kind: 'guided' | 'review' | 'golf';
+    discovery?: boolean;
     prerequisites: string[];
     objectives: string;
     introducedCommands: string[];

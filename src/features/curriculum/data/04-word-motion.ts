@@ -4,13 +4,15 @@ export const chapter04: Lesson[] = [
   {
     "id": "vim.word-start",
     "revision": 1,
-    "order": 12,
+    "order": 13,
     "chapterId": 4,
     "chapter": "単語と行を移動する",
     "title": "単語の先頭へ",
     "kind": "guided",
     "prerequisites": [
-      "vim.replace-character"
+      "vim.edit-review",
+      "vim.replace-character",
+      "vim.substitute-character"
     ],
     "objectives": "単語の先頭へ",
     "introducedCommands": [
@@ -28,22 +30,22 @@ export const chapter04: Lesson[] = [
         "text": "red green blue",
         "cursor": 4,
         "mode": "NORMAL",
-        "label": "1行目・5文字目へ移動",
-        "guidance": {"tip": "greenの先頭へ進もう。", "keys": "w"}
+        "label": "green の先頭へ移動",
+        "guidance": {"tip": "`w` で green の g まで進もう。", "keys": "w"}
       },
       {
         "text": "red green blue",
         "cursor": 10,
         "mode": "NORMAL",
-        "label": "1行目・11文字目へ移動",
-        "guidance": {"tip": "次はblueの先頭へ進もう。", "keys": "w"}
+        "label": "blue の先頭へ移動",
+        "guidance": {"tip": "もう一度 `w` で blue の b まで進もう。", "keys": "w"}
       },
       {
         "text": "red green blue",
         "cursor": 4,
         "mode": "NORMAL",
-        "label": "1行目・5文字目へ移動",
-        "guidance": {"tip": "一つ前の単語greenの先頭へ戻ろう。", "keys": "b"}
+        "label": "green の先頭へ戻る",
+        "guidance": {"tip": "blue の b から `b` で前の単語に戻ろう。", "keys": "b"}
       }
     ],
     "completion": {
@@ -52,13 +54,13 @@ export const chapter04: Lesson[] = [
         "b"
       ]
     },
-    "intro": "`w` で次の単語の先頭、`b` で前の単語の先頭へ移動するよ。green、blueの順に進んでから、greenへ戻ろう。",
+    "intro": "`w` で次の単語の先頭へ進もう。blue の先頭に着いたら、`b` で green に戻ってね。",
     "hints": [
-      "1行目・5文字目へ移動",
-      "green → blue → green。単語移動の `w` と `b` を使おう。",
+      "green、blue、green の順に先頭をたどろう。",
+      "`w` で次の単語へ進み、単語の先頭で `b` を押すと1つ前の単語に戻れるよ。",
       "wwb"
     ],
-    "feedback": "単語の先頭どうしを前後に行き来できたね。",
+    "feedback": "単語の先頭を行き来できたね。",
     "referenceSolutions": [
       "wwb"
     ],
@@ -67,7 +69,7 @@ export const chapter04: Lesson[] = [
   {
     "id": "vim.word-end",
     "revision": 1,
-    "order": 13,
+    "order": 14,
     "chapterId": 4,
     "chapter": "単語と行を移動する",
     "title": "単語の末尾へ",
@@ -90,15 +92,15 @@ export const chapter04: Lesson[] = [
         "text": "red blue",
         "cursor": 2,
         "mode": "NORMAL",
-        "label": "1行目・3文字目へ移動",
-        "guidance": {"tip": "redの末尾へ進もう。", "keys": "e"}
+        "label": "red の末尾へ移動",
+        "guidance": {"tip": "`e` で red の d まで進もう。", "keys": "e"}
       },
       {
         "text": "red blue",
         "cursor": 7,
         "mode": "NORMAL",
-        "label": "1行目・8文字目へ移動",
-        "guidance": {"tip": "もう一度 `e` を押すと、blueの末尾へ進むよ。", "keys": "e"}
+        "label": "blue の末尾へ移動",
+        "guidance": {"tip": "もう一度 `e` で blue の e まで進もう。", "keys": "e"}
       }
     ],
     "completion": {
@@ -106,13 +108,13 @@ export const chapter04: Lesson[] = [
         "e"
       ]
     },
-    "intro": "`e` は単語の末尾に移動するよ。redの末尾、そのあとblueの末尾へ進もう。",
+    "intro": "`e` で単語の末尾に移動できるよ。red、blue の順に末尾をたどろう。",
     "hints": [
-      "1行目・3文字目へ移動",
-      "単語の末尾にいるときに `e` を押すと、次の単語の末尾へ進むよ。",
+      "まずは red の d を目指そう。",
+      "単語の末尾でもう一度 `e` を押すと、次の単語の末尾へ進むよ。",
       "ee"
     ],
-    "feedback": "単語の末尾へ順に移動できたね。",
+    "feedback": "2つの単語の末尾に順番に着いたね。",
     "referenceSolutions": [
       "ee"
     ],
@@ -121,7 +123,7 @@ export const chapter04: Lesson[] = [
   {
     "id": "vim.line-boundaries",
     "revision": 1,
-    "order": 14,
+    "order": 15,
     "chapterId": 4,
     "chapter": "単語と行を移動する",
     "title": "行の端と本文の先頭",
@@ -146,22 +148,22 @@ export const chapter04: Lesson[] = [
         "text": "  red blue",
         "cursor": 0,
         "mode": "NORMAL",
-        "label": "1行目・1文字目へ移動",
-        "guidance": {"tip": "空白も含めた行の先頭へ移動しよう。", "keys": "0"}
+        "label": "行頭の空白へ移動",
+        "guidance": {"tip": "数字の `0` で最初の空白へ移動しよう。", "keys": "0"}
       },
       {
         "text": "  red blue",
         "cursor": 2,
         "mode": "NORMAL",
-        "label": "1行目・3文字目へ移動",
-        "guidance": {"tip": "先頭の空白を飛ばした、本文の先頭へ進もう。", "keys": "^"}
+        "label": "本文の先頭へ移動",
+        "guidance": {"tip": "`^` で空白を飛ばして r へ移動しよう。", "keys": "^"}
       },
       {
         "text": "  red blue",
         "cursor": 9,
         "mode": "NORMAL",
-        "label": "1行目・10文字目へ移動",
-        "guidance": {"tip": "行の最後の文字へ進もう。", "keys": "$"}
+        "label": "行末へ移動",
+        "guidance": {"tip": "`$` で最後の e に移動しよう。", "keys": "$"}
       }
     ],
     "completion": {
@@ -171,13 +173,13 @@ export const chapter04: Lesson[] = [
         "$"
       ]
     },
-    "intro": "`0` は行の先頭、`^` は空白を除いた先頭、`$` は行末へ移動するよ。この順に端から端へ動かしてみよう。",
+    "intro": "`0` は行頭、`^` は空白を飛ばした本文の先頭、`$` は行末だよ。順番に試そう。",
     "hints": [
-      "1行目・1文字目へ移動",
-      "先頭の空白2文字も含むのが `0`、飛ばして文字の先頭に止まるのが `^` だよ。",
+      "この行は空白2つで始まるよ。",
+      "`0` で最初の空白に、`^` で r に、`$` で最後の e に移動しよう。",
       "0^$"
     ],
-    "feedback": "行頭・本文の先頭・行末を使い分けられたね。",
+    "feedback": "行頭と本文の先頭は、空白の分だけ離れているね。",
     "referenceSolutions": [
       "0^$"
     ],
@@ -185,42 +187,42 @@ export const chapter04: Lesson[] = [
   },
   {
     "id": "vim.word-review",
-    "revision": 1,
-    "order": 15,
+    "revision": 2,
+    "order": 16,
     "chapterId": 4,
     "chapter": "単語と行を移動する",
-    "title": "離れた単語を修正",
+    "title": "離れた2文字を直す",
     "kind": "review",
     "prerequisites": [
       "vim.line-boundaries"
     ],
-    "objectives": "離れた単語を修正",
+    "objectives": "離れた2文字を直す",
     "introducedCommands": [],
     "initialState": {
-      "text": "red blxe",
-      "cursor": 0,
+      "text": "  bat dox",
+      "cursor": 3,
       "mode": "NORMAL",
       "selection": null
     },
     "checkpoints": [
       {
-        "text": "red blue",
+        "text": "  cat dog",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "空白を残して cat dog にする"
       }
     ],
     "completion": {
       "requiredCommands": []
     },
-    "intro": "2つ目の単語の誤字を直そう。単語移動と一文字置換を組み合わせられるよ。",
+    "intro": "先頭の空白はそのまま。動物の名前を2つ直そう。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "`w` で2つ目の単語の先頭へ移り、xの位置で `r`、`u` の順に押そう。",
-      "wllru"
+      "本文の最初と最後を見てね。",
+      "`^` と `$` で移動して、`r` で1文字ずつ直せるよ。",
+      "^rc$rg"
     ],
-    "feedback": "離れた単語まで移動して、誤字の一文字を直せたね。",
+    "feedback": "空白を残して、両方の名前を直せたね。",
     "referenceSolutions": [
-      "wllru"
+      "^rc$rg"
     ],
     "scoringPolicy": "practice"
   }

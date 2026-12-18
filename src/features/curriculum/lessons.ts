@@ -19,6 +19,10 @@ export const chapters = [
 
 export const lessons: Lesson[] = chapters.flat();
 
+// Golf is optional. The last required stage of each chapter is its challenge.
+export const chapterChallenges = chapters.map(chapter => chapter.filter(item => item.kind !== 'golf').at(-1)!);
+export const tutorialFinale = chapterChallenges.at(-1)!;
+
 export const courses = {
     tutorial: { title: 'チュートリアル', prefix: 'L', chapters, lessons },
     practice: { title: '実践', prefix: 'P', chapters: [practiceLessons], lessons: practiceLessons },

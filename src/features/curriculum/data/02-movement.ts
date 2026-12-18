@@ -28,15 +28,15 @@ export const chapter02: Lesson[] = [
         "text": "a.b.c",
         "cursor": 4,
         "mode": "NORMAL",
-        "label": "1行目・5文字目へ移動",
-        "guidance": {"tip": "右へ2文字進もう。", "keys": "ll"}
+        "label": "右端の c へ移動",
+        "guidance": {"tip": "b から `l` を2回押そう。", "keys": "ll"}
       },
       {
         "text": "a.b.c",
         "cursor": 0,
         "mode": "NORMAL",
-        "label": "1行目・1文字目へ移動",
-        "guidance": {"tip": "今いる右端から、左端まで戻ろう。", "keys": "hhhh"}
+        "label": "左端の a へ移動",
+        "guidance": {"tip": "c から `h` を4回押そう。", "keys": "hhhh"}
       }
     ],
     "completion": {
@@ -45,13 +45,13 @@ export const chapter02: Lesson[] = [
         "h"
       ]
     },
-    "intro": "`l`（小文字のエル）は右、`h` は左へ動くよ。まず右端のcへ移動して、そのあと左端のaへ戻ろう。",
+    "intro": "`l`（小文字のエル）で右へ、`h` で左へ動くよ。右端の c に着いたら、左端の a に戻ろう。",
     "hints": [
-      "1行目・5文字目へ移動",
-      "右へ2回なら `l`、左へ4回なら `h` を使おう。",
+      "まずは右端の c を目指そう。",
+      "最初の位置から `l` を2回、そのあと `h` を4回押そう。",
       "llhhhh"
     ],
-    "feedback": "左右の移動で、右端と左端の目印に着けたね。",
+    "feedback": "右端の c と左端の a、両方に着いたね。",
     "referenceSolutions": [
       "llhhhh"
     ],
@@ -84,15 +84,15 @@ export const chapter02: Lesson[] = [
         "text": "A\nB\nC",
         "cursor": 4,
         "mode": "NORMAL",
-        "label": "3行目・1文字目へ移動",
-        "guidance": {"tip": "下へ2行移動しよう。", "keys": "jj"}
+        "label": "C の行へ移動",
+        "guidance": {"tip": "A から `j` を2回押そう。", "keys": "jj"}
       },
       {
         "text": "A\nB\nC",
         "cursor": 0,
         "mode": "NORMAL",
-        "label": "1行目・1文字目へ移動",
-        "guidance": {"tip": "Aの行まで上に戻ろう。", "keys": "kk"}
+        "label": "A の行へ移動",
+        "guidance": {"tip": "C から `k` を2回押そう。", "keys": "kk"}
       }
     ],
     "completion": {
@@ -101,13 +101,13 @@ export const chapter02: Lesson[] = [
         "k"
       ]
     },
-    "intro": "`j` は下、`k` は上へ動くよ。Cの行へ降りてから、Aの行へ戻ろう。",
+    "intro": "`j` で下へ、`k` で上へ動くよ。C の行まで下りてから、A の行に戻ろう。",
     "hints": [
-      "3行目・1文字目へ移動",
-      "`j` を2回、そのあと `k` を2回押そう。",
+      "まずは一番下の C を目指そう。",
+      "A から `j` を2回、そのあと `k` を2回押そう。",
       "jjkk"
     ],
-    "feedback": "上下に移動して、元の行まで戻れたね。",
+    "feedback": "一番下の行まで進んで、元の行に戻れたね。",
     "referenceSolutions": [
       "jjkk"
     ],
@@ -137,27 +137,27 @@ export const chapter02: Lesson[] = [
         "text": "abc\ndef\nghi",
         "cursor": 10,
         "mode": "NORMAL",
-        "label": "3行目・3文字目へ移動",
-        "guidance": {"tip": "下に2行移動してから、右へ2文字進もう。", "keys": "jjll"}
+        "label": "右下の i へ移動",
+        "guidance": {"tip": "`j` で下へ2行、`l` で右へ2文字進んでみよう。", "keys": "jjll"}
       },
       {
         "text": "abc\ndef\nghi",
         "cursor": 5,
         "mode": "NORMAL",
-        "label": "2行目・2文字目へ移動",
-        "guidance": {"tip": "上に1行、左に1文字移動しよう。", "keys": "kh"}
+        "label": "真ん中の e へ移動",
+        "guidance": {"tip": "右下から `k` で上へ、`h` で左へ1つずつ進もう。", "keys": "kh"}
       }
     ],
     "completion": {
       "requiredCommands": []
     },
-    "intro": "右下のiへ移動してから、真ん中のeへ行こう。まだ文字は変えないよ。",
+    "intro": "右下の i に着いたら、真ん中の e に移動しよう。どんな道順でもいいよ。",
     "hints": [
-      "3行目・3文字目へ移動",
-      "上下は `j` / `k`、左右は `h` / `l` で動かせるよ。まずは3行目のiを目指そう。",
+      "右下まで、縦と横に2つずつ進もう。",
+      "上下は `j` と `k`、左右は `h` と `l` で動けるよ。",
       "jjllkh"
     ],
-    "feedback": "上下左右の動きを組み合わせて、二つの目印へ移動できたね。",
+    "feedback": "2つの目印を順番に回れたね。",
     "referenceSolutions": [
       "jjllkh"
     ],
@@ -165,7 +165,7 @@ export const chapter02: Lesson[] = [
   },
   {
     "id": "vim.move-insert",
-    "revision": 1,
+    "revision": 2,
     "order": 6,
     "chapterId": 2,
     "chapter": "カーソルを動かす",
@@ -177,30 +177,30 @@ export const chapter02: Lesson[] = [
     "objectives": "移動して入力",
     "introducedCommands": [],
     "initialState": {
-      "text": "ct",
+      "text": "red\nble",
       "cursor": 0,
       "mode": "NORMAL",
       "selection": null
     },
     "checkpoints": [
       {
-        "text": "cat",
+        "text": "red\nblue",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "2行目を blue にする"
       }
     ],
     "completion": {
       "requiredCommands": []
     },
-    "intro": "tの前にaを入れて、catにしよう。",
+    "intro": "2行目に1文字足して blue にしよう。どこで入力を始めればいいかな？",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "`l` でtへ移動してから、`i` でaを入力して `Esc` で戻ろう。",
-      "lia<Esc>"
+      "l と e の間に u が入るよ。",
+      "`j` で下へ、`l` で e まで進もう。`i` で u を入力して、`Esc` で終わりだよ。",
+      "jlliu<Esc>"
     ],
-    "feedback": "目標の位置へ移動して、必要な文字を入れられたね。",
+    "feedback": "1行目はそのまま、2行目を直せたね。",
     "referenceSolutions": [
-      "lia<Esc>"
+      "jlliu<Esc>"
     ],
     "scoringPolicy": "practice"
   }

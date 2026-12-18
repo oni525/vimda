@@ -4,8 +4,8 @@ import type { Observation } from './types.ts';
 
 export function createCurriculum(progress: Progress = {}, course: CourseId = 'tutorial') {
     const { lessons } = courses[course];
-    const next = lessons.findIndex(lesson => !progress[lesson.id]?.completed && isUnlocked(lesson, progress));
-    const index = Math.max(0, next);
+    const next = lessons.findIndex(lesson => !progress[lesson.id]?.completed && !progress[lesson.id]?.reviewAdded && isUnlocked(lesson, progress));
+    const index = next >= 0 ? next : Math.max(0, lessons.findIndex(lesson => progress[lesson.id]?.reviewAdded));
     return { course, index, progress, attempt: startAttempt(lessons[index], progress), session: 0, hintFor: null as ReturnType<typeof guideCue> | null };
 }
 type State = ReturnType<typeof createCurriculum>;

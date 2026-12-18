@@ -17,6 +17,7 @@ interface Props {
     beginner: boolean;
     completion?: string;
     nextChapter?: number;
+    startsGolf?: boolean;
     hintVisible: boolean;
     onHideHint: () => void;
     onHint: () => void;
@@ -25,9 +26,17 @@ interface Props {
     onOpenPractice?: () => void;
 }
 
-const requiredActions: Record<string, string> = { countMove: '回数を指定した移動', countDelete: '回数を指定した行削除' };
+const requiredActions: Record<string, string> = {
+    countMove: '回数を指定した移動',
+    countDelete: '回数を指定した行削除',
+    countX: '回数を指定した文字の削除',
+    countReplace: '回数を指定した文字の置き換え',
+    countSubstitute: '回数を指定した書き換え',
+    countFind: '回数を指定した文字の検索',
+};
 
-function GuideMessage({ lesson, attempt, cue }: Props) {
+function GuideMessage({ lesson, point, attempt, cue }: Props) {
+    if (cue === 'intro' && point.guidance?.intro) return <VimInstruction text={point.guidance.intro} />;
     if (cue === 'feedback') return <VimInstruction text={lesson.feedback} />;
     if (cue === 'escape') return <>文字がそろったね。<VimKey value="Esc" /> で Normal に戻ろう。</>;
     if (cue === 'missing') {
@@ -42,7 +51,8 @@ function GuideMessage({ lesson, attempt, cue }: Props) {
 function Hint({ lesson, point, attempt, cue }: Props) {
     const guidance = cue === 'missing' ? undefined : point.guidance;
     if (attempt.hint < 3) {
-        const tip = attempt.hint === 1 && cue !== 'missing' ? point.label : guidance?.tip ?? lesson.hints[1];
+        const first = guidance ? guidance.clue ?? point.label : lesson.hints[0];
+        const tip = attempt.hint === 1 && cue !== 'missing' ? first : guidance?.tip ?? lesson.hints[1];
         return <VimInstruction text={tip} />;
     }
     const keys = guidance?.keys ?? lesson.referenceSolutions[0];
@@ -55,8 +65,9 @@ function Hint({ lesson, point, attempt, cue }: Props) {
 }
 
 export function LessonGuide(props: Props) {
-    const { lesson, attempt, cue, onHint, onNextLevel, onOpenPractice, onRetry } = props;
-    const [page, setPage] = useState<'intro' | 'advice' | 'why'>(cue === 'intro' ? 'intro' : 'advice');
+    const { lesson, point, attempt, cue, onHint, onNextLevel, onOpenPractice, onRetry } = props;
+    const hasAdvice = cue !== 'intro' || !!point.guidance?.intro;
+    const [page, setPage] = useState<'intro' | 'advice' | 'why'>(hasAdvice ? 'advice' : 'intro');
     const view = props.hintVisible ? 'hint' : page;
     const select = (value: typeof view) => {
         if (value === view) return;
@@ -68,7 +79,7 @@ export function LessonGuide(props: Props) {
     const controls = <div className="dojo-guide-controls" role="group" aria-label="表示する案内"
         onMouseDown={event => event.preventDefault()}>
         <button type="button" aria-pressed={view === 'intro'} onClick={() => select('intro')}>問題説明</button>
-        {cue !== 'intro' && <button type="button" aria-pressed={view === 'advice'} onClick={() => select('advice')}>
+        {hasAdvice && <button type="button" aria-pressed={view === 'advice'} onClick={() => select('advice')}>
             {attempt.cleared ? '解説' : '助言'}
         </button>}
         {!attempt.cleared && <button type="button" aria-keyshortcuts="Control+/" title="ヒント（Ctrl + /）" aria-pressed={view === 'hint'} onClick={() => select('hint')}>
@@ -80,6 +91,7 @@ export function LessonGuide(props: Props) {
         </button>}
     </div>;
 
+    const nextLabel = props.nextChapter ? `第${props.nextChapter}章へ` : props.startsGolf ? 'Golfへ' : '次のステージへ';
     const actions = <>
         <LevelClearResult attempt={attempt} lesson={lesson} bestScore={props.bestScore} beginner={props.beginner} completion={props.completion} />
         {controls}
@@ -87,9 +99,9 @@ export function LessonGuide(props: Props) {
             <button type="button" className="dojo-button" aria-keyshortcuts="Control+Enter" title="再挑戦（Ctrl + Enter）" onClick={onRetry}>再挑戦</button>
             {onOpenPractice && <button type="button" className={onNextLevel ? 'dojo-button' : 'dojo-button dojo-button-primary'}
                 onClick={onOpenPractice}>実践へ</button>}
-            {onNextLevel && <button type="button" className="dojo-button dojo-button-primary" aria-label={props.nextChapter ? `第${props.nextChapter}章へ` : '次のステージへ'}
+            {onNextLevel && <button type="button" className="dojo-button dojo-button-primary" aria-label={nextLabel}
                 aria-keyshortcuts="Enter" onClick={onNextLevel}>
-                {props.nextChapter ? `第${props.nextChapter}章へ` : <span>次<span className="dojo-next-long">のステージ</span>へ</span>}<kbd aria-hidden="true">Enter</kbd>
+                {props.nextChapter || props.startsGolf ? nextLabel : <span>次<span className="dojo-next-long">のステージ</span>へ</span>}<kbd aria-hidden="true">Enter</kbd>
             </button>}
         </div>}
     </>;

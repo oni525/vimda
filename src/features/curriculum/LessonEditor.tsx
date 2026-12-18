@@ -6,6 +6,7 @@ import { vim, getCM, Vim } from '@replit/codemirror-vim';
 import { cpp } from '@codemirror/lang-cpp';
 import { soundEngine } from '../../shared/audio/sound';
 import { vscodeDark } from '../../shared/editor/vscode-dark';
+import { commandsFor } from './keystrokes';
 import type { Lesson, Mode, Observation, Snapshot } from './types';
 
 interface Props {
@@ -44,18 +45,6 @@ function snapshot(view: EditorView, root: HTMLDivElement | null): Snapshot {
     const range = view.state.selection.main;
     return { text: view.state.doc.toString(), cursor: range.head, mode,
         selection: state?.visualMode ? { from: range.from, to: range.to } : null };
-}
-function commandsFor(buffer: string, executed: boolean): string[] {
-    if (!executed || !buffer) return [];
-    if (buffer.startsWith('/')) return buffer.endsWith('Enter') ? ['search'] : [];
-    const clean = buffer === '0' ? buffer : buffer.replace(/^\d+/, '');
-    const result = [clean];
-    if (/^r.$/.test(clean)) result.push('r');
-    if (/^f.$/.test(clean)) result.push('f');
-    if (/^t.$/.test(clean)) result.push('t');
-    if (/^\d+[hjklwbe]$/.test(buffer)) result.push('countMove');
-    if (/^\d+dd$/.test(buffer)) result.push('countDelete');
-    return result;
 }
 
 function positionAt(text: string, offset: number) {

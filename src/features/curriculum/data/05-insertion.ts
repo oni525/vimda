@@ -4,7 +4,7 @@ export const chapter05: Lesson[] = [
   {
     "id": "vim.append",
     "revision": 1,
-    "order": 16,
+    "order": 17,
     "chapterId": 5,
     "chapter": "入力する場所を選ぶ",
     "title": "カーソルの後ろへ",
@@ -26,7 +26,7 @@ export const chapter05: Lesson[] = [
       {
         "text": "cat",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "最後に t を足す"
       }
     ],
     "completion": {
@@ -34,13 +34,13 @@ export const chapter05: Lesson[] = [
         "a"
       ]
     },
-    "intro": "`a` はカーソルの後ろから入力を始めるよ。末尾に `t` を入力してNormalに戻ろう。",
+    "intro": "`a` でカーソルの後ろから入力を始めよう。t を足したら `Esc` を押してね。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "今はカーソルが末尾のaの上にあるよ。`a` を押すと後ろから入力できるから、`t` を入力して `Esc` で戻ろう。",
+      "末尾の a の後ろに t を入れよう。",
+      "カーソルの前に入れるのは `i`、後ろに入れるのは `a` だよ。",
       "at<Esc>"
     ],
-    "feedback": "カーソルの後ろに文字を追加できたね。",
+    "feedback": "カーソルの後ろに文字を足せたね。",
     "referenceSolutions": [
       "at<Esc>"
     ],
@@ -49,7 +49,7 @@ export const chapter05: Lesson[] = [
   {
     "id": "vim.append-boundaries",
     "revision": 1,
-    "order": 17,
+    "order": 18,
     "chapterId": 5,
     "chapter": "入力する場所を選ぶ",
     "title": "行頭と行末へ追記",
@@ -72,7 +72,7 @@ export const chapter05: Lesson[] = [
       {
         "text": "a cat!",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "先頭に a と空白、末尾に ! を足す"
       }
     ],
     "completion": {
@@ -81,13 +81,13 @@ export const chapter05: Lesson[] = [
         "A"
       ]
     },
-    "intro": "`I` は本文の先頭、`A` は行末から入力を始めるよ。先頭にaと空白、行末に!を足そう。",
+    "intro": "大文字の `I` で本文の先頭、`A` で行末に入力できるよ。大文字は Shift を押しながら打とう。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "`I` で `a` と `Space` を入力して `Esc`。続けて `A` で `!` を入力して `Esc` で戻ろう。",
+      "cat の前と後ろに1回ずつ書き足そう。",
+      "`I` で a と空白を入れて `Esc`。次は `A` で ! を入れて `Esc` を押そう。",
       "Ia <Esc>A!<Esc>"
     ],
-    "feedback": "行頭と行末から、必要な文字を追加できたね。",
+    "feedback": "行の途中からでも両端に書き足せたね。",
     "referenceSolutions": [
       "Ia <Esc>A!<Esc>"
     ],
@@ -96,7 +96,7 @@ export const chapter05: Lesson[] = [
   {
     "id": "vim.open-below",
     "revision": 1,
-    "order": 18,
+    "order": 19,
     "chapterId": 5,
     "chapter": "入力する場所を選ぶ",
     "title": "下に行を作る",
@@ -118,7 +118,7 @@ export const chapter05: Lesson[] = [
       {
         "text": "red\ngreen\nblue",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "間に green の行を足す"
       }
     ],
     "completion": {
@@ -126,13 +126,13 @@ export const chapter05: Lesson[] = [
         "o"
       ]
     },
-    "intro": "`o` は今いる行の下に新しい行を作って入力を始めるよ。間にgreenの行を追加しよう。",
+    "intro": "小文字の `o` で、今の行の下に新しい行を作ろう。そのまま green を入力できるよ。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "`o` を押すと、今いる行の下に空行ができてすぐ入力できるよ。greenを打ったら `Esc` で戻ろう。",
+      "red の下に1行足そう。",
+      "red の行で `o` を押そう。green を入力したら `Esc` で戻ってね。",
       "ogreen<Esc>"
     ],
-    "feedback": "下に新しい行を作って文字を入力できたね。",
+    "feedback": "red の下に新しい行ができたね。",
     "referenceSolutions": [
       "ogreen<Esc>"
     ],
@@ -141,7 +141,7 @@ export const chapter05: Lesson[] = [
   {
     "id": "vim.open-above",
     "revision": 1,
-    "order": 19,
+    "order": 20,
     "chapterId": 5,
     "chapter": "入力する場所を選ぶ",
     "title": "上に行を作る",
@@ -163,7 +163,7 @@ export const chapter05: Lesson[] = [
       {
         "text": "red\nblue",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "blue の上に red の行を足す"
       }
     ],
     "completion": {
@@ -171,13 +171,13 @@ export const chapter05: Lesson[] = [
         "O"
       ]
     },
-    "intro": "大文字の `O` は今いる行の上に新しい行を作って入力を始めるよ。上にredの行を追加しよう。",
+    "intro": "今度は上に行を作ろう。大文字の `O`（オー）を押して、red を入力してね。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "大文字の `O` は上、小文字の `o` は下に新しい行を作るよ。",
+      "数字のゼロは行頭への移動だよ。今回はアルファベットのオーを使おう。",
+      "小文字の `o` は下、大文字の `O` は上に行を作るよ。",
       "Ored<Esc>"
     ],
-    "feedback": "上に新しい行を作って文字を入力できたね。",
+    "feedback": "上に新しい行を作れたね。",
     "referenceSolutions": [
       "Ored<Esc>"
     ],
@@ -186,7 +186,7 @@ export const chapter05: Lesson[] = [
   {
     "id": "vim.append-review",
     "revision": 1,
-    "order": 20,
+    "order": 21,
     "chapterId": 5,
     "chapter": "入力する場所を選ぶ",
     "title": "メモを追記",
@@ -206,19 +206,19 @@ export const chapter05: Lesson[] = [
       {
         "text": "todo:\nread",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "見出しとメモの2行にする"
       }
     ],
     "completion": {
       "requiredCommands": []
     },
-    "intro": "行末にコロンを足して、下にreadの行を追加しよう。",
+    "intro": "todo の下にメモを1行書き足そう。",
     "hints": [
-      "目標の文章にして、Normalに戻る",
-      "行末への追記には `A`、下の新しい行の追加には `o` が使えるよ。入力し終えたら `Esc` で戻ろう。",
+      "todo の末尾のコロンも忘れずに。",
+      "`A` で行末に追記して、`Esc` を押そう。`o` で下に行を作れるよ。",
       "A:<Esc>oread<Esc>"
     ],
-    "feedback": "追記する場所を選んで、2行目のメモまで書き足せたね。",
+    "feedback": "見出しとメモが2行に分かれたね。",
     "referenceSolutions": [
       "A:<Esc>oread<Esc>"
     ],
