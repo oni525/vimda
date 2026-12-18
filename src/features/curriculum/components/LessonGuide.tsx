@@ -16,6 +16,8 @@ interface Props {
     bestScore?: number;
     beginner: boolean;
     completion?: string;
+    hintVisible: boolean;
+    onHideHint: () => void;
     onHint: () => void;
     onRetry: () => void;
     onNextLevel?: () => void;
@@ -31,7 +33,7 @@ function GuideMessage({ lesson, attempt, cue }: Props) {
         const missing = lesson.completion.requiredCommands.filter(command => !attempt.commands.includes(command));
         return <>目標どおりになったね。この練習では {missing.map((command, index) => <span key={command}>
             {index > 0 && '、'}{requiredActions[command] ?? <VimKey value={command === 'search' ? '/' : command} />}
-        </span>)} も使ってみよう。</>;
+        </span>)} も使ってみよう。<kbd>Ctrl + Enter</kbd> でやり直せるよ。</>;
     }
     return null;
 }
@@ -53,12 +55,14 @@ function Hint({ lesson, point, attempt, cue }: Props) {
 
 export function LessonGuide(props: Props) {
     const { lesson, attempt, cue, onHint, onNextLevel, onOpenPractice, onRetry } = props;
-    const [view, setView] = useState<'intro' | 'advice' | 'hint' | 'why'>(cue === 'intro' ? 'intro' : 'advice');
+    const [page, setPage] = useState<'intro' | 'advice' | 'why'>(cue === 'intro' ? 'intro' : 'advice');
+    const view = props.hintVisible ? 'hint' : page;
     const select = (value: typeof view) => {
         if (value === view) return;
         soundEngine.play(value === 'hint' ? 'hint' : 'toggle');
-        if (value === 'hint' && !attempt.hint) onHint();
-        setView(value);
+        if (value === 'hint') return onHint();
+        if (props.hintVisible) props.onHideHint();
+        setPage(value);
     };
     const controls = <div className="dojo-guide-controls" role="group" aria-label="表示する案内"
         onMouseDown={event => event.preventDefault()}>
@@ -66,7 +70,7 @@ export function LessonGuide(props: Props) {
         {cue !== 'intro' && <button type="button" aria-pressed={view === 'advice'} onClick={() => select('advice')}>
             {attempt.cleared ? '解説' : '助言'}
         </button>}
-        {!attempt.cleared && <button type="button" aria-pressed={view === 'hint'} onClick={() => select('hint')}>
+        {!attempt.cleared && <button type="button" aria-keyshortcuts="Control+/" title="ヒント（Ctrl + /）" aria-pressed={view === 'hint'} onClick={() => select('hint')}>
             <Lightbulb size={14} aria-hidden="true" />ヒント{attempt.hint > 0 && <span className="dojo-mono">{attempt.hint}/3</span>}
         </button>}
         {view === 'hint' && attempt.hint < 3 && <button type="button" className="dojo-next-hint" aria-label="次のヒント"
@@ -79,7 +83,7 @@ export function LessonGuide(props: Props) {
         <LevelClearResult attempt={attempt} lesson={lesson} bestScore={props.bestScore} beginner={props.beginner} completion={props.completion} />
         {controls}
         {attempt.cleared && <div className="dojo-guide-advance">
-            <button type="button" className="dojo-button" onClick={onRetry}>再挑戦</button>
+            <button type="button" className="dojo-button" aria-keyshortcuts="Control+Enter" title="再挑戦（Ctrl + Enter）" onClick={onRetry}>再挑戦</button>
             {onOpenPractice && <button type="button" className={onNextLevel ? 'dojo-button' : 'dojo-button dojo-button-primary'}
                 onClick={onOpenPractice}>実践へ</button>}
             {onNextLevel && <button type="button" className="dojo-button dojo-button-primary" aria-label="次のステージへ"

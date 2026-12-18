@@ -25,9 +25,27 @@ test('curriculum completion records hints and score; reset isolates the next att
     assert.equal(reset.session, state.session + 1);
     assert.equal(reset.attempt.keystrokes, 0);
     assert.deepEqual(reset.attempt.keyHistory, []);
-    assert.equal(reset.attempt.hint, 0);
+    assert.equal(reset.attempt.hint, 3);
+    assert.equal(reset.hintFor, 'intro');
     assert.equal(reset.progress, state.progress);
-    assert.equal(reduceCurriculum(reset, { type: 'select', index: 1 }).index, 1);
+    const next = reduceCurriculum(reset, { type: 'select', index: 1 });
+    assert.equal(next.index, 1);
+    assert.equal(next.attempt.hint, 0);
+    assert.equal(next.hintFor, null);
+});
+
+test('retry preserves open and hidden hints independently of temporary advice', () => {
+    const start = createCurriculum();
+    const hinted = reduceCurriculum(reduceCurriculum(start, { type: 'hint' }), { type: 'hint' });
+    const insert = reduceCurriculum(hinted, { type: 'observe', event: {
+        text: 'a cat', cursor: 2, mode: 'INSERT', selection: null, commands: ['i'], keys: ['i','a',' '], externalInput: false,
+    } });
+    const retry = reduceCurriculum(insert, { type: 'reset' });
+    assert.equal(retry.hintFor, 'intro');
+    assert.deepEqual(retry.attempt, { ...start.attempt, hint: 2 });
+    const hidden = reduceCurriculum(reduceCurriculum(retry, { type: 'hideHint' }), { type: 'reset' });
+    assert.equal(hidden.hintFor, null);
+    assert.equal(reduceCurriculum(hidden, { type: 'hint' }).attempt.hint, 2);
 });
 
 test('the two courses have independent stage lists and Enter cannot cross their boundaries', () => {

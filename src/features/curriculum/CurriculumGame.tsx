@@ -1,6 +1,6 @@
 import { soundEngine } from '../../shared/audio/sound';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Columns2, Rows2 } from 'lucide-react';
+import { Columns2, RotateCcw, Rows2 } from 'lucide-react';
 import { LessonGuide } from './components/LessonGuide';
 import { guideCue } from './engine';
 import { useCurriculum } from './useCurriculum';
@@ -67,23 +67,34 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
         dispatch({ type: 'switchCourse', course: target });
     };
 
+    const retry = useCallback(() => {
+        soundEngine.play('retry');
+        dispatch({ type: 'reset' });
+    }, [dispatch]);
+
+    const hintVisible = state.hintFor === cue;
     useLayoutEffect(() => {
-        if (!attempt.cleared || next === undefined || blocked || dictionary) return;
+        if (blocked || dictionary) return;
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== 'Enter' || event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-            if (event.target instanceof Element && event.target.closest('dialog, button, a[href], summary, input, select, textarea')) return;
+            if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.metaKey || event.shiftKey) return;
+            const target = event.target instanceof Element ? event.target : null;
+            if (target?.closest('dialog, input, select, textarea')) return;
+            const requestHint = event.ctrlKey && event.key === '/' && !attempt.cleared;
+            const advance = !event.ctrlKey && attempt.cleared && next !== undefined && !target?.closest('button, a[href], summary');
+            if (!requestHint && !(event.key === 'Enter' && (event.ctrlKey || advance))) return;
             event.preventDefault();
             event.stopPropagation();
-            navigate(next);
+            if (event.repeat) return;
+            if (requestHint) {
+                const hide = hintVisible && attempt.hint === 3;
+                soundEngine.play(hide ? 'toggle' : 'hint');
+                dispatch({ type: hide ? 'hideHint' : 'hint' });
+            } else if (event.ctrlKey) retry();
+            else if (next !== undefined) navigate(next);
         };
         window.addEventListener('keydown', onKeyDown, true);
         return () => window.removeEventListener('keydown', onKeyDown, true);
-    }, [attempt.cleared, blocked, dictionary, navigate, next]);
-
-    const retry = () => {
-        soundEngine.play('retry');
-        dispatch({ type: 'reset' });
-    };
+    }, [attempt.cleared, attempt.hint, hintVisible, blocked, dictionary, dispatch, retry, navigate, next]);
 
     return <div className="dojo-shell dojo-layout" data-navigation-open={navigationOpen}>
         <header className="dojo-stage-header">
@@ -99,6 +110,7 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
                 <LessonGuide key={`${state.session}-${cue}`} lesson={lesson} point={point} attempt={attempt} cue={cue}
                     bestScore={progress[lesson.id]?.best} beginner={!isPractice && lesson.order <= 10}
                     completion={!isPractice && lesson.order === 50 ? '本編修了' : courseComplete ? '全問クリア' : undefined}
+                    hintVisible={hintVisible} onHideHint={() => dispatch({ type: 'hideHint' })}
                     onHint={() => dispatch({ type: 'hint' })} onRetry={retry}
                     onNextLevel={next === undefined ? undefined : () => navigate(next)}
                     onOpenPractice={tutorialMilestone ? () => switchCourse('practice') : undefined} />
@@ -106,19 +118,32 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
 
             <div className="dojo-task-bar">
                 <p><VimInstruction text={point.label} />{lesson.checkpoints.length > 1 && <span className="dojo-checkpoints dojo-mono">{Math.min(attempt.checkpoint + 1, lesson.checkpoints.length)}/{lesson.checkpoints.length}</span>}</p>
+                <button type="button" className="dojo-button dojo-retry" style={{ visibility: attempt.cleared ? 'hidden' : 'visible' }}
+                    title="やり直す（Ctrl + Enter）" aria-keyshortcuts="Control+Enter" onClick={retry}>
+                    <RotateCcw size={14} aria-hidden="true" />やり直す
+                </button>
             </div>
 
             <BufferPair stacked={stacked} goal={<GoalBuffer text={targetText} point={point} />}>
                 <section aria-labelledby="editor-buffer-title" className="dojo-pane dojo-editor-pane">
                     <header className="dojo-pane-heading dojo-editor-heading">
-                        <div className="dojo-editor-title">
-                            <h2 id="editor-buffer-title"><span className="dojo-active-dot" aria-hidden="true" />エディタ</h2>
-                            {!attempt.cleared && <button type="button" className="dojo-button" onClick={retry}>やり直す</button>}
+                        <h2 id="editor-buffer-title"><span className="dojo-active-dot" aria-hidden="true" />エディタ</h2>
+                        <div className="dojo-layout-switch" role="group" aria-label="目標とエディタの配置">
+                            {(['split', 'stacked'] as const).map(layout => {
+                                const vertical = layout === 'stacked';
+                                const label = vertical ? '縦に並べる' : '横に並べる';
+                                const Icon = vertical ? Rows2 : Columns2;
+                                return <button key={layout} type="button" title={label} aria-label={label} aria-controls="lesson-buffers"
+                                    aria-pressed={stacked === vertical} onMouseDown={event => event.preventDefault()}
+                                    onClick={() => {
+                                        if (stacked === vertical) return;
+                                        soundEngine.play('toggle');
+                                        setBufferLayout(layout);
+                                    }}>
+                                    <Icon size={16} aria-hidden="true" />
+                                </button>;
+                            })}
                         </div>
-                        <button type="button" className="dojo-button" aria-controls="lesson-buffers"
-                            onMouseDown={event => event.preventDefault()} onClick={() => { soundEngine.play('toggle'); setBufferLayout(stacked ? 'split' : 'stacked'); }}>
-                            {stacked ? <><Columns2 size={14} aria-hidden="true" />横に並べる</> : <><Rows2 size={14} aria-hidden="true" />縦に並べる</>}
-                        </button>
                     </header>
                     <div id="lesson-editor-buffer" className="dojo-editor-buffer">
                         <LessonEditor key={state.session} lesson={lesson} language={isPractice ? 'cpp' : undefined} disabled={blocked || dictionary || attempt.cleared}
@@ -126,6 +151,11 @@ export function CurriculumGame({ blocked }: { blocked: boolean }) {
                     </div>
                 </section>
             </BufferPair>
+
+            {!attempt.cleared && <div className="dojo-shortcuts" role="group" aria-label="ショートカット">
+                <span><kbd>Ctrl + /</kbd> ヒント</span>
+                <span><kbd>Ctrl + Enter</kbd> やり直す</span>
+            </div>}
 
             {attempt.externalInput && !attempt.cleared && <p className="dojo-note">貼り付け・IME入力を使用したため、この挑戦はベスト記録の対象外です。</p>}
             {!saved && <p className="dojo-coaching" role="status">進捗を保存できません。再読み込みで記録が失われる可能性があります。</p>}
