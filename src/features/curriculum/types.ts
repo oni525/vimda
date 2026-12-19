@@ -19,6 +19,7 @@ export interface Lesson {
     order: number;
     chapterId: number;
     chapter: string;
+    language?: 'cpp';
     title: string;
     kind: 'guided' | 'review' | 'golf';
     discovery?: boolean;

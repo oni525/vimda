@@ -134,7 +134,7 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
             <div className="dojo-stage-name">
                 <p className="dojo-stage-context">
                     <StageMarker course={course} lesson={lesson} />
-                    <span>{courseTitle} · {isPractice ? 'C++' : `第${lesson.chapterId}章 ${lesson.chapter}`}</span>
+                    <span>{courseTitle} · {isPractice ? lesson.chapter : `第${lesson.chapterId}章 ${lesson.chapter}`}</span>
                     {chapterEnd && <span className="dojo-stage-type">章末チャレンジ</span>}
                     {lesson.discovery && <span className="dojo-stage-type">練習問題</span>}
                     {!isPractice && lesson.kind === 'golf' && <span className="dojo-stage-type">Golf（任意）</span>}
@@ -191,7 +191,7 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
                         </div>
                     </header>
                     <div id="lesson-editor-buffer" className="dojo-editor-buffer">
-                        <LessonEditor touchKeys={touchKeys} key={state.session} lesson={lesson} language={isPractice ? 'cpp' : undefined} disabled={blocked || dictionary || !!preview || attempt.cleared}
+                        <LessonEditor touchKeys={touchKeys} key={state.session} lesson={lesson} language={lesson.language} disabled={blocked || dictionary || !!preview || attempt.cleared}
                             keystrokes={touchKeys || isPractice || lesson.order > 10 ? attempt.keystrokes : undefined} onObserve={event => dispatch({ type: 'observe', event })} />
                     </div>
                 </section>

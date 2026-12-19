@@ -87,13 +87,16 @@ export function StageNavigation({ sidebar, course, current, progress, expanded, 
                 {courseIds.map(id => <button key={id} type="button" className="dojo-button" aria-pressed={id === course}
                     onClick={() => onSwitchCourse(id)}>{courses[id].title}</button>)}
             </div>
-            {course === 'practice' ? renderStages(lessons) : chapters.map(chapter => {
+            {chapters.map(chapter => {
                 const { chapterId, chapter: title } = chapter[0];
                 return <details key={chapterId} open={chapterId === current.chapterId}>
                     <summary>
                         <ChevronRight size={14} aria-hidden="true" />
-                        <span className="dojo-chapter-number dojo-mono">{String(chapterId).padStart(2, '0')}</span>
+                        {course === 'tutorial' && <span className="dojo-chapter-number dojo-mono">{String(chapterId).padStart(2, '0')}</span>}
                         <span>{title}</span>
+                        {course === 'practice' && <span className="dojo-navigation-count dojo-mono" style={{ marginLeft: 'auto' }}>
+                            {chapter.filter(item => progress[item.id]?.completed).length}/{chapter.length}
+                        </span>}
                     </summary>
                     {renderStages(chapter)}
                 </details>;

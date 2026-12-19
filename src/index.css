@@ -706,10 +706,10 @@ body {
 /* Keep the pad outside the scrollable code and goal areas. */
 [data-touch-keys=true] .dojo-buffer-pair { grid-template-columns: minmax(0,1fr); }
 [data-touch-keys=true] .dojo-buffer-pair[data-layout=stacked]:has(.dojo-touch-pad[data-full=true]) .dojo-editor-buffer {
-  height: clamp(15rem, calc(87svh - 21rem), 23rem);
+  height: clamp(17rem, calc(87svh - 18.5rem), 23rem);
 }
 [data-touch-keys=true][data-multiline=true] .dojo-buffer-pair[data-layout=stacked] .dojo-goal-buffer {
-  height: clamp(4.1rem, 13svh, 9rem); max-height: none;
+  height: clamp(5.625rem, 13svh, 9rem); max-height: none;
 }
 [data-touch-keys=true] .dojo-status-pending { max-width: 26%; overflow: hidden; white-space: nowrap; }
 .dojo-touch-pad[data-full=true] {
@@ -728,9 +728,34 @@ body {
 }
 [data-touch-keys=true] .cm-vim-panel span:has(> input) + span { display: none; }
 [data-touch-keys=true] .cm-vim-panel input { min-width: 0; font-size: 16px; }
-@media (max-height: 45rem) {
-  [data-touch-keys=true] .dojo-workspace .dojo-guide-bubble { height: 8rem; }
-  [data-touch-keys=true] .dojo-buffer-pair[data-layout=stacked]:has(.dojo-touch-pad[data-full=true]) .dojo-editor-buffer {
-    height: clamp(15rem, calc(87svh - 19.75rem), 23rem);
-  }
+
+/* Two lines per page. Keep the editor still when the message changes. */
+[data-touch-keys=true] .dojo-workspace .dojo-guide-bubble {
+  height: auto;
+  grid-template-rows: 44px 2.875rem;
+  row-gap: 0;
+  padding-block: .15rem .225rem;
+}
+[data-touch-keys=true] .dojo-speech-text { position: relative; min-width: 0; }
+[data-touch-keys=true] .dojo-guide-message {
+  overflow: hidden;
+  line-height: 1.375rem; orphans: 1; widows: 1;
+}
+[data-touch-keys=true] .dojo-speech-text[data-paged] .dojo-guide-message {
+  inline-size: calc(100% - 3rem); column-count: 1; column-fill: auto; column-gap: 0;
+}
+[data-touch-keys=true] .dojo-guide-message kbd { line-height: 1.125rem; vertical-align: top; }
+[data-touch-keys=true] .dojo-guide-message .dojo-keys { display: inline; }
+[data-touch-keys=true] .dojo-guide-message .dojo-keys kbd { margin-right: .18rem; }
+.dojo-speech-page {
+  position: absolute; inset: 0 0 0 auto; width: 2.75rem; display: grid; justify-items: center;
+  align-content: center; color: var(--dojo-accent); background: var(--dojo-active-line);
+  border-radius: .35rem; font-size: .75rem; cursor: pointer;
+}
+[data-touch-keys=true] .dojo-buffer-pair { --dojo-code-line-height: 1.3125rem; }
+[data-touch-keys=true] .dojo-goal-buffer,
+[data-touch-keys=true] .cm-editor .cm-content { padding-block: .1875rem; }
+@media (max-height: 41rem) {
+  .dojo-layout[data-touch-keys=true] { padding-block: .15rem; row-gap: .15rem; }
+  [data-touch-keys=true] .dojo-workspace { gap: .15rem; }
 }

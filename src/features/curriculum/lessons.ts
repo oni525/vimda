@@ -10,7 +10,8 @@ import { chapter08 } from './data/08-text-objects.ts';
 import { chapter09 } from './data/09-search.ts';
 import { chapter10 } from './data/10-formatting.ts';
 import { chapter11 } from './data/11-golf.ts';
-import { practiceLessons } from './practice/competitive.ts';
+import { everyday } from './practice/everyday.ts';
+import { competitive } from './practice/competitive.ts';
 
 export const chapters = [
     chapter01, chapter02, chapter03, chapter04, chapter05, chapter06,
@@ -23,14 +24,17 @@ export const lessons: Lesson[] = chapters.flat();
 export const chapterChallenges = chapters.map(chapter => chapter.filter(item => item.kind !== 'golf').at(-1)!);
 export const tutorialFinale = chapterChallenges.at(-1)!;
 
+const practiceLessons = [...everyday, ...competitive];
+
 export const courses = {
     tutorial: { title: 'チュートリアル', prefix: 'L', chapters, lessons },
-    practice: { title: 'チャレンジ', prefix: 'P', chapters: [practiceLessons], lessons: practiceLessons },
+    practice: { title: 'チャレンジ', prefix: 'P', chapters: [everyday, competitive], lessons: practiceLessons },
 };
 
 export type CourseId = keyof typeof courses;
 export const allLessons = [...lessons, ...practiceLessons];
 
 export function stageNumber(course: CourseId, lesson: Lesson): string {
-    return `${courses[course].prefix}${String(lesson.order).padStart(2, '0')}`;
+    const prefix = course === 'practice' && lesson.chapterId === 1 ? 'E' : courses[course].prefix;
+    return `${prefix}${String(lesson.order).padStart(2, '0')}`;
 }

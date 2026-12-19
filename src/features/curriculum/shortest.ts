@@ -10,6 +10,18 @@ interface ShorterRoute {
 // Optional improvements on the teaching examples. Keep advanced commands out
 // of the hints and of the list used to check the learning order.
 export const shorterRoutes: Partial<Record<string, ShorterRoute>> = {
+    'practice.night-mode': {
+        steps: ['flcwdark<Esc>'],
+        explanation: 'light は1語なので、先頭に移動すれば `cw` で書き換えられます！',
+    },
+    'practice.quiet-log': {
+        steps: ['jddj.'],
+        explanation: '1行消すと次の行が繰り上がります。もう1行下に移動して `.` で削除を繰り返します。',
+    },
+    'practice.csv-column': {
+        steps: ['f,dt,j.j.'],
+        explanation: '`dt,` で次のカンマの手前まで削除します。入力モードに入らずに済みます！',
+    },
     'vim.move-horizontal': {
         steps: ['ll', 'h0'],
         explanation: '左に1文字戻ったら、`0` で行頭へ移動できます。',

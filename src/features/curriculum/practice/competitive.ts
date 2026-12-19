@@ -1,17 +1,4 @@
-import { splitKeystrokes } from '../keystrokes.ts';
-import type { Lesson } from '../types.ts';
-
-interface Exercise {
-    id: string;
-    title: string;
-    start: string;
-    goal: string;
-    task: string;
-    clue: string;
-    hint: string;
-    takeaway: string;
-    keys: string;
-}
+import { makeChallenges, type Exercise } from './exercise.ts';
 
 const exercises: Exercise[] = [
     {
@@ -358,24 +345,4 @@ pq.emplace(0, start);`,
     },
 ];
 
-export const practiceLessons: Lesson[] = exercises.map((exercise, index) => ({
-    id: `practice.${exercise.id}`,
-    revision: 1,
-    order: index + 1,
-    chapterId: 1,
-    chapter: '競プロのコード編集',
-    title: exercise.title,
-    kind: 'golf',
-    prerequisites: [],
-    objectives: exercise.task,
-    introducedCommands: [],
-    initialState: { text: exercise.start, cursor: 0, mode: 'NORMAL', selection: null },
-    checkpoints: [{ text: exercise.goal, mode: 'NORMAL', label: '目標のコードにして、Normalに戻る' }],
-    completion: { requiredCommands: [] },
-    intro: exercise.task,
-    hints: [exercise.clue, exercise.hint, exercise.keys],
-    feedback: exercise.takeaway,
-    referenceSolutions: [exercise.keys],
-    scoringPolicy: 'golf',
-    par: splitKeystrokes(exercise.keys).length,
-}));
+export const competitive = makeChallenges(exercises, { chapterId: 2, chapter: '競技プログラミング', language: 'cpp' });
