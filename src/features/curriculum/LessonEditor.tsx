@@ -6,6 +6,7 @@ import { vim, getCM, Vim } from '@replit/codemirror-vim';
 import { cpp } from '@codemirror/lang-cpp';
 import { soundEngine } from '../../shared/audio/sound';
 import { vscodeDark } from '../../shared/editor/vscode-dark';
+import { TouchPad } from './components/TouchPad';
 import { commandsFor } from './keystrokes';
 import type { Lesson, Mode, Observation, Snapshot } from './types';
 
@@ -110,22 +111,37 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
         if (!view || !cm || disabled) return;
         flush();
         const { mode, cursor } = snapshot(view, rootRef.current);
-        record(key, mode);
-        if (mode === 'INSERT' && key !== 'Esc') {
+        const prompt = rootRef.current?.querySelector<HTMLInputElement>('.cm-vim-panel input');
+        if (prompt) {
+            // The panel's own keydown handler commits/cancels the search. Capture counts the key.
+            const event = { key: key === 'Esc' ? 'Escape' : key, bubbles: true, cancelable: true,
+                keyCode: key === 'Enter' ? 13 : key === 'Esc' ? 27 : key === 'Backspace' ? 8 : 0 };
+            if (prompt.dispatchEvent(new KeyboardEvent('keydown', event)) && prompt.isConnected) {
+                const start = prompt.selectionStart ?? prompt.value.length;
+                const end = prompt.selectionEnd ?? start;
+                if (key === 'Backspace') prompt.setRangeText('', start === end ? Math.max(0, start - 1) : start, end, 'end');
+                else if (key.length === 1) prompt.setRangeText(key, start, end, 'end');
+                prompt.dispatchEvent(new KeyboardEvent('keyup', event));
+            }
+        } else if (mode === 'INSERT' && key !== 'Esc') {
+            record(key, mode);
             if (key === 'Backspace') {
                 if (cursor > 0) view.dispatch({ changes: { from: cursor - 1, to: cursor }, userEvent: 'delete.backward' });
             } else {
-                view.dispatch(view.state.replaceSelection(key), { userEvent: 'input.type', scrollIntoView: true });
+                view.dispatch(view.state.replaceSelection(key === 'Enter' ? '\n' : key), { userEvent: 'input.type', scrollIntoView: true });
             }
         } else {
-            Vim.handleKey(cm, key === 'Esc' ? '<Esc>' : key, 'user');
+            record(key, mode);
+            const vimKeys: Record<string, string> = { Esc: '<Esc>', 'Ctrl+r': '<C-r>', Enter: '<CR>', Backspace: '<BS>' };
+            Vim.handleKey(cm, vimKeys[key] ?? key, 'user');
         }
         flush();
     };
-    const buttons = status.mode === 'INSERT' ? ['a', 'c', 't', 'n', ' ', 'Backspace']
-        : lesson.order === 3 ? ['h', 'j', 'k', 'l', 'u'] : ['i', 'a', 'u'];
     const { line, column } = positionAt(status.text, status.cursor);
     return <div ref={rootRef} className="h-full flex flex-col min-h-0"
+        onFocusCapture={event => {
+            if (touchKeys && event.target instanceof HTMLInputElement) event.target.inputMode = 'none';
+        }}
         onKeyDownCapture={event => {
             if ((event.target as Element).closest('.dojo-touch-pad')) return;
             flush();
@@ -164,16 +180,10 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
         </div>
         <div className="dojo-statusline dojo-mono" aria-label="エディタの状態">
             <span className="dojo-status-mode" data-mode={status.mode}>{status.mode}</span>
-            {pendingKeys && <span className="dojo-status-pending" aria-label={`入力待ち ${pendingKeys}`}>{pendingKeys}…</span>}
+            {pendingKeys && status.mode !== 'SEARCH' && <span className="dojo-status-pending" aria-label={`入力待ち ${pendingKeys}`}>{pendingKeys}…</span>}
             <span className="dojo-status-position" aria-label={`${line}行 ${column}列`}>{line}:{column}</span>
             {keystrokes !== undefined && <span>{keystrokes} 打鍵</span>}
         </div>
-        {touchKeys && <div className="dojo-touch-pad" role="group" aria-label="操作キー">
-            {[...buttons, 'Esc'].map(key => <button type="button" key={key} disabled={disabled}
-                className="dojo-mono" data-key={key}
-                onMouseDown={event => event.preventDefault()} onClick={() => tap(key)}>
-                {key === ' ' ? 'Space' : key}
-            </button>)}
-        </div>}
+        {touchKeys && <TouchPad lesson={lesson} mode={status.mode} disabled={disabled} onKey={tap} />}
     </div>;
 }

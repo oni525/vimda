@@ -32,7 +32,7 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
     const { lessons, title: courseTitle } = courses[course];
     const isPractice = course === 'practice';
     const lesson = lessons[state.index];
-    const touchKeys = !wideViewport && !isPractice && lesson.order <= 3;
+    const touchKeys = !wideViewport;
     const stacked = touchKeys || (bufferLayout ? bufferLayout === 'stacked' : !wideViewport);
     const chapterEnd = chapterChallenges.includes(lesson);
     const finale = lesson === tutorialFinale;
@@ -125,7 +125,7 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
         return () => window.removeEventListener('keydown', onKeyDown, true);
     }, [attempt.cleared, attempt.hint, hintVisible, blocked, dictionary, preview, dispatch, retry, navigate, next, sidebar, navigationOpen]);
 
-    return <div className="dojo-shell dojo-layout" data-touch-keys={touchKeys} data-navigation-open={navigationOpen}>
+    return <div className="dojo-shell dojo-layout" data-touch-keys={touchKeys} data-multiline={lesson.initialState.text.includes('\n') || targetText.includes('\n')} data-navigation-open={navigationOpen}>
         <header className="dojo-stage-header">
             {!sidebar && <button type="button" className="dojo-button dojo-stage-open" aria-label="ステージ一覧"
                 aria-haspopup="dialog" onClick={() => { soundEngine.play('toggle'); setNavigationOpen(true); }}>
