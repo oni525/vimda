@@ -4,15 +4,22 @@ import { readCurriculum, PROGRESS_KEY } from './engine';
 import { POSITION_KEY } from '../settings/preferences';
 import { createCurriculum, reduceCurriculum, restoreCurriculum, resumePoint } from './state';
 
-function initialize() {
+function restore() {
     try { return restoreCurriculum(readCurriculum(localStorage, allLessons), localStorage.getItem(POSITION_KEY)); }
     catch { return createCurriculum(); }
 }
 
-export function useCurriculum(activeGame: boolean) {
-    const [state, dispatch] = useReducer(reduceCurriculum, undefined, initialize);
+function initialize(day?: string) {
+    const state = restore();
+    if (!day) return state;
+    // A shared link must not create a tutorial bookmark for a first-time visitor.
+    return { ...reduceCurriculum(state, { type: 'daily', date: day, today: day }), bookmarks: state.bookmarks };
+}
+
+export function useCurriculum(activeGame: boolean, initialDay?: string) {
+    const [state, dispatch] = useReducer(reduceCurriculum, initialDay, initialize);
     const [saved, setSaved] = useState(true);
-    const position = activeGame ? JSON.stringify(resumePoint(state)) : null;
+    const position = activeGame && state.course !== 'daily' ? JSON.stringify(resumePoint(state)) : null;
     useEffect(() => {
         if (!position) return;
         try { localStorage.setItem(POSITION_KEY, position); } catch { /* Progress can still be saved separately. */ }

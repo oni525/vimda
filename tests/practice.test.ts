@@ -25,7 +25,7 @@ test('everyday and competitive challenges are independently playable with stable
 const vimAvailable = spawnSync('vim', ['--version']).status === 0;
 const vimKeys: Record<string, string> = { '<Esc>': '\\<Esc>', '<Enter>': '\\<Enter>', '<C-r>': '\\<C-r>' };
 
-for (const lesson of practiceLessons) {
+for (const lesson of [...practiceLessons, ...courses.daily.lessons]) {
     test(`${lesson.id}: reference keys reproduce the goal in Vim`, { skip: !vimAvailable }, () => {
         const dir = mkdtempSync(join(tmpdir(), 'vim-practice-'));
         try {

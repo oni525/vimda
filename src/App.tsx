@@ -1,5 +1,5 @@
 import { Settings, Volume2, VolumeX } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { soundEngine } from './shared/audio/sound';
 import { Introduction } from './features/onboarding/Introduction';
 import { TitleScreen } from './features/onboarding/TitleScreen';
@@ -8,27 +8,43 @@ import { hasSeenIntro, INTRO_KEY, resetAppData } from './features/settings/prefe
 import { CurriculumGame } from './features/curriculum/CurriculumGame';
 import { useCurriculum } from './features/curriculum/useCurriculum';
 import { courses, stageNumber } from './features/curriculum/lessons';
+import { dailyIndex, dailyLessons, dailyUrl } from './features/curriculum/daily';
+import { useJapanDate } from './features/curriculum/useJapanDate';
 import { nextStage } from './features/curriculum/state';
 
 function Session({ onReset }: { onReset: () => void }) {
-  const [screen, setScreen] = useState<'title' | 'guide' | 'game'>('title');
+  const today = useJapanDate();
+  const [initialDay] = useState(() => dailyLessons[dailyIndex(new URLSearchParams(location.search).get('daily'), today)]?.date);
+  const [screen, setScreen] = useState<'title' | 'guide' | 'game'>(initialDay ? 'game' : 'title');
   const [played, setPlayed] = useState(false);
   const [seen] = useState(() => {
     try { return hasSeenIntro(localStorage); } catch { return false; }
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(soundEngine.isEnabled);
-  const curriculum = useCurriculum(screen === 'game');
+  const curriculum = useCurriculum(screen === 'game', initialDay);
   const { state, dispatch } = curriculum;
   const { course, progress } = state;
   const { lessons, title } = courses[course];
   const next = state.attempt.cleared ? nextStage(state) : undefined;
   const lesson = lessons[next ?? state.index];
-  const returning = played || seen || !!state.bookmarks[course] || Object.keys(progress).length > 0;
+  const day = course === 'daily' ? dailyLessons[state.index].date : null;
+  useEffect(() => {
+    const href = dailyUrl(location.href, day);
+    if (href !== location.href) history.replaceState(history.state, '', href);
+  }, [day]);
+  const returning = played || seen || !!state.bookmarks[course] || Object.keys(progress).some(id => !id.startsWith('daily.'));
+  const latest = dailyLessons.filter(item => item.date <= today).at(-1);
+  const openDaily = () => {
+    if (!latest) return;
+    dispatch({ type: 'daily', date: latest.date, today });
+    navigate('game');
+  };
   const resume = returning ? `${title} · ${stageNumber(course, lesson)} ${lesson.title}` : undefined;
 
   const navigate = (to: typeof screen) => {
     soundEngine.play('navigate');
+    if (to !== 'game' && course === 'daily') dispatch({ type: 'switchCourse', course: state.returnCourse });
     setScreen(to);
     window.scrollTo(0, 0);
   };
@@ -62,9 +78,10 @@ function Session({ onReset }: { onReset: () => void }) {
         {tools}
       </div>
     </header>
-    {home && <TitleScreen blocked={settingsOpen} resume={resume} onStart={returning ? play : guide} />}
-    {played && <div hidden={screen !== 'game'} inert={screen !== 'game' || settingsOpen}>
-      <CurriculumGame tools={tools} curriculum={curriculum} blocked={screen !== 'game' || settingsOpen} />
+    {home && <TitleScreen daily={latest && (returning || progress[latest.id]) ? { date: latest.date, past: latest.date < today,
+        record: progress[latest.id], open: openDaily } : undefined} blocked={settingsOpen} resume={resume} onStart={returning ? play : guide} />}
+    {(played || screen === 'game') && <div hidden={screen !== 'game'} inert={screen !== 'game' || settingsOpen}>
+      <CurriculumGame today={today} tools={tools} curriculum={curriculum} blocked={screen !== 'game' || settingsOpen} />
     </div>}
     {screen === 'guide' && <Introduction replay={returning} onPlay={play} blocked={settingsOpen}
       hasReview={Object.values(progress).some(item => item.reviewAdded)} />}
@@ -76,6 +93,7 @@ export default function App() {
   const [session, setSession] = useState(0);
   return <Session key={session} onReset={() => {
     resetAppData(localStorage);
+    history.replaceState(history.state, '', dailyUrl(location.href, null));
     setSession(value => value + 1);
   }} />;
 }

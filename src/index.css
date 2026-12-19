@@ -828,3 +828,27 @@ body {
 .dojo-record :is(summary,button:enabled):hover { cursor: pointer; background: var(--dojo-active-line); }
 .dojo-record button:disabled { color: var(--dojo-muted); opacity: .7; }
 .dojo-record :focus-visible { outline: 2px solid var(--dojo-cyan); outline-offset: -2px; }
+
+.dojo-title:has(.dojo-daily-start) .dojo-key-visual { width: min(100%, 68svh, 48rem); }
+.dojo-daily-start {
+  display: flex; width: 100%; align-items: center; gap: .9rem; padding: .8rem 1rem; text-align: left;
+  background: var(--dojo-panel); border: 1px solid var(--dojo-edge); border-radius: .5rem; cursor: pointer;
+}
+.dojo-daily-start:hover { border-color: var(--dojo-cyan); }
+.dojo-daily-start > svg { color: var(--dojo-cyan); }
+.dojo-daily-start span { display: grid; flex: 1; gap: .2rem; font-size: .94rem; }
+.dojo-daily-start small, .record-future { color: var(--dojo-muted); font-size: .8rem; }
+.dojo-daily-heading { margin: .6rem .4rem; font-size: .8rem; color: var(--dojo-cyan); }
+.dojo-share textarea { width: 100%; padding: .6rem; margin-bottom: .5rem; background: var(--dojo-bg); border-radius: .4rem; }
+.dojo-share p { margin-top: .4rem; }
+@media (max-width: 25rem) {
+  .dojo-record .dojo-layout-options { display: grid; grid-template-columns: 1fr 1fr; }
+}
+.dojo-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: .2rem; margin: .85rem 0; }
+.dojo-week button {
+  display: grid; grid-template-rows: 1rem 1.5rem 1rem; place-items: center;
+  padding-block: .4rem; border-radius: .4rem; background: var(--dojo-bg);
+}
+.dojo-week small { color: var(--dojo-muted); }
+.dojo-week button[aria-current=date] { box-shadow: inset 0 0 0 1px var(--dojo-cyan); color: var(--dojo-cyan); }
+.dojo-week button:enabled svg { color: var(--dojo-accent); }

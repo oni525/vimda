@@ -1,3 +1,4 @@
+import { dailyStars, dailyLessons } from './daily';
 import { soundEngine } from '../../shared/audio/sound';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, PanelLeftOpen, Columns2, RotateCcw, Rows2 } from 'lucide-react';
@@ -21,7 +22,7 @@ import { VimInstruction } from '../../shared/ui/VimKey';
 const wideNavigation = '(min-width: 960px)';
 const wideBuffers = '(min-width: 37rem)';
 
-export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.ReactNode; blocked: boolean; curriculum: ReturnType<typeof useCurriculum> }) {
+export function CurriculumGame({ blocked, curriculum, tools, today }: { today: string; tools: React.ReactNode; blocked: boolean; curriculum: ReturnType<typeof useCurriculum> }) {
     const { state, dispatch, saved } = curriculum;
     const [record, setRecord] = useState(false);
     const [dictionary, setDictionary] = useState(false);
@@ -32,7 +33,8 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
 
     const { attempt, progress, course } = state;
     const { lessons, title: courseTitle } = courses[course];
-    const isPractice = course === 'practice';
+    const isPractice = course !== 'tutorial';
+    const day = course === 'daily' ? dailyLessons[state.index].date : undefined;
     const lesson = lessons[state.index];
     const touchKeys = !wideViewport;
     const stacked = touchKeys || (bufferLayout ? bufferLayout === 'stacked' : !wideViewport);
@@ -136,7 +138,7 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
             <div className="dojo-stage-name">
                 <p className="dojo-stage-context">
                     <StageMarker course={course} lesson={lesson} />
-                    <span>{courseTitle} · {isPractice ? lesson.chapter : `第${lesson.chapterId}章 ${lesson.chapter}`}</span>
+                    <span>{courseTitle} · {day ? dailyStars(day) || '日本時間 0時更新' : isPractice ? lesson.chapter : `第${lesson.chapterId}章 ${lesson.chapter}`}</span>
                     {chapterEnd && <span className="dojo-stage-type">章末チャレンジ</span>}
                     {lesson.discovery && <span className="dojo-stage-type">練習問題</span>}
                     {!isPractice && lesson.kind === 'golf' && <span className="dojo-stage-type">Golf（任意）</span>}
@@ -148,7 +150,10 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
             </button>
             {!wideViewport && tools}
         </header>
-        <StageNavigation onRecord={() => {
+        <StageNavigation today={today} onDaily={date => {
+            if (!sidebar) setNavigationOpen(false);
+            if (date !== day) dispatch({ type: 'daily', date, today });
+        }} onRecord={() => {
             if (!sidebar) setNavigationOpen(false);
             setRecord(true);
         }} sidebar={sidebar} course={course} current={lesson} progress={progress} expanded={navigationOpen} onToggle={() => { soundEngine.play('toggle'); setNavigationOpen(value => !value); }} onSelect={navigate} onSwitchCourse={switchCourse} />
@@ -163,8 +168,8 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
 
             <section aria-label="レッスン案内">
                 <LessonGuide key={`${state.session}-${cue}-${attempt.checkpoint}`} lesson={lesson} point={point} attempt={attempt} cue={cue}
-                    bestScore={progress[lesson.id]?.best} beginner={!isPractice && lesson.order <= 10}
-                    completion={courseComplete ? '全問クリア' : finale ? '本編修了' :
+                    dailyDate={day} bestScore={progress[lesson.id]?.best} beginner={!isPractice && lesson.order <= 10}
+                    completion={!day && courseComplete ? '全問クリア' : finale ? '本編修了' :
                         chapterEnd ? `第${lesson.chapterId}章クリア！` : undefined}
                     startsGolf={finale}
                     nextChapter={nextChapter}
@@ -211,8 +216,12 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
             {!saved && <p className="dojo-coaching" role="status">進捗を保存できません。再読み込みで記録が失われる可能性があります。</p>}
         </main>
         {!blocked && preview && <ChapterIntro lesson={lesson} preview={preview} onStart={startChapter} />}
-        {record && <LearningRecord progress={progress} onClose={() => setRecord(false)} onPlay={(target, index) => {
+        {record && <LearningRecord today={today} progress={progress} onClose={() => setRecord(false)} onPlay={(target, index) => {
             setRecord(false);
+            if (target === 'daily') {
+                dispatch({ type: 'daily', date: dailyLessons[index].date, today });
+                return;
+            }
             if (target !== course) dispatch({ type: 'switchCourse', course: target });
             if (target !== course || index !== state.index || attempt.cleared) dispatch({ type: 'select', index });
         }} />}

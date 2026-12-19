@@ -1,3 +1,4 @@
+import { dailyLabel, dailyLessons } from '../daily';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Check, ChevronRight, LockKeyhole, X } from 'lucide-react';
 import { isUnlocked, type Progress } from '../engine';
@@ -7,6 +8,7 @@ import { splitKeystrokes } from '../keystrokes';
 import type { Lesson } from '../types';
 
 interface Props {
+    today: string;
     progress: Progress;
     onClose: () => void;
     onPlay: (course: CourseId, index: number) => void;
@@ -14,9 +16,9 @@ interface Props {
 
 const names: Record<string, string> = { search: '/', 'Ctrl+r': 'Ctrl+r' };
 const ids = ['tutorial', 'practice'] as const;
-const tabs = ['進み具合', '復習', 'コマンド'] as const;
+const tabs = ['進み具合', '復習', 'コマンド', 'デイリー'] as const;
 
-export function LearningRecord({ progress, onClose, onPlay }: Props) {
+export function LearningRecord({ today, progress, onClose, onPlay }: Props) {
     const dialog = useRef<HTMLDialogElement>(null);
     const [tab, setTab] = useState<typeof tabs[number]>('進み具合');
     useLayoutEffect(() => {
@@ -33,7 +35,7 @@ export function LearningRecord({ progress, onClose, onPlay }: Props) {
         const record = progress[lesson.id];
         const locked = !isUnlocked(lesson, progress);
         return <button type="button" className="record-entry" key={lesson.id} disabled={locked}
-            onClick={() => onPlay(course, courses[course].lessons.indexOf(lesson))}>
+            onClick={() => onPlay(course, courses[course].lessons.findIndex(item => item.id === lesson.id))}>
             <span className="dojo-mono">{stageNumber(course, lesson)}</span>
             <span>{lesson.title}</span>
             {record?.best !== undefined && <span>{record.best} 打鍵</span>}
@@ -72,6 +74,21 @@ export function LearningRecord({ progress, onClose, onPlay }: Props) {
                     })}
                 </section>;
             })}
+            {tab === 'デイリー' && <section>
+                <h3>デイリーチャレンジ<span>{completed(dailyLessons)} / {dailyLessons.length} 問</span></h3>
+                <div className="dojo-week">
+                    {dailyLessons.map((lesson, index) => <button key={lesson.id} type="button" disabled={lesson.date > today}
+                        style={index === 0 ? { gridColumnStart: new Date(lesson.date).getUTCDay() || 7 } : undefined}
+                        aria-current={lesson.date === today ? 'date' : undefined} aria-label={dailyLabel(lesson.date) + (progress[lesson.id]?.completed ? ' クリア済み' : '')}
+                        onClick={() => onPlay('daily', index)}>
+                        <small>{'日月火水木金土'[new Date(lesson.date).getUTCDay()]}</small>
+                        <strong>{lesson.date.slice(-2)}</strong>
+                        {progress[lesson.id]?.completed ? <Check size={14} /> : lesson.date > today ? <LockKeyhole size={11} /> : '·'}
+                    </button>)}
+                </div>
+                {dailyLessons.map(lesson => lesson.date <= today ? row('daily', lesson) :
+                    <p className="record-future" key={lesson.id}>{dailyLabel(lesson.date)} 公開予定</p>)}
+            </section>}
             {tab === '復習' && <>
                 <section><h3>前回ヒントを使った問題<span>{hints.length} 問</span></h3>
                     {hints.map(({ course, lesson }) => row(course, lesson))}
@@ -88,7 +105,7 @@ export function LearningRecord({ progress, onClose, onPlay }: Props) {
                 {taught.filter(item => !item.key.startsWith('count')).map(({ key, lesson }) => {
                     const item = usage[key];
                     return <button type="button" className="record-command" key={key} disabled={!isUnlocked(lesson, progress)}
-                        onClick={() => onPlay('tutorial', courses.tutorial.lessons.indexOf(lesson))}>
+                        onClick={() => onPlay('tutorial', courses.tutorial.lessons.findIndex(item => item.id === lesson.id))}>
                         <kbd>{names[key] ?? key}</kbd><span>{item ? item.count + ' 回' : '—'}</span>
                         <span>{item ? new Date(item.last).toLocaleDateString('ja-JP') : '—'}</span>
                     </button>;

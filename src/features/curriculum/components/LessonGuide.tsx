@@ -1,3 +1,4 @@
+import { DailyShare } from './DailyShare';
 import { useState } from 'react';
 import { ChevronRight, Lightbulb } from 'lucide-react';
 import { soundEngine } from '../../../shared/audio/sound';
@@ -17,6 +18,7 @@ interface Props {
     bestScore?: number;
     beginner: boolean;
     completion?: string;
+    dailyDate?: string;
     nextChapter?: number;
     startsGolf?: boolean;
     hintVisible: boolean;
@@ -104,6 +106,7 @@ export function LessonGuide(props: Props) {
         {!attempt.cleared && controls}
         {attempt.cleared && <div className="dojo-guide-advance">
             <button type="button" className="dojo-button dojo-clear-retry" aria-keyshortcuts="Control+Enter" title="再挑戦（Ctrl + Enter）" onClick={onRetry}>再挑戦</button>
+            {props.dailyDate && <DailyShare date={props.dailyDate} score={attempt.externalInput ? undefined : attempt.keystrokes} />}
             {onOpenPractice && <button type="button" className={onNextLevel ? 'dojo-button' : 'dojo-button dojo-button-primary'}
                 onClick={onOpenPractice}>{courses.practice.title}へ</button>}
             {onNextLevel && <button type="button" className="dojo-button dojo-button-primary" aria-label={nextLabel}

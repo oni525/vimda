@@ -1,11 +1,14 @@
+import { dailyLessons } from '../daily';
 import { useLayoutEffect, useRef } from 'react';
-import { ChartNoAxesColumn, Check, ChevronRight, LockKeyhole, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { CalendarDays, ChartNoAxesColumn, Check, ChevronRight, LockKeyhole, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { isUnlocked, type Progress } from '../engine';
 import { chapterChallenges, courses, type CourseId } from '../lessons';
 import type { Lesson } from '../types';
 import { StageMarker } from './StageMarker';
 
 interface Props {
+    today: string;
+    onDaily: (date: string) => void;
     onRecord: () => void;
     sidebar: boolean;
     course: CourseId;
@@ -19,8 +22,10 @@ interface Props {
 
 const courseIds = ['tutorial', 'practice'] as const;
 
-export function StageNavigation({ onRecord, sidebar, course, current, progress, expanded, onToggle, onSelect, onSwitchCourse }: Props) {
+export function StageNavigation({ today, onDaily, onRecord, sidebar, course, current, progress, expanded, onToggle, onSelect, onSwitchCourse }: Props) {
     const { lessons, chapters } = courses[course];
+    const published = dailyLessons.filter(item => item.date <= today);
+    const latest = published.at(-1);
     const completed = lessons.filter(lesson => progress[lesson.id]?.completed).length;
     const list = useRef<HTMLDivElement>(null);
     const active = useRef<HTMLButtonElement>(null);
@@ -50,7 +55,7 @@ export function StageNavigation({ onRecord, sidebar, course, current, progress, 
             return <li key={lesson.id}>
                 <button type="button" ref={lesson === current ? active : undefined} aria-current={lesson === current ? 'step' : undefined}
                     title={challenge ? lesson.title : undefined}
-                    disabled={!unlocked} onClick={() => onSelect(lessons.indexOf(lesson))}>
+                    disabled={!unlocked} onClick={() => course === 'daily' ? onDaily(dailyLessons[lesson.order - 1].date) : onSelect(lessons.findIndex(item => item.id === lesson.id))}>
                     <StageMarker course={course} lesson={lesson} />
                     <span>
                         {challenge ? <span className="dojo-stage-type">章末チャレンジ<span className="sr-only"> {lesson.title}</span></span> : <>
@@ -91,7 +96,13 @@ export function StageNavigation({ onRecord, sidebar, course, current, progress, 
             <button type="button" className="dojo-button dojo-record-open" aria-haspopup="dialog" onClick={onRecord}>
                 <ChartNoAxesColumn size={17} />学習記録
             </button>
-            {chapters.map(chapter => {
+            {course === 'daily' ? <>
+                <h3 className="dojo-daily-heading">デイリーチャレンジ</h3>
+                {renderStages([...published].reverse())}
+            </> : latest && <button className="dojo-button dojo-record-open" type="button" onClick={() => onDaily(latest.date)}>
+                <CalendarDays size={16} />デイリーチャレンジ
+            </button>}
+            {course !== 'daily' && chapters.map(chapter => {
                 const { chapterId, chapter: title } = chapter[0];
                 return <details key={chapterId} open={chapterId === current.chapterId}>
                     <summary>

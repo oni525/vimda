@@ -1,15 +1,18 @@
-import { ExternalLink, Play } from 'lucide-react';
+import { dailyLabel } from '../curriculum/daily';
+import type { RecordEntry } from '../curriculum/engine';
+import { CalendarDays, ChevronRight, ExternalLink, Play } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 interface Props {
     blocked: boolean;
+    daily?: { date: string; past: boolean; record?: RecordEntry; open: () => void };
     resume?: string;
     onStart: () => void;
 }
 
 const portfolio = import.meta.env.VITE_PORTFOLIO_URL ?? 'https://oni525.github.io/';
 
-export function TitleScreen({ blocked, resume, onStart }: Props) {
+export function TitleScreen({ daily, blocked, resume, onStart }: Props) {
     const start = useRef<HTMLButtonElement>(null);
     useEffect(() => {
         if (blocked) return;
@@ -37,6 +40,14 @@ export function TitleScreen({ blocked, resume, onStart }: Props) {
                     {resume ? 'つづきから' : 'ゲームスタート'}<kbd>Enter</kbd>
                 </button>
                 {resume && <p className="dojo-resume">{resume}</p>}
+                {daily && <button type="button" className="dojo-daily-start" onClick={daily.open}>
+                    <CalendarDays size={22} aria-hidden="true" />
+                    <span><strong>デイリーチャレンジ</strong>
+                        <small>{dailyLabel(daily.date)} · {daily.past && '過去問 · '}
+                            {daily.record?.best !== undefined ? `自己ベスト ${daily.record.best} 打鍵` : daily.record?.completed ? 'クリア済み' : '未クリア'}</small>
+                    </span>
+                    <ChevronRight size={18} />
+                </button>}
             </div>
         </div>
         <footer>

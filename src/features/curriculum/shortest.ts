@@ -10,6 +10,14 @@ interface ShorterRoute {
 // Optional improvements on the teaching examples. Keep advanced commands out
 // of the hints and of the list used to check the learning order.
 export const shorterRoutes: Partial<Record<string, ShorterRoute>> = {
+    'daily.2026-12-26': {
+        steps: ['*ciwowl<Esc>n.n.'],
+        explanation: '`*` で単語全体が fox の場所だけを探します。次の fox から変更し、最後は先頭に戻って書き換えます！',
+    },
+    'daily.2026-12-27': {
+        steps: ['3lxjPj3Pj5P'],
+        explanation: '`P` の前に数字を付けると、切り取った星をまとめて貼れます。`5P` なら2打鍵で星が5つ入ります！',
+    },
     'practice.night-mode': {
         steps: ['flcwdark<Esc>'],
         explanation: 'light は1語なので、先頭に移動すれば `cw` で書き換えられます！',

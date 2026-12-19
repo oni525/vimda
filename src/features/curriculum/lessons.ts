@@ -1,3 +1,4 @@
+import { dailyLessons } from './daily.ts';
 import type { Lesson } from './types.ts';
 import { chapter01 } from './data/01-input.ts';
 import { chapter02 } from './data/02-movement.ts';
@@ -28,13 +29,15 @@ const practiceLessons = [...everyday, ...competitive];
 
 export const courses = {
     tutorial: { title: 'チュートリアル', prefix: 'L', chapters, lessons },
+    daily: { title: 'デイリーチャレンジ', prefix: 'D', chapters: [dailyLessons], lessons: dailyLessons },
     practice: { title: 'チャレンジ', prefix: 'P', chapters: [everyday, competitive], lessons: practiceLessons },
 };
 
 export type CourseId = keyof typeof courses;
-export const allLessons = [...lessons, ...practiceLessons];
+export const allLessons = [...lessons, ...practiceLessons, ...dailyLessons];
 
 export function stageNumber(course: CourseId, lesson: Lesson): string {
+    if (course === 'daily') return dailyLessons[lesson.order - 1].date.slice(5).replace('-', '/');
     const prefix = course === 'practice' && lesson.chapterId === 1 ? 'E' : courses[course].prefix;
     return `${prefix}${String(lesson.order).padStart(2, '0')}`;
 }
