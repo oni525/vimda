@@ -41,6 +41,7 @@ const requiredActions: Record<string, string> = {
 function GuideMessage({ lesson, point, attempt, cue }: Props) {
     if (cue === 'intro' && point.guidance?.intro) return <VimInstruction text={point.guidance.intro} />;
     if (cue === 'feedback') return <VimInstruction text={lesson.feedback} />;
+    if (cue === 'stopRecording') return <><VimKey value="q" /> で録画を終えましょう！</>;
     if (cue === 'escape') return <>文字は合っています！ <VimKey value="Esc" /> で NORMAL に戻りましょう。</>;
     if (cue === 'deselect') return <><VimKey value="Esc" /> で選択を解除しましょう！</>;
     if (cue === 'spacing') {

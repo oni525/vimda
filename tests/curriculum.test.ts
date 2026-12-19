@@ -195,3 +195,19 @@ test('progress ignores legacy data, corrupt JSON, unknown IDs and incompatible r
     const progress = readCurriculum({ getItem: key => { assert.equal(key, PROGRESS_KEY); return JSON.stringify({ schema: 1, records }); } }, lessons);
     assert.deepEqual(progress, { [first.id]: { revision: first.revision, completed: true, hintsUsed: true } });
 });
+
+test('recording must stop before scoring and the closing q counts once', () => {
+    const lesson: Lesson = {
+        ...lessons[0], checkpoints: [{ label: 'change', text: 'Xbc', mode: 'NORMAL' }],
+        completion: { requiredCommands: [] },
+    };
+    const recording = advance(lesson, startAttempt(lesson, {}), event(lesson, {
+        text: 'Xbc', recording: 'a', keys: ['q', 'a', 'r', 'X'],
+    }));
+    assert.equal(recording.cleared, false);
+    assert.equal(guideCue(lesson, recording), 'stopRecording');
+    const stopped = advance(lesson, recording, event(lesson, { text: 'Xbc', keys: ['q'] }));
+    assert.equal(stopped.cleared, true);
+    assert.equal(stopped.keyHistory.join(''), 'qarXq');
+    assert.equal(saveCompletion(lesson, stopped, {})[lesson.id].best, 5);
+});

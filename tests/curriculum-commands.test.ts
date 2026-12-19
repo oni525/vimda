@@ -100,3 +100,12 @@ test('editor command tracking distinguishes a prefix count from repeated keys an
     assert.deepEqual(commandsFor('r2', true), ['r2', 'r']);
     assert.deepEqual(commandsFor('0', true), ['0']);
 });
+
+test('named registers preserve the underlying command and count, macro names are not commands', () => {
+    assert.deepEqual(commandsFor('"ayy', true), ['yy']);
+    assert.deepEqual(commandsFor('"bp', true), ['p']);
+    assert.deepEqual(commandsFor('"add', true), ['dd']);
+    assert.deepEqual(commandsFor('"a2dd', true), ['dd', 'countDelete']);
+    assert.deepEqual(commandsFor('2@x', true), ['@x']);
+    assert.deepEqual(commandsFor('qx', true), ['qx']);
+});

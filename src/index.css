@@ -213,6 +213,16 @@ body {
 .dojo-editor-pane { border-top: 1px solid var(--dojo-edge); }
 .dojo-buffer-pair .dojo-editor-pane { border-top: 0; }
 .dojo-statusline { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .55rem; min-height: 1.85rem; padding: .2rem .55rem; border-top: 1px solid var(--dojo-edge); font-size: .73rem; color: var(--dojo-muted); background: var(--dojo-panel); }
+.dojo-macro-notice { color: var(--dojo-amber); }
+[data-recording] .dojo-statusline { flex-wrap: nowrap; white-space: nowrap; }
+.dojo-recording { color: var(--dojo-danger); font-weight: 700; }
+.dojo-recorded-keys { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--dojo-text); }
+.dojo-statusline .dojo-macro-notice { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 24rem) {
+  [data-recording] .dojo-statusline { gap: .35rem; }
+}
+/* The status line replaces CodeMirror's recording panel, leaving search visible. */
+[data-recording] .cm-vim-panel:has(.cm-vim-message):not(:has(input)) { display: none; }
 .dojo-status-mode { font-weight: 650; }
 .dojo-status-mode[data-mode='NORMAL'] { color: var(--dojo-accent); }
 .dojo-status-mode:is([data-mode='INSERT'], [data-mode='SEARCH']) { color: var(--dojo-cyan); }

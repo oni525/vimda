@@ -1,5 +1,6 @@
 export type Mode = 'NORMAL' | 'INSERT' | 'VISUAL' | 'VISUAL LINE' | 'SEARCH' | 'PENDING';
 export interface Snapshot {
+    recording?: string;
     text: string;
     cursor: number;
     selection: { from: number; to: number } | null;

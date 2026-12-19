@@ -26,6 +26,9 @@ const cases = [
   ['macro search', 'ax bxx cxxx', 'qafxrYq2@a', 'aY bYY cxxx'],
   ['macro insert', rows, 'qaIX<Esc>jq2@a', 'Xab\nXcd\nXef'],
   ['macro clear while recording', 'abc', 'qarXq', 'Xbc'],
+  ['macro reset', 'abc', '@arY', 'Ybc'],
+  ['macro overwritten', 'abc', 'qarXq"ayy@alrY', 'XYc'],
+  ['macro repeat limit', 'abc', 'qarXlq1001@arY', 'XYc'],
   ['substitute', 'aa\nba', ':%s/a/x/g<CR>', 'xx\nbx'],
   ['global', 'A>ax\nB>box\nA>box\nB>ax\nA>fox', ':g/^A/s/x$/y/<CR>', 'A>ay\nB>box\nA>boy\nB>ax\nA>foy'],
   ['Vim capture', 'red:blue\nblue:red', ':%s/^\\(.*\\):.*/\\1:\\1/<CR>', 'red:red\nblue:blue'],
@@ -39,7 +42,7 @@ const server = await createServer({
     name:'audit-only', enforce:'pre',
     transform(code,id) {
       if (!id.endsWith('/LessonEditor.tsx')) return;
-      const rule = "before.mode === 'NORMAL' && [':', 'q', 'Q'].includes(event.key)";
+      const rule = "before.mode === 'NORMAL' && [':', 'Q'].includes(event.key)";
       if (!code.includes(rule)) throw Error('Review input filter');
       return code.replace(rule, '!window.relaxed && '+rule).replace('if (event.metaKey ||', `
         if (window.relaxed && event.ctrlKey && ['a','v','x'].includes(event.key)) {
@@ -102,26 +105,52 @@ try {
     const {createRoot}=(await import('/node_modules/.vite/deps/react-dom_client.js')).default;
     const root=createRoot(document.body.appendChild(document.createElement('main')));
     let serial=0;
-    window.setup=(start,goal,relaxed)=>{
+    window.setup=(start,goal,relaxed,touchKeys)=>{
       window.relaxed=relaxed;
       const [lesson]=makeChallenges([{id:'audit',start,goal,keys:'x'}],{});
       let attempt=startAttempt(lesson,{});
       window.events=[];
-      root.render(createElement(LessonEditor,{lesson,key:++serial,disabled:false,onObserve:event=>{
+      root.render(createElement(LessonEditor,{lesson,touchKeys,key:++serial,disabled:false,onObserve:event=>{
         attempt=advance(lesson,attempt,event);
         events.push([event.text,event.mode,attempt.keystrokes,saveCompletion(lesson,attempt,{})[lesson.id]?.best]);
       }}));
     };
   })()`);
-  for(const relaxed of [false,true]) {
-    console.log(relaxed?'q and : allowed, Ctrl forwarded':'current');
+  for(const [relaxed,touch] of [[false,false],[false,true],[true,false]]) {
+    console.log(relaxed?': allowed, Ctrl forwarded':touch?'touch':'current');
     for(const [name,start,route,goal] of cases) {
-      if(!relaxed && name.startsWith('macro') && name!=='macro count') continue;
-      if(relaxed && !name.startsWith('macro') && !route.startsWith(':') && !route.includes('<C-')) continue;
-      await evaluate('setup(...'+JSON.stringify([start,goal,relaxed])+')');
+      const regression=/^(macro|register)/.test(name);
+      if(touch && !regression) continue;
+      if(!relaxed && route.startsWith(':')) continue;
+      if(relaxed && !route.startsWith(':') && !route.includes('<C-')) continue;
+      await evaluate('setup(...'+JSON.stringify([start,goal,relaxed,touch])+')');
       await wait(60);
+      if(touch) await evaluate('document.querySelector(".dojo-more-keys").click()');
       const tokens=route.match(/<[^>]+>|./g);
-      for(const token of tokens) {
+      for(const [i,token] of tokens.entries()) {
+        if(name==='macro clear while recording' && i===4) {
+          await wait(40);
+          if(!await evaluate('document.querySelector(".dojo-recording")?.innerText.includes("@a") && document.querySelector(".dojo-recorded-keys")?.innerText==="r X" && !events.at(-1)[3]')) throw Error('Missing recording indicator or early completion');
+        }
+        if((name==='macro reset' && i===2) || (name==='macro overwritten' && i===11) || (name==='macro repeat limit' && i===12)) {
+          await wait(40);
+          if(!await evaluate('!!document.querySelector(".dojo-macro-notice")')) throw Error('Missing notice: '+name);
+        }
+        if(touch) {
+          const key=token==='<Esc>'?'Esc':token;
+          await evaluate(`(async key=>{
+            const click=async button=>{button.click(); await new Promise(r=>setTimeout(r,15))};
+            const find=()=>Array.from(document.querySelectorAll('[data-key]')).find(b=>b.dataset.key===key);
+            if(!find()) {
+              const tabs=document.querySelectorAll('.dojo-layout-options button');
+              await click(tabs[/[a-zA-Z]/.test(key)?0:2]);
+              if(/[A-Z]/.test(key)) await click(document.querySelector('[aria-label="Shift"]'));
+            }
+            if(!find() || find().disabled) throw Error('Missing key '+key);
+            await click(find());
+          })(${JSON.stringify(key)})`);
+          continue;
+        }
         const ctrl=token.startsWith('<C-');
         const key=ctrl?token[3]:({'<Esc>':'Escape','<CR>':'Enter'}[token]||token);
         const shift=/^[A-Z@:$^()%*"]$/.test(key);
@@ -133,8 +162,10 @@ try {
       }
       await wait(60);
       const result=await evaluate('[events.at(-1),document.querySelector(".cm-content").innerText,document.querySelector(".cm-vim-panel input")?.value]');
+      if(regression && await evaluate('!!document.querySelector(".dojo-recording, .dojo-recorded-keys")')) throw Error('Recording display remained after stop');
       const [last,visible] = result;
       const ok=last?.[0]===goal && visible===goal && last[3]===tokens.length;
+      if(regression && !ok) process.exitCode=1;
       console.log(name,tokens.length,ok?'PASS':JSON.stringify(result));
     }
   }

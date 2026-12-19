@@ -81,6 +81,7 @@ export function guideCue(lesson: Lesson, attempt: Attempt) {
     const point = lesson.checkpoints[Math.min(checkpoint, lesson.checkpoints.length - 1)];
     const goal = point.text ?? lesson.initialState.text;
     if (point.mode === 'NORMAL' && snapshot.text === goal) {
+        if (snapshot.recording && snapshot.mode === 'NORMAL') return 'stopRecording';
         if (snapshot.mode === 'INSERT') return 'escape';
         if ((snapshot.mode === 'VISUAL' || snapshot.mode === 'VISUAL LINE')
             && matches(point, { ...snapshot, mode: 'NORMAL', selection: null })) return 'deselect';
@@ -104,7 +105,7 @@ export function advance(lesson: Lesson, attempt: Attempt, event: Observation): A
     const key = commandKey(event.commands);
     const usage = key && event.time ? combineUsage([attempt.usage, { [key]: { count: 1, last: event.time } }]) : attempt.usage;
     const checkpoint = attempt.checkpoint + (lesson.checkpoints[attempt.checkpoint] && matches(lesson.checkpoints[attempt.checkpoint], event) ? 1 : 0);
-    const cleared = checkpoint === lesson.checkpoints.length && matches(lesson.checkpoints[lesson.checkpoints.length - 1], event)
+    const cleared = !event.recording && checkpoint === lesson.checkpoints.length && matches(lesson.checkpoints[lesson.checkpoints.length - 1], event)
         && lesson.completion.requiredCommands.every(command => commands.includes(command));
     return { ...attempt, usage, snapshot: event, checkpoint, commands, keystrokes: attempt.keystrokes + event.keys.length,
         keyHistory: event.keys.length ? [...attempt.keyHistory, ...event.keys] : attempt.keyHistory,

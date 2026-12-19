@@ -10,7 +10,7 @@ const digits = '1234567890';
 export const symbolRows = [digits, '!@#$%^&*()', '-_=+[]{}<>', ';:\'"\x60~|\\', ',./?'];
 const punctuation = symbolRows.slice(1).join('');
 export function keyEnabled(key: string, mode: Mode) {
-    if (mode === 'NORMAL' && [':', 'q', 'Q'].includes(key)) return false;
+    if (mode === 'NORMAL' && [':', 'Q'].includes(key)) return false;
     return key !== 'Ctrl+r' || (mode !== 'INSERT' && mode !== 'SEARCH');
 }
 const commands = 'hjklwbe0^$gG+fFtT;,%/nN*iaIAoOvVxXsScrdcyYpPuJ.<>WBECD~';

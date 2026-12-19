@@ -7,12 +7,14 @@ export function splitKeystrokes(sequence: string): string[] {
 export function commandsFor(buffer: string, executed: boolean): string[] {
     if (!executed || !buffer) return [];
     if (buffer.startsWith('/')) return buffer.endsWith('Enter') ? ['search'] : [];
-    const clean = buffer.replace(/^[1-9]\d*/, '');
+    // A named register changes the source or destination, not the operation.
+    const operation = buffer.replace(/^([1-9]\d*)?"[a-zA-Z0-9_]/, '$1');
+    const clean = operation.replace(/^[1-9]\d*/, '');
     const result = [clean];
     if (/^r.$/.test(clean)) result.push('r');
     if (/^f.$/.test(clean)) result.push('f');
     if (/^t.$/.test(clean)) result.push('t');
-    if (clean !== buffer) {
+    if (clean !== operation) {
         if (/^[hjklwbe]$/.test(clean)) result.push('countMove');
         if (clean === 'dd') result.push('countDelete');
         if (clean === 'x') result.push('countX');
