@@ -143,7 +143,7 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
             if (touchKeys && event.target instanceof HTMLInputElement) event.target.inputMode = 'none';
         }}
         onKeyDownCapture={event => {
-            if ((event.target as Element).closest('.dojo-touch-pad')) return;
+            if ((event.target as Element).closest('.dojo-touch-pad, .dojo-keyboard')) return;
             flush();
             if (disabled) { event.preventDefault(); event.stopPropagation(); return; }
             if (['Shift', 'Control', 'Meta', 'Alt', 'CapsLock'].includes(event.key)) return;
@@ -160,7 +160,7 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
         onDropCapture={() => { external.current = true; schedule(); }}
         onCompositionStart={() => { external.current = true; schedule(); }}
         onCompositionEnd={() => { external.current = true; schedule(); }}>
-        <div className="flex-1 min-h-0 overflow-auto">
+        <div className="dojo-edit-area flex-1 min-h-0 overflow-auto">
             <CodeMirror value={lesson.initialState.text} height="100%" theme={vscodeDark} extensions={extensions}
                 editable={!disabled} readOnly={disabled} autoFocus={!disabled} onUpdate={schedule}
                 onCreateEditor={view => {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useKeyboardLayout } from './useKeyboardLayout';
 import { X } from 'lucide-react';
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function SettingsModal({ onClose, onReplayIntro, onReset }: Props) {
+    const [layout, select] = useKeyboardLayout();
     const ref = useRef<HTMLDialogElement>(null);
     const [confirming, setConfirming] = useState(false);
     const [error, setError] = useState('');
@@ -19,6 +21,13 @@ export function SettingsModal({ onClose, onReplayIntro, onReset }: Props) {
                 <button type="button" autoFocus onClick={onClose} className="dojo-button dojo-button-quiet"><X size={16} aria-hidden="true" />閉じる</button>
             </header>
             <div className="dojo-dialog-content dojo-settings-content">
+                <section>
+                    <h3>スマホの英字配列</h3>
+                    <div className="dojo-layout-options" role="group" aria-label="スマホの英字配列">
+                        <button type="button" aria-pressed={layout === 'abc'} onClick={() => select('abc')}>ABC順</button>
+                        <button type="button" aria-pressed={layout === 'qwerty'} onClick={() => select('qwerty')}>QWERTY</button>
+                    </div>
+                </section>
                 {onReplayIntro && <section>
                     <h3>遊び方</h3>
                     <p>操作の体験と打鍵比較を、進捗を保ったまま見直せます。</p>

@@ -623,15 +623,18 @@ body {
 [data-touch-keys=true] .dojo-buffer-pair[data-layout=stacked] .dojo-editor-buffer { height: 12rem; }
 [data-touch-keys=true] .dojo-goal-buffer { padding-block: .35rem; }
 .dojo-touch-pad {
-  display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(2, 2.8rem);
+  display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); grid-template-rows: repeat(2, 2.8rem);
   gap: .35rem; padding: .45rem; background: var(--dojo-panel);
 }
 .dojo-touch-pad button {
-  grid-column: span 2; background: var(--dojo-active-line); border: 1px solid var(--dojo-edge);
+  grid-column: span 3; background: var(--dojo-active-line); border: 1px solid var(--dojo-edge);
   border-bottom-width: 3px; border-radius: .55rem; font-size: 1.1rem; touch-action: manipulation; user-select: none;
 }
-.dojo-touch-pad button[data-key="Backspace"], .dojo-touch-pad button[data-key=" "] { grid-column: span 3; font-size: .85rem; }
-.dojo-touch-pad button[data-key=Esc] { grid-area: 2 / 7 / 3 / 9; color: var(--dojo-amber); font-size: .95rem; }
+.dojo-touch-pad button[data-key=Esc] { grid-area: 2 / 10 / 3 / 13; color: var(--dojo-amber); font-size: .95rem; }
+.dojo-more-keys { display: grid; place-items: center; color: var(--dojo-cyan); }
+.dojo-touch-pad[data-full=false] .dojo-more-keys { grid-area: 2 / 7 / 3 / 10; }
+.dojo-touch-pad[data-full=false] button[data-key=" "] { grid-area: 2 / 1 / 3 / 3; font-size: .72rem; }
+.dojo-touch-pad[data-full=false] button[data-key=Backspace] { grid-area: 2 / 3 / 3 / 7; font-size: .74rem; }
 .dojo-touch-pad button:active { background: var(--dojo-accent); color: var(--dojo-accent-ink); transform: translateY(2px); }
 .dojo-touch-pad button:disabled { opacity: .45; }
 [data-touch-keys=true] .dojo-buffer-pair[data-layout=stacked] { grid-template-rows: auto auto; }
@@ -721,11 +724,6 @@ body {
 .dojo-touch-pad[data-full=true] .dojo-more-keys { grid-area: 3 / 4; color: var(--dojo-cyan); font-size: .78rem; }
 .dojo-touch-pad[data-full=true] button[data-key=Backspace] { grid-column: span 2; }
 .dojo-touch-pad[data-full=true] button:is([data-key=Backspace],[data-key="Ctrl+r"],[data-key=" "],[data-key=Enter]) { font-size: .74rem; }
-.dojo-extra-keys {
-  position: absolute; inset: .35rem .35rem 3.25rem; background: var(--dojo-panel);
-  display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); grid-auto-rows: 2.75rem; gap: .25rem;
-  overflow: auto; overscroll-behavior: contain;
-}
 [data-touch-keys=true] .cm-vim-panel span:has(> input) + span { display: none; }
 [data-touch-keys=true] .cm-vim-panel input { min-width: 0; font-size: 16px; }
 
@@ -759,3 +757,49 @@ body {
   .dojo-layout[data-touch-keys=true] { padding-block: .15rem; row-gap: .15rem; }
   [data-touch-keys=true] .dojo-workspace { gap: .15rem; }
 }
+
+[data-touch-keys=true] .dojo-buffer-pair[data-layout=stacked] .dojo-editor-buffer:has(.dojo-keyboard) {
+  height: auto;
+}
+.dojo-editor-buffer:has(.dojo-keyboard) .dojo-edit-area {
+  flex: none;
+  height: clamp(4rem, calc(60svh - 19rem), 10rem);
+}
+.dojo-keyboard {
+  padding: .35rem .2rem max(.4rem, env(safe-area-inset-bottom));
+  background: var(--dojo-panel);
+}
+.dojo-keyboard, .dojo-key-rows { display: grid; gap: .25rem; }
+/* Keep the tabs and special keys anchored across the 3, 4 and 5 row layouts. */
+.dojo-key-rows {
+  height: clamp(9.25rem, calc(30svh - 3rem), 12rem);
+  grid-auto-rows: minmax(0, 1fr);
+}
+@media (max-height: 46rem) {
+  .dojo-keyboard { --key-height: 2.25rem; }
+  .dojo-keyboard, .dojo-key-rows { gap: .18rem; }
+}
+.dojo-layout-options, .dojo-key-rows > div, .dojo-special-keys { display: flex; justify-content: center; gap: .2rem; }
+.dojo-keyboard button, .dojo-layout-options button {
+  display: grid; place-items: center; min-width: 0; height: var(--key-height, max(44px, 2.75rem));
+  background: var(--dojo-active-line); border: 1px solid var(--dojo-edge); border-radius: .4rem;
+  touch-action: manipulation; user-select: none; cursor: pointer;
+}
+.dojo-layout-options button {
+  flex: 1; font-size: .8rem; padding-inline: .25rem; white-space: nowrap;
+  color: var(--dojo-muted); background: transparent; border-color: transparent;
+}
+.dojo-settings-content .dojo-layout-options button { padding-inline: 1rem; border-color: var(--dojo-edge); }
+.dojo-keyboard .dojo-layout-options button:last-child { flex: 0 0 44px; }
+.dojo-layout-options button[aria-pressed=true], .dojo-keyboard button[aria-pressed=true] {
+  background: var(--dojo-selection); color: var(--dojo-cyan);
+}
+.dojo-key-rows button { height: 100%; flex: 0 0 calc((100% - 1.8rem) / 10); font-size: 1.05rem; }
+.dojo-key-rows[data-layout=abc] button { flex-basis: calc((100% - 1.2rem) / 7); }
+.dojo-key-rows button[aria-label=Shift] { flex-grow: 1; }
+.dojo-key-rows[data-layout=qwerty] > div:last-child { padding-right: 10%; }
+.dojo-special-keys button { flex: 1; font-size: clamp(.66rem, 3.2vw, .84rem); }
+.dojo-special-keys button[data-key=Backspace] { flex: 1.65; }
+.dojo-special-keys button[data-key=Esc] { color: var(--dojo-amber); }
+.dojo-keyboard button:disabled { opacity: .38; cursor: default; }
+.dojo-keyboard button:enabled:active { background: var(--dojo-accent); color: var(--dojo-accent-ink); }
