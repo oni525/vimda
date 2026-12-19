@@ -73,10 +73,19 @@ export function guideCue(lesson: Lesson, attempt: Attempt) {
     if (attempt.cleared) return 'feedback';
     const { snapshot, checkpoint } = attempt;
     const point = lesson.checkpoints[Math.min(checkpoint, lesson.checkpoints.length - 1)];
-    if (snapshot.mode === 'INSERT' && point.mode === 'NORMAL' && snapshot.text === (point.text ?? lesson.initialState.text)) return 'escape';
+    const goal = point.text ?? lesson.initialState.text;
+    if (point.mode === 'NORMAL' && snapshot.text === goal) {
+        if (snapshot.mode === 'INSERT') return 'escape';
+        if ((snapshot.mode === 'VISUAL' || snapshot.mode === 'VISUAL LINE')
+            && matches(point, { ...snapshot, mode: 'NORMAL', selection: null })) return 'deselect';
+    }
     // Checkpoints record past visits. The cursor may have left the target since then.
     if (checkpoint === lesson.checkpoints.length && matches(point, snapshot)
         && lesson.completion.requiredCommands.some(command => !attempt.commands.includes(command))) return 'missing';
+    // Wait for the edit to finish. Keep line breaks significant.
+    if (point.mode === 'NORMAL' && snapshot.mode === 'NORMAL' && snapshot.text !== goal
+        && snapshot.text !== lesson.initialState.text
+        && snapshot.text.replace(/[ \t\u3000]/g, '') === goal.replace(/[ \t\u3000]/g, '')) return 'spacing';
     return 'intro';
 }
 export function startAttempt(lesson: Lesson, progress: Progress): Attempt {

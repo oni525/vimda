@@ -42,9 +42,7 @@ function Session({ onReset }: { onReset: () => void }) {
   };
   const guide = () => { setSettingsOpen(false); navigate('guide'); };
   const home = screen === 'title';
-  return <>
-    <header className={home ? 'dojo-topbar dojo-home-bar' : 'dojo-topbar'}>
-      <div className="dojo-shell dojo-topbar-inner">
+  const tools = <>
         {!home && <button type="button" className="dojo-brand" aria-label="タイトルに戻る" onClick={() => navigate('title')}>
           <img src="/vimda-logo.svg" width="111" height="42" alt="Vim打" />
         </button>}
@@ -55,13 +53,18 @@ function Session({ onReset }: { onReset: () => void }) {
           <span className="dojo-mono">{soundOn ? 'ON' : 'OFF'}</span>
         </button>
         <button type="button" onClick={() => setSettingsOpen(true)} aria-label="設定を開く" className="dojo-button dojo-button-quiet">
-          <Settings size={16} aria-hidden="true" />設定
+          <Settings size={16} aria-hidden="true" /><span>設定</span>
         </button>
+  </>;
+  return <>
+    <header data-game={screen === 'game'} className={home ? 'dojo-topbar dojo-home-bar' : 'dojo-topbar'}>
+      <div className="dojo-shell dojo-topbar-inner">
+        {tools}
       </div>
     </header>
     {home && <TitleScreen blocked={settingsOpen} resume={resume} onStart={returning ? play : guide} />}
     {played && <div hidden={screen !== 'game'} inert={screen !== 'game' || settingsOpen}>
-      <CurriculumGame curriculum={curriculum} blocked={screen !== 'game' || settingsOpen} />
+      <CurriculumGame tools={tools} curriculum={curriculum} blocked={screen !== 'game' || settingsOpen} />
     </div>}
     {screen === 'guide' && <Introduction replay={returning} onPlay={play} blocked={settingsOpen}
       hasReview={Object.values(progress).some(item => item.reviewAdded)} />}

@@ -3,6 +3,7 @@ import { chapters } from '../lessons';
 import type { Lesson } from '../types';
 import { soundEngine } from '../../../shared/audio/sound';
 import { previews } from '../chapterGuide';
+import { ChapterDiagram } from './ChapterDiagram';
 
 interface Props {
     lesson: Lesson;
@@ -15,6 +16,7 @@ export function ChapterIntro({ lesson, preview, onStart }: Props) {
     const [showRecap, setShowRecap] = useState(Boolean(preview.recap));
     const chapterId = showRecap ? lesson.chapterId - 1 : lesson.chapterId;
     const chapter = chapters[chapterId - 1][0];
+    const showModes = !showRecap && (chapterId === 1 || chapterId === 6);
     const advance = () => {
         if (!showRecap) return onStart();
         soundEngine.play('navigate');
@@ -27,17 +29,18 @@ export function ChapterIntro({ lesson, preview, onStart }: Props) {
         return () => dialog.close();
     }, [chapterId]);
 
+    const keys = <div className="dojo-chapter-example">
+        {previews[chapterId].keys.map((key, index) => <span key={key}>
+            {chapterId === 11 ? key : <kbd>{key}</kbd>}
+            {chapterId === 2 && <span>{'←↓↑→'[index]}</span>}
+        </span>)}
+    </div>;
     return <dialog key={chapterId} ref={ref} className="dojo-dialog dojo-chapter-intro" aria-labelledby="chapter-number chapter-title"
-        aria-describedby="chapter-message" onCancel={event => { event.preventDefault(); advance(); }}
+        aria-describedby={showModes ? 'chapter-message mode-description' : 'chapter-message'} onCancel={event => { event.preventDefault(); advance(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.repeat || event.ctrlKey || event.nativeEvent.isComposing)) event.preventDefault(); }}>
-        <p id="chapter-number" className="dojo-mono">第{chapterId}章{showRecap ? ' クリア！' : ` / 全${chapters.length}章`}</p>
+        <p id="chapter-number" className="dojo-mono">第{chapterId}章{showRecap && ' クリア！'}</p>
         <h2 id="chapter-title">{chapter.chapter}</h2>
-        <div className="dojo-chapter-example">
-            {previews[chapterId].keys.map((key, index) => <span key={key}>
-                {chapterId === 11 ? key : <kbd>{key}</kbd>}
-                {chapterId === 2 && <span>{'←↓↑→'[index]}</span>}
-            </span>)}
-        </div>
+        {showRecap ? keys : <ChapterDiagram chapterId={chapterId}>{keys}</ChapterDiagram>}
         <div id="chapter-message">
             <img src="/guide-dog.png" className="dojo-guide-dog" alt="" width="48" height="48" />
             <p>{showRecap ? `第${chapterId}章では、${preview.recap}` : preview.message}</p>

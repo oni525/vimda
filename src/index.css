@@ -445,7 +445,44 @@ body {
 }
 
 .dojo-dialog.dojo-chapter-intro { text-align: center; padding: 1.65rem 1.2rem; }
-.dojo-chapter-intro > p { color: var(--dojo-accent); font-size: .8rem; letter-spacing: .12em; }
+.dojo-chapter-intro > #chapter-number { color: var(--dojo-accent); font-size: .8rem; letter-spacing: .12em; }
+.dojo-mode-map {
+  display: grid;
+  grid-template-rows: auto;
+  grid-template-columns: 1fr minmax(4rem, .85fr) 1fr;
+  align-items: center;
+  row-gap: .65rem;
+  margin-block: 1.25rem;
+}
+.dojo-mode-node {
+  color: var(--dojo-accent);
+  background: var(--dojo-editor);
+  border: 1px solid color-mix(in srgb, currentColor 36%, transparent);
+  border-radius: .45rem;
+  padding: .55rem 0;
+  display: grid;
+  justify-items: center;
+  font-size: .9rem;
+}
+.dojo-mode-node[data-mode='NORMAL'] { grid-row: 1 / -1; }
+.dojo-mode-map:has([data-mode='VISUAL']) { grid-template-rows: 1fr 1fr; }
+.dojo-mode-map:has([data-mode='VISUAL']) .dojo-mode-node:first-child { align-self: stretch; align-content: center; }
+.dojo-mode-node[data-mode='INSERT'] { color: var(--dojo-cyan); }
+.dojo-mode-node[data-mode='VISUAL'] { color: var(--dojo-lavender); border-color: currentColor; }
+.dojo-mode-node > span { color: var(--dojo-text); font-size: .8rem; }
+.dojo-mode-node samp { font: 1rem/1.2 var(--dojo-mono); margin-top: .5rem; color: var(--dojo-text); }
+.dojo-mode-node samp span { background: var(--dojo-accent); color: var(--dojo-bg); }
+.dojo-mode-node[data-mode='INSERT'] samp span { background: none; color: inherit; box-shadow: inset 2px 0 var(--dojo-cyan); }
+.dojo-mode-node[data-mode='VISUAL'] samp span { background: var(--dojo-lavender); }
+.dojo-mode-arrows { display: grid; gap: .65rem; color: var(--dojo-muted); padding-inline: .35rem; }
+.dojo-mode-arrows > div { position: relative; display: grid; place-items: center; }
+.dojo-mode-arrows > div::before { content: ''; position: absolute; width: 100%; height: 1px; background: currentColor; }
+.dojo-mode-arrows > div::after {
+  content: ''; position: absolute; right: 0; width: .4rem; height: .4rem;
+  border-top: 1px solid; border-right: 1px solid; transform: rotate(45deg);
+}
+.dojo-mode-arrows > div:last-child::after { left: 0; right: auto; transform: rotate(225deg); }
+.dojo-mode-arrows kbd { position: relative; background: var(--dojo-panel); color: var(--dojo-text); min-width: 1.55rem; }
 .dojo-chapter-intro h2 { margin-top: .35rem; font-size: clamp(1.15rem, 5vw, 1.6rem); font-weight: 650; }
 .dojo-chapter-example { display: flex; justify-content: center; gap: .38rem; margin-block: 1.45rem; font-family: var(--dojo-mono); }
 .dojo-chapter-example > span { display: grid; gap: .28rem; color: var(--dojo-accent); }
@@ -501,7 +538,7 @@ body {
 /* Onboarding */
 .dojo-intro-header .dojo-stage-context { margin-right: auto; }
 .dojo-intro > .dojo-guide .dojo-guide-dialogue { flex: 1; }
-.dojo-intro .dojo-guide-message strong {
+.dojo-guide-message strong {
   color: var(--dojo-amber);
   font-weight: 700;
   background: linear-gradient(transparent 68%, color-mix(in srgb, var(--dojo-amber) 15%, transparent) 68%);
@@ -519,4 +556,149 @@ body {
   .dojo-intro:not(.dojo-intro-practice) .dojo-guide-bubble { padding: .65rem .75rem; }
   .dojo-intro:not(.dojo-intro-practice) .dojo-guide-message { min-height: 4lh; }
   .dojo-intro-header { gap: .35rem; }
+}
+
+/* Shared chapter previews and dictionary diagrams */
+.dojo-library .dojo-button { flex: none; }
+.dojo-library-content { padding-inline: 1rem; }
+.dojo-diagram { margin-block: 1.2rem; font-size: .84rem; text-align: center; container-type: inline-size; }
+.dojo-diagram-row { display: grid; grid-template-columns: 2.5rem 1fr 5.5rem; align-items: center; gap: .5rem; padding: .5rem .6rem; text-align: left; }
+.dojo-diagram-row + .dojo-diagram-row { border-top: 1px solid var(--dojo-edge); }
+.dojo-diagram-row:has(svg) { grid-template-columns: 2rem 1fr auto; }
+.dojo-diagram kbd { justify-self: center; font: 600 .94rem var(--dojo-mono); color: var(--dojo-accent); background: var(--dojo-editor); min-width: 1.65rem; text-align: center; }
+.dojo-diagram .dojo-mode-arrows kbd { font-size: .78rem; color: var(--dojo-text); }
+.dojo-diagram-row samp, .dojo-delete-example samp { white-space: pre; color: var(--dojo-muted); font: .97rem/1.4 var(--dojo-mono); }
+.dojo-diagram mark { color: var(--dojo-bg); background: var(--dojo-cyan); }
+.dojo-diagram em { display: inline-block; width: 0; height: 1.1em; box-shadow: 0 0 0 1px var(--dojo-amber); vertical-align: -.16em; position: relative; }
+.dojo-diagram svg { display: inline-block; vertical-align: middle; width: 1.15rem; color: var(--dojo-muted); margin-inline: .4rem; }
+.dojo-diagram > p:not(.sr-only) { color: var(--dojo-muted); margin-top: .65rem; font-size: .78rem; text-wrap: balance; }
+.dojo-equation, .dojo-delete-example { display: flex; justify-content: center; align-items: center; gap: .75rem; }
+.dojo-equation span { display: grid; gap: .4rem; }
+.dojo-delete-example { margin-top: 1rem; padding: 1rem; background: var(--dojo-editor); border-radius: .4rem; }
+.dojo-delete-example mark { background: var(--dojo-amber); }
+@container (max-width: 23rem) {
+  .dojo-diagram-row { font-size: .78rem; padding-inline: 0; gap: .3rem; }
+  .dojo-diagram-row:has(svg) { grid-template-columns: 2.5rem 1fr; }
+  .dojo-diagram-row:has(svg) kbd { grid-row: span 2; }
+  .dojo-equation { gap: .35rem; font-size: .75rem; }
+}
+@media (max-width: 26rem) {
+  .dojo-dictionary .dojo-dialog-header { padding-inline: .5rem; }
+  .dojo-dictionary .dojo-dialog-header button { padding-inline: .4rem; }
+}
+.dojo-dictionary-content dd:has(.dojo-diagram-link) { position: relative; padding-right: 1.75rem; }
+.dojo-diagram-link {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; height: 1.5rem; width: 1.65rem;
+  border-radius: .25rem; color: var(--dojo-cyan); cursor: pointer;
+}
+.dojo-diagram-link:is(:hover,:focus-visible) { background: var(--dojo-selection); color: var(--dojo-text); }
+.dojo-diagram [data-highlight] { background: var(--dojo-active-line); border-radius: .28rem; }
+.dojo-diagram [data-highlight] kbd,
+.dojo-diagram[data-mode-key="Esc"] .dojo-mode-arrows div:last-child kbd,
+.dojo-diagram[data-mode-key="v"] [data-enter="v"] div:first-child kbd {
+  color: var(--dojo-amber); border-color: currentColor;
+}
+@media (pointer: coarse) {
+  .dojo-dictionary-content dl div:has(.dojo-diagram-link) { min-height: 2.25rem; align-items: center; }
+  .dojo-diagram-link { height: 2.1rem; }
+}
+.dojo-dictionary > .dojo-dialog-header { z-index: 1; }
+.dojo-dictionary-content dl div:has(.dojo-diagram-link):hover { background: var(--dojo-active-line); }
+.dojo-diagram-preview {
+  position: fixed; z-index: 2; pointer-events: none; width: min(24rem, 100vw - 1.5rem);
+  background: var(--dojo-panel); border: 1px solid var(--dojo-edge); border-radius: .5rem;
+  padding: .8rem 1rem; box-shadow: 0 .5rem 2rem #0008;
+  animation: dojo-preview-show 0s .24s backwards;
+}
+.dojo-diagram-preview h3 { font-size: .88rem; color: var(--dojo-cyan); }
+.dojo-diagram-preview .dojo-diagram { margin-block: .5rem 0; }
+@keyframes dojo-preview-show { from { visibility: hidden; } to { visibility: visible; } }
+
+/* Compact single-line exercises with an on-screen keypad. */
+.dojo-layout[data-touch-keys=true] { padding-block: .4rem; row-gap: .35rem; }
+[data-touch-keys=true] .dojo-workspace { gap: .35rem; }
+[data-touch-keys=true] :is(.dojo-layout-switch, .dojo-shortcuts, .dojo-buffer-divider) { display: none; }
+[data-touch-keys=true] .dojo-pane-heading { min-height: 1.85rem; }
+[data-touch-keys=true] .dojo-buffer-pair[data-layout=stacked] .dojo-editor-buffer { height: 12rem; }
+[data-touch-keys=true] .dojo-goal-buffer { padding-block: .35rem; }
+.dojo-touch-pad {
+  display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(2, 2.8rem);
+  gap: .35rem; padding: .45rem; background: var(--dojo-panel);
+}
+.dojo-touch-pad button {
+  grid-column: span 2; background: var(--dojo-active-line); border: 1px solid var(--dojo-edge);
+  border-bottom-width: 3px; border-radius: .55rem; font-size: 1.1rem; touch-action: manipulation; user-select: none;
+}
+.dojo-touch-pad button[data-key="Backspace"], .dojo-touch-pad button[data-key=" "] { grid-column: span 3; font-size: .85rem; }
+.dojo-touch-pad button[data-key=Esc] { grid-area: 2 / 7 / 3 / 9; color: var(--dojo-amber); font-size: .95rem; }
+.dojo-touch-pad button:active { background: var(--dojo-accent); color: var(--dojo-accent-ink); transform: translateY(2px); }
+.dojo-touch-pad button:disabled { opacity: .45; }
+[data-touch-keys=true] .dojo-buffer-pair[data-layout=stacked] { grid-template-rows: auto auto; }
+
+.dojo-retry[data-cleared=true] { visibility: hidden; }
+.dojo-guide-advance { margin-inline-start: auto; }
+.dojo-stage-overlay { margin: auto; width: min(92vw, 25rem); background: transparent; color: inherit; }
+.dojo-stage-overlay::backdrop { background: #070e10b8; }
+.dojo-stage-overlay .dojo-navigation { max-height: 82dvh; --dojo-navigation-header-height: 3rem; }
+.dojo-stage-overlay .dojo-navigation-fold { overscroll-behavior: contain; }
+.dojo-stage-overlay :is(button, summary), .dojo-stage-open { min-height: 44px; }
+@media (max-width: 959px) {
+  .dojo-layout { grid-template-areas: 'title' 'workspace'; }
+  .dojo-stage-name { flex: 1; min-width: 0; }
+}
+@media (width < 37rem) {
+  .dojo-topbar[data-game=true], .dojo-stage-header .dojo-button span, .dojo-stage-header .dojo-stage-context > :not(.dojo-stage-marker) { display: none; }
+  .dojo-layout .dojo-stage-header { flex-wrap: nowrap; align-items: center; gap: 0; border-bottom: 1px solid var(--dojo-edge); }
+  .dojo-stage-header .dojo-brand { order: -1; width: 3.4rem; margin: 0; min-height: 44px; }
+  .dojo-stage-header .dojo-button { padding: 0; width: 44px; height: 44px; flex: none; background: transparent; border: none; }
+  .dojo-stage-header .dojo-stage-open { color: var(--dojo-accent); }
+  .dojo-stage-header .dojo-stage-context { height: 1rem; font-size: .72rem; }
+  .dojo-stage-header h1 { font-size: .9rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dojo-workspace .dojo-task-bar { height: 3rem; }
+  .dojo-task-bar p { max-height: 100%; overflow: auto; }
+  .dojo-task-bar .dojo-retry { min-height: 44px; flex: none; visibility: visible; }
+  .dojo-workspace .dojo-clear-retry { display: none; }
+  :is(.dojo-workspace,.dojo-intro-practice) .dojo-guide { position: relative; }
+  :is(.dojo-workspace,.dojo-intro-practice) .dojo-guide img {
+    position: absolute; z-index: 1; left: .45rem; top: .65rem; width: 2rem; height: 2rem; pointer-events: none;
+  }
+  :is(.dojo-workspace,.dojo-intro-practice) .dojo-guide-bubble::before { display: none; }
+  :is(.dojo-workspace,.dojo-intro-practice) .dojo-guide-bubble {
+    height: 9.25rem; padding: .3rem .5rem .5rem; grid-template-rows: 44px minmax(0,1fr); animation: none;
+  }
+  :is(.dojo-workspace,.dojo-intro-practice) .dojo-guide-heading {
+    display: flex; gap: .25rem; padding-left: 2.3rem; min-width: 0;
+  }
+  .dojo-guide-heading .dojo-clear-score { flex: 1; gap: .35rem; font-size: .78rem; }
+  .dojo-clear-score > strong, .dojo-compare { white-space: nowrap; }
+  .dojo-clear-title { word-break: keep-all; }
+  .dojo-clear-title svg, .dojo-compare-long { display: none; }
+  .dojo-guide-advance .dojo-button, .dojo-guide-controls button, .dojo-compare { min-height: 44px; min-width: 44px; }
+  .dojo-guide-advance .dojo-button-primary { min-width: 5rem; font-size: .92rem; font-weight: 650; }
+  .dojo-intro { padding-block: .5rem; min-height: calc(100svh - 3.6rem); touch-action: manipulation; }
+  .dojo-intro h1 { font-size: 1.15rem; }
+  .dojo-intro > .dojo-guide { margin-block: .5rem; }
+  .dojo-intro .dojo-intro-next { min-height: 46px; width: 100%; }
+  .dojo-intro .dojo-intro-next.dojo-button-primary kbd { display: none; }
+}
+@media (width < 37rem) {
+  .dojo-topbar:has(+ .dojo-intro) .dojo-topbar-inner { min-height: 44px; }
+  .dojo-intro-header { margin-bottom: .2rem; }
+  .dojo-intro:not(.dojo-intro-practice) .dojo-guide-message { line-height: 1.6; min-height: 3lh; }
+  .dojo-intro .dojo-comparison-header { padding: .25rem .5rem; }
+  .dojo-comparison-pair .dojo-pane { position: relative; }
+  .dojo-comparison-pair .dojo-pane-heading { min-height: 1.6rem; padding: .15rem .5rem; }
+  .dojo-comparison-pair .dojo-demo-line { padding: .25rem .5rem; min-height: 2rem; }
+  .dojo-comparison-pair .dojo-statusline { position: absolute; top: 1.7rem; right: 0; background: transparent; border: 0; }
+  .dojo-comparison-pair .dojo-demo-keys { padding: .25rem .4rem; gap: .15rem; }
+  .dojo-comparison-pair .dojo-demo-keys kbd { padding-inline: .15rem; font-size: .72rem; }
+  .dojo-intro .dojo-comparison-footer { min-height: 2.75rem; padding-block: 0; }
+  .dojo-intro .dojo-intro-next { margin-top: .45rem; }
+}
+@media (max-width: 22rem) {
+  .dojo-guide-heading .dojo-clear-score {
+    display: grid; grid-template-columns: auto 44px; justify-content: start; gap: 0 .3rem;
+  }
+  .dojo-clear-score .dojo-compare { grid-area: 1 / 2 / 3 / 3; }
 }

@@ -39,12 +39,18 @@ const requiredActions: Record<string, string> = {
 function GuideMessage({ lesson, point, attempt, cue }: Props) {
     if (cue === 'intro' && point.guidance?.intro) return <VimInstruction text={point.guidance.intro} />;
     if (cue === 'feedback') return <VimInstruction text={lesson.feedback} />;
-    if (cue === 'escape') return <>文字がそろったね。<VimKey value="Esc" /> で Normal に戻ろう。</>;
+    if (cue === 'escape') return <>文字は合っています！ <VimKey value="Esc" /> で NORMAL に戻りましょう。</>;
+    if (cue === 'deselect') return <><VimKey value="Esc" /> で選択を解除しましょう！</>;
+    if (cue === 'spacing') {
+        const goal = (point.text ?? lesson.initialState.text).split('\n');
+        const line = attempt.snapshot.text.split('\n').findIndex((text, i) => text !== goal[i]);
+        return <>{goal.length > 1 && `${line + 1}行目の`}空白が目標と違います。位置と数を確認してください！</>;
+    }
     if (cue === 'missing') {
         const missing = lesson.completion.requiredCommands.filter(command => !attempt.commands.includes(command));
-        return <>目標どおりになったね。この練習では {missing.map((command, index) => <span key={command}>
+        return <>目標と一致しました！ 今度は {missing.map((command, index) => <span key={command}>
             {index > 0 && '、'}{requiredActions[command] ?? <VimKey value={command === 'search' ? '/' : command} />}
-        </span>)} も使ってみよう。<kbd>Ctrl + Enter</kbd> でやり直せるよ。</>;
+        </span>)} を使ってみましょう。<kbd>Ctrl + Enter</kbd> でやり直せます。</>;
     }
     return null;
 }
@@ -79,7 +85,7 @@ export function LessonGuide(props: Props) {
     };
     const controls = <div className="dojo-guide-controls" role="group" aria-label="表示する案内"
         onMouseDown={event => event.preventDefault()}>
-        <button type="button" aria-pressed={view === 'intro'} onClick={() => select('intro')}>問題説明</button>
+        {(view !== 'intro' || hasAdvice) && <button type="button" aria-pressed={view === 'intro'} onClick={() => select('intro')}>問題説明</button>}
         {hasAdvice && <button type="button" aria-pressed={view === 'advice'} onClick={() => select('advice')}>
             {attempt.cleared ? '解説' : '助言'}
         </button>}
@@ -95,9 +101,9 @@ export function LessonGuide(props: Props) {
     const nextLabel = props.nextChapter ? `第${props.nextChapter}章へ` : props.startsGolf ? 'Golfへ' : '次のステージへ';
     const actions = <>
         <LevelClearResult attempt={attempt} lesson={lesson} bestScore={props.bestScore} beginner={props.beginner} completion={props.completion} />
-        {controls}
+        {!attempt.cleared && controls}
         {attempt.cleared && <div className="dojo-guide-advance">
-            <button type="button" className="dojo-button" aria-keyshortcuts="Control+Enter" title="再挑戦（Ctrl + Enter）" onClick={onRetry}>再挑戦</button>
+            <button type="button" className="dojo-button dojo-clear-retry" aria-keyshortcuts="Control+Enter" title="再挑戦（Ctrl + Enter）" onClick={onRetry}>再挑戦</button>
             {onOpenPractice && <button type="button" className={onNextLevel ? 'dojo-button' : 'dojo-button dojo-button-primary'}
                 onClick={onOpenPractice}>{courses.practice.title}へ</button>}
             {onNextLevel && <button type="button" className="dojo-button dojo-button-primary" aria-label={nextLabel}

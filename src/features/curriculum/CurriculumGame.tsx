@@ -1,6 +1,6 @@
 import { soundEngine } from '../../shared/audio/sound';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Columns2, RotateCcw, Rows2 } from 'lucide-react';
+import { BookOpen, PanelLeftOpen, Columns2, RotateCcw, Rows2 } from 'lucide-react';
 import { ChapterIntro } from './components/ChapterIntro';
 import { chapterPreview, nextChapterId } from './chapterGuide';
 import { CHAPTERS_KEY, readSeenChapters } from '../settings/preferences';
@@ -20,17 +20,20 @@ import { VimInstruction } from '../../shared/ui/VimKey';
 const wideNavigation = '(min-width: 960px)';
 const wideBuffers = '(min-width: 37rem)';
 
-export function CurriculumGame({ blocked, curriculum }: { blocked: boolean; curriculum: ReturnType<typeof useCurriculum> }) {
+export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.ReactNode; blocked: boolean; curriculum: ReturnType<typeof useCurriculum> }) {
     const { state, dispatch, saved } = curriculum;
     const [dictionary, setDictionary] = useState(false);
+    const [sidebar, setSidebar] = useState(() => window.matchMedia(wideNavigation).matches);
     const [navigationOpen, setNavigationOpen] = useState(() => window.matchMedia(wideNavigation).matches);
     const [wideViewport, setWideViewport] = useState(() => window.matchMedia(wideBuffers).matches);
     const [bufferLayout, setBufferLayout] = useState<'stacked' | 'split'>();
-    const stacked = bufferLayout ? bufferLayout === 'stacked' : !wideViewport;
+
     const { attempt, progress, course } = state;
     const { lessons, title: courseTitle } = courses[course];
     const isPractice = course === 'practice';
     const lesson = lessons[state.index];
+    const touchKeys = !wideViewport && !isPractice && lesson.order <= 3;
+    const stacked = touchKeys || (bufferLayout ? bufferLayout === 'stacked' : !wideViewport);
     const chapterEnd = chapterChallenges.includes(lesson);
     const finale = lesson === tutorialFinale;
     const tutorialMilestone = finale || (!isPractice && lesson.order === lessons.length);
@@ -53,6 +56,15 @@ export function CurriculumGame({ blocked, curriculum }: { blocked: boolean; curr
         && lessons.every(item => progress[item.id]?.completed);
 
     useEffect(() => {
+        const nav = window.matchMedia(wideNavigation);
+        const syncNav = () => {
+            setSidebar(nav.matches);
+            setNavigationOpen(nav.matches);
+        };
+        nav.addEventListener('change', syncNav);
+        return () => nav.removeEventListener('change', syncNav);
+    }, []);
+    useEffect(() => {
         const query = window.matchMedia(wideBuffers);
         const update = () => setWideViewport(query.matches);
         update();
@@ -72,11 +84,11 @@ export function CurriculumGame({ blocked, curriculum }: { blocked: boolean; curr
     }, [state.session, attempt, blocked]);
 
     const navigate = useCallback((index: number) => {
+        if (!sidebar) setNavigationOpen(false);
         if (index === state.index) return;
-        if (!window.matchMedia(wideNavigation).matches) setNavigationOpen(false);
         soundEngine.play(attempt.cleared && index === next ? 'nextStage' : 'navigate');
         dispatch({ type: 'select', index });
-    }, [dispatch, state.index, attempt.cleared, next]);
+    }, [dispatch, state.index, attempt.cleared, next, sidebar]);
 
     const switchCourse = (target: CourseId) => {
         if (target === course) return;
@@ -91,7 +103,7 @@ export function CurriculumGame({ blocked, curriculum }: { blocked: boolean; curr
 
     const hintVisible = state.hintFor === cue;
     useLayoutEffect(() => {
-        if (blocked || dictionary || preview) return;
+        if (blocked || dictionary || preview || (!sidebar && navigationOpen)) return;
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.metaKey || event.shiftKey) return;
             const target = event.target instanceof Element ? event.target : null;
@@ -111,11 +123,15 @@ export function CurriculumGame({ blocked, curriculum }: { blocked: boolean; curr
         };
         window.addEventListener('keydown', onKeyDown, true);
         return () => window.removeEventListener('keydown', onKeyDown, true);
-    }, [attempt.cleared, attempt.hint, hintVisible, blocked, dictionary, preview, dispatch, retry, navigate, next]);
+    }, [attempt.cleared, attempt.hint, hintVisible, blocked, dictionary, preview, dispatch, retry, navigate, next, sidebar, navigationOpen]);
 
-    return <div className="dojo-shell dojo-layout" data-navigation-open={navigationOpen}>
+    return <div className="dojo-shell dojo-layout" data-touch-keys={touchKeys} data-navigation-open={navigationOpen}>
         <header className="dojo-stage-header">
-            <div>
+            {!sidebar && <button type="button" className="dojo-button dojo-stage-open" aria-label="ステージ一覧"
+                aria-haspopup="dialog" onClick={() => { soundEngine.play('toggle'); setNavigationOpen(true); }}>
+                <PanelLeftOpen size={18} />
+            </button>}
+            <div className="dojo-stage-name">
                 <p className="dojo-stage-context">
                     <StageMarker course={course} lesson={lesson} />
                     <span>{courseTitle} · {isPractice ? 'C++' : `第${lesson.chapterId}章 ${lesson.chapter}`}</span>
@@ -123,12 +139,23 @@ export function CurriculumGame({ blocked, curriculum }: { blocked: boolean; curr
                     {lesson.discovery && <span className="dojo-stage-type">練習問題</span>}
                     {!isPractice && lesson.kind === 'golf' && <span className="dojo-stage-type">Golf（任意）</span>}
                 </p>
-                <h1>{lesson.title}</h1>
+                <h1 title={lesson.title}>{lesson.title}</h1>
             </div>
-            <button type="button" className="dojo-button" onClick={() => { soundEngine.play('hint'); setDictionary(true); }}>コマンド辞書</button>
+            <button type="button" className="dojo-button dojo-book" aria-label="コマンド辞書" onClick={() => { soundEngine.play('hint'); setDictionary(true); }}>
+                {wideViewport ? 'コマンド辞書' : <BookOpen size={18} />}
+            </button>
+            {!wideViewport && tools}
         </header>
-        <StageNavigation course={course} current={lesson} progress={progress} expanded={navigationOpen} onToggle={() => { soundEngine.play('toggle'); setNavigationOpen(value => !value); }} onSelect={navigate} onSwitchCourse={switchCourse} />
+        <StageNavigation sidebar={sidebar} course={course} current={lesson} progress={progress} expanded={navigationOpen} onToggle={() => { soundEngine.play('toggle'); setNavigationOpen(value => !value); }} onSelect={navigate} onSwitchCourse={switchCourse} />
         <main className="dojo-workspace">
+            <div className="dojo-task-bar">
+                <p><VimInstruction text={point.label} />{lesson.checkpoints.length > 1 && <span className="dojo-checkpoints dojo-mono">{Math.min(attempt.checkpoint + 1, lesson.checkpoints.length)}/{lesson.checkpoints.length}</span>}</p>
+                <button type="button" className="dojo-button dojo-retry" data-cleared={attempt.cleared}
+                    title="やり直す（Ctrl + Enter）" aria-keyshortcuts="Control+Enter" onClick={retry}>
+                    <RotateCcw size={14} aria-hidden="true" />{attempt.cleared ? '再挑戦' : 'やり直す'}
+                </button>
+            </div>
+
             <section aria-label="レッスン案内">
                 <LessonGuide key={`${state.session}-${cue}-${attempt.checkpoint}`} lesson={lesson} point={point} attempt={attempt} cue={cue}
                     bestScore={progress[lesson.id]?.best} beginner={!isPractice && lesson.order <= 10}
@@ -141,14 +168,6 @@ export function CurriculumGame({ blocked, curriculum }: { blocked: boolean; curr
                     onNextLevel={next === undefined ? undefined : () => navigate(next)}
                     onOpenPractice={tutorialMilestone ? () => switchCourse('practice') : undefined} />
             </section>
-
-            <div className="dojo-task-bar">
-                <p><VimInstruction text={point.label} />{lesson.checkpoints.length > 1 && <span className="dojo-checkpoints dojo-mono">{Math.min(attempt.checkpoint + 1, lesson.checkpoints.length)}/{lesson.checkpoints.length}</span>}</p>
-                <button type="button" className="dojo-button dojo-retry" style={{ visibility: attempt.cleared ? 'hidden' : 'visible' }}
-                    title="やり直す（Ctrl + Enter）" aria-keyshortcuts="Control+Enter" onClick={retry}>
-                    <RotateCcw size={14} aria-hidden="true" />やり直す
-                </button>
-            </div>
 
             <BufferPair stacked={stacked} goal={<GoalBuffer text={targetText} point={point} />}>
                 <section aria-labelledby="editor-buffer-title" className="dojo-pane dojo-editor-pane">
@@ -172,8 +191,8 @@ export function CurriculumGame({ blocked, curriculum }: { blocked: boolean; curr
                         </div>
                     </header>
                     <div id="lesson-editor-buffer" className="dojo-editor-buffer">
-                        <LessonEditor key={state.session} lesson={lesson} language={isPractice ? 'cpp' : undefined} disabled={blocked || dictionary || !!preview || attempt.cleared}
-                            keystrokes={isPractice || lesson.order > 10 ? attempt.keystrokes : undefined} onObserve={event => dispatch({ type: 'observe', event })} />
+                        <LessonEditor touchKeys={touchKeys} key={state.session} lesson={lesson} language={isPractice ? 'cpp' : undefined} disabled={blocked || dictionary || !!preview || attempt.cleared}
+                            keystrokes={touchKeys || isPractice || lesson.order > 10 ? attempt.keystrokes : undefined} onObserve={event => dispatch({ type: 'observe', event })} />
                     </div>
                 </section>
             </BufferPair>

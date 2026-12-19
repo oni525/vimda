@@ -31,14 +31,14 @@ export const chapter06: Lesson[] = [
         },
         "mode": "VISUAL",
         "label": "red の3文字を選択",
-        "guidance": {"tip": "`v` で選び始めたら、`l` で d まで進もう。", "keys": "vll"}
+        "guidance": {"tip": "`v` で選び始めたら、`l` で d まで進みます。", "keys": "vll"}
       },
       {
         "text": "red blue",
         "selection": null,
         "mode": "NORMAL",
         "label": "選択を解除",
-        "guidance": {"tip": "`Esc` で文字を残したまま選択を解除しよう。", "keys": "<Esc>"}
+        "guidance": {"tip": "`Esc` で文字を残したまま選択を解除します。", "keys": "<Esc>"}
       }
     ],
     "completion": {
@@ -47,13 +47,13 @@ export const chapter06: Lesson[] = [
         "Esc"
       ]
     },
-    "intro": "`v` で文字の選択を始めよう。red 全体を選んだら `Esc` で解除してね。",
+    "intro": "`v` で**範囲選択**を始めます。red を選んだら `Esc` で解除してください！",
     "hints": [
-      "選択を始めた位置の文字も含まれるよ。",
-      "`v` のあとに `l` を2回押すと3文字選べるよ。",
+      "最初の r も選択範囲に入ります。",
+      "`v` のあとに `l` を2回押すと3文字選べます。",
       "vll<Esc>"
     ],
-    "feedback": "選択中は VISUAL、解除すると NORMAL に戻るよ。",
+    "feedback": "選択中は VISUAL、解除すると NORMAL に戻ります。",
     "referenceSolutions": [
       "vll<Esc>"
     ],
@@ -93,13 +93,13 @@ export const chapter06: Lesson[] = [
         "d"
       ]
     },
-    "intro": "余分な XX を選んで `d` で消そう。",
+    "intro": "余分な XX を選んで `d` で消しましょう！",
     "hints": [
-      "次の空白は残そう。",
-      "`v` で1つ目の X を選び、`l` で次の X まで広げたら `d` を押そう。",
+      "後ろの空白は残します。",
+      "`v` で最初の X を選び、`l` で次の X まで広げて `d` を押します。",
       "vld"
     ],
-    "feedback": "選んだ2文字だけを消せたね。",
+    "feedback": "XX だけが消えました！",
     "referenceSolutions": [
       "vld"
     ],
@@ -139,13 +139,13 @@ export const chapter06: Lesson[] = [
         "c"
       ]
     },
-    "intro": "red を選んで `c` を押そう。選んだ文字が消えて、すぐに入力できるよ。",
+    "intro": "red を選んで `c` を押すと、選んだ部分を書き換えられます。big に変えましょう！",
     "hints": [
-      "fox の前の空白は残そう。",
-      "`v` で選び始めて d まで移動しよう。`c` で変更を始め、big を入力して `Esc` だよ。",
+      "fox の前の空白は残します。",
+      "`v` で選択を始め、d まで進みます。`c` を押して big と入力し、`Esc` で戻ります。",
       "vllcbig<Esc>"
     ],
-    "feedback": "選んだ部分を別の言葉に変えられたね。",
+    "feedback": "選択範囲を消すなら `d`、書き換えるなら `c` です！",
     "referenceSolutions": [
       "vllcbig<Esc>"
     ],
@@ -187,13 +187,13 @@ export const chapter06: Lesson[] = [
         "p"
       ]
     },
-    "intro": "go を選んで `y` でコピーしよう。コロンまで移動したら、`p` でその後ろに貼り付けられるよ。",
+    "intro": "go を選んで `y` でコピーし、コロンの位置で `p` を押して貼り付けましょう！",
     "hints": [
-      "コピーするのは最初の2文字だけだよ。",
-      "`v` と `l` で go を選び、`y` でコピー。`$` で行末へ進み、`p` を押そう。",
+      "コピーするのは最初の2文字です。",
+      "`v` と `l` で go を選び、`y` でコピーします。`$` で行末に移動し、`p` を押します。",
       "vly$p"
     ],
-    "feedback": "コロンの前と後ろに go が並んだね。",
+    "feedback": "文字をコピーした場合、`p` でカーソルの後ろに貼り付けられます。",
     "referenceSolutions": [
       "vly$p"
     ],
@@ -228,13 +228,13 @@ export const chapter06: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "コロンの左右を同じ言葉にしよう。今ある red をもう一度使えるかな？",
+    "intro": "先頭の XX と空白を消し、コロンの両側を red にしてください！",
     "hints": [
-      "先頭の XX と空白を消したら、red を右にも置こう。",
-      "`v` で範囲を選び、消すときは `d`、コピーするときは `y`。行末で `p` を押そう。",
+      "左の red を右にも使えます。",
+      "`v` で選び、削除は `d`、コピーは `y` です。行末で `p` を押します。",
       "vlldvlly$p"
     ],
-    "feedback": "コロンの両側が red でそろったね。",
+    "feedback": "コロンの両側が red でそろいました！",
     "referenceSolutions": [
       "vlldvlly$p"
     ],
@@ -275,13 +275,13 @@ export const chapter06: Lesson[] = [
         "p"
       ]
     },
-    "intro": "大文字の `V` で A の行を丸ごと選び、`d` で切り取ろう。`p` で今の行の下に貼れるよ。",
+    "intro": "大文字の `V` で**行全体**を選びます。A の行を `d` で切り取り、`p` で B の下に貼り付けましょう！",
     "hints": [
-      "A を切り取ると B が先頭に繰り上がるよ。",
-      "`V` と `d` で A の行を切り取ったら、移動せずに `p` を押そう。",
+      "A を切り取ると B が先頭に来ます。",
+      "`V` と `d` で A の行を切り取り、その位置で `p` を押します。",
       "Vdp"
     ],
-    "feedback": "行を切り取ったときは、`p` で下の行に貼れるね。",
+    "feedback": "行を切り取った場合、`p` で今の行の下に貼り付けられます。",
     "referenceSolutions": [
       "Vdp"
     ],
@@ -322,13 +322,13 @@ export const chapter06: Lesson[] = [
         "P"
       ]
     },
-    "intro": "blue の行をコピーして、red の行に移動しよう。大文字の `P` でその上に貼れるよ。",
+    "intro": "blue の行をコピーし、red の行で大文字の `P` を押してみましょう！",
     "hints": [
-      "一番下の blue は残そう。",
-      "`V` と `y` で行をコピーして、`k` で上に移ろう。そこで `P` を押すよ。",
+      "一番下の blue は残します。",
+      "`V` と `y` で行をコピーし、`k` で上に移動して `P` を押します。",
       "VykP"
     ],
-    "feedback": "行を貼るときは、`p` で下、`P` で上に置けるね。",
+    "feedback": "行を貼る位置は `p` なら下、`P` なら上です！",
     "referenceSolutions": [
       "VykP"
     ],
@@ -363,13 +363,13 @@ export const chapter06: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "one から four まで、順番に並べよう。どの行を動かす？",
+    "intro": "one から four まで順番に並べてください！",
     "hints": [
-      "真ん中の2行を入れ替えよう。",
-      "`V` と `d` で行を切り取って、`p` で下、`P` で上に貼れるよ。",
+      "入れ替えるのは真ん中の2行です。",
+      "`V` と `d` で行を切り取り、`p` で下か `P` で上に貼り付けます。",
       "jVdp"
     ],
-    "feedback": "4行が順番に並んだね！",
+    "feedback": "隣り合う2行は、片方を切り取って貼り直すだけで入れ替えられます。",
     "referenceSolutions": [
       "jVdp"
     ],

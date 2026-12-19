@@ -6,6 +6,7 @@ import type { Lesson } from '../types';
 import { StageMarker } from './StageMarker';
 
 interface Props {
+    sidebar: boolean;
     course: CourseId;
     current: Lesson;
     progress: Progress;
@@ -17,7 +18,7 @@ interface Props {
 
 const courseIds = ['tutorial', 'practice'] as const;
 
-export function StageNavigation({ course, current, progress, expanded, onToggle, onSelect, onSwitchCourse }: Props) {
+export function StageNavigation({ sidebar, course, current, progress, expanded, onToggle, onSelect, onSwitchCourse }: Props) {
     const { lessons, chapters } = courses[course];
     const completed = lessons.filter(lesson => progress[lesson.id]?.completed).length;
     const list = useRef<HTMLDivElement>(null);
@@ -64,7 +65,15 @@ export function StageNavigation({ course, current, progress, expanded, onToggle,
         })}
     </ul>;
 
-    return <nav aria-label="ステージ一覧" className="dojo-navigation" data-expanded={expanded}>
+    const dialog = useRef<HTMLDialogElement>(null);
+    useLayoutEffect(() => {
+        const panel = dialog.current;
+        if (!panel || !expanded) return;
+        panel.showModal();
+        return () => panel.close();
+    }, [expanded, sidebar]);
+
+    const navigation = <nav aria-label="ステージ一覧" className="dojo-navigation" data-expanded={expanded}>
         <header className="dojo-navigation-header">
             <h2><button type="button" className="dojo-button dojo-button-quiet dojo-navigation-toggle" aria-label="ステージ一覧"
                 title="ステージ一覧" aria-controls="stage-chapters" aria-expanded={expanded} onClick={onToggle}>
@@ -91,4 +100,10 @@ export function StageNavigation({ course, current, progress, expanded, onToggle,
             })}
         </div>
     </nav>;
+    if (sidebar) return navigation;
+    return <dialog className="dojo-stage-overlay" ref={dialog} aria-label="ステージ一覧"
+        onCancel={event => { event.preventDefault(); onToggle(); }}
+        onClick={event => { if (event.target === event.currentTarget) onToggle(); }}>
+        {navigation}
+    </dialog>;
 }

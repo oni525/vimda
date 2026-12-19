@@ -116,7 +116,12 @@ export function Introduction({ blocked, replay, hasReview, onPlay }: Props) {
         moving && cleared ? '1回で blue の先頭に着きました！' :
         moving && hint ? '今いるのは red の r です。小文字の `w` で、次の単語の先頭に移動できます！' : page.text;
 
-    return <main className={moving ? 'dojo-intro dojo-intro-practice' : 'dojo-intro'}>
+    return <main onClick={event => {
+        if (blocked || (playing && !demoDone) || (moving && !cleared)) return;
+        if (!(event.target instanceof Element) || event.target.closest('button, a, input, summary, select, textarea, [role="button"]')) return;
+        if (window.getSelection()?.isCollapsed === false) return;
+        nextButton.current?.click();
+    }} className={moving ? 'dojo-intro dojo-intro-practice' : 'dojo-intro'}>
         <header className="dojo-intro-header">
             <button type="button" className="dojo-button dojo-button-quiet" disabled={step === 0}
                 style={{ visibility: step === 0 ? 'hidden' : 'visible' }} onClick={() => visit(step - 1)}>
@@ -126,13 +131,13 @@ export function Introduction({ blocked, replay, hasReview, onPlay }: Props) {
             {replay && !last && <button type="button" className="dojo-button dojo-button-quiet" onClick={onPlay}>ゲームに戻る</button>}
         </header>
         <h1 ref={heading} tabIndex={-1}>{headings[page.scene]}</h1>
+        {moving && <div className="dojo-task-bar">
+                <p>blue の先頭に移動する</p>
+                <button type="button" className="dojo-button dojo-retry" style={{ visibility: cleared ? 'hidden' : 'visible' }} onClick={retry}>やり直す</button>
+            </div>}
         <VimmySpeech key={`speech-${step}`} actions={actions} cue={`${demoDone}-${cleared}-${hint}`}>{message}</VimmySpeech>
         {page.scene === 'demo' && <KeyComparison key={playing ? 'playing' : 'preview'} playing={playing} onDone={setDemoDone} />}
         {moving && <>
-            <div className="dojo-task-bar">
-                <p>blue の先頭に移動する</p>
-                <button type="button" className="dojo-button dojo-retry" style={{ visibility: cleared ? 'hidden' : 'visible' }} onClick={retry}>やり直す</button>
-            </div>
             <div className="dojo-buffer-pair">
                 <GoalBuffer text="red blue" point={{ label: 'blue の先頭', mode: 'NORMAL', cursor: 4 }} />
                 <section className="dojo-pane dojo-editor-pane" aria-label="エディタ">

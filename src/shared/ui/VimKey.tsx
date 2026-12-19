@@ -5,7 +5,9 @@ export function VimKey({ value }: { value: string }) {
 }
 
 export function VimInstruction({ text }: { text: string }) {
-    return <>{text.split(/(`[^`]+`)/).map((part, index) => part.startsWith('`') && part.endsWith('`')
-        ? <VimKey key={index} value={part.slice(1, -1)} />
-        : part)}</>;
+    return <>{text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, index) => {
+        if (part.startsWith('`') && part.endsWith('`')) return <VimKey key={index} value={part.slice(1, -1)} />;
+        if (part.startsWith('**') && part.endsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
+        return part;
+    })}</>;
 }

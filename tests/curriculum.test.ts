@@ -84,6 +84,29 @@ test('matching inserted text is insufficient until Escape returns to Normal', ()
     assert.deepEqual(attempt.keyHistory, ['i', 'a', ' ', 'Esc']);
     assert.equal(advance(lesson, attempt, event(lesson)), attempt);
 });
+test('selection advice waits for the requested selection before suggesting Escape', () => {
+    const lesson = lessonById('vim.select-characters');
+    const select = (to: number) => advance(lesson, startAttempt(lesson, {}), event(lesson, {
+        mode: 'VISUAL', selection: { from: 0, to }, commands: ['v'],
+    }));
+    assert.equal(guideCue(lesson, select(2)), 'intro');
+    assert.equal(guideCue(lesson, select(3)), 'deselect');
+    const done = advance(lesson, select(3), event(lesson, { commands: ['Esc'] }));
+    assert.equal(guideCue(lesson, done), 'feedback');
+});
+
+test('spacing advice only covers horizontal whitespace after returning to Normal', () => {
+    const lesson = lessonById('vim.insert-first');
+    const cue = (text: string, mode: Observation['mode'] = 'NORMAL') =>
+        guideCue(lesson, advance(lesson, startAttempt(lesson, {}), event(lesson, { text, mode })));
+    for (const text of ['acat', 'a  cat', 'a\tcat', 'a\u3000cat', 'ac at']) assert.equal(cue(text), 'spacing');
+    for (const mode of ['INSERT', 'PENDING', 'VISUAL', 'SEARCH'] as const) assert.equal(cue('acat', mode), 'intro');
+    assert.equal(cue('a\ncat'), 'intro');
+    assert.equal(cue('a car'), 'intro');
+    assert.equal(cue('a cat', 'VISUAL LINE'), 'deselect');
+    assert.equal(cue('a cat'), 'missing');
+});
+
 test('missing-command advice follows the current position, not a past visit to the target', () => {
     const lesson = lessonById('vim.move-horizontal');
     let attempt = startAttempt(lesson, {});

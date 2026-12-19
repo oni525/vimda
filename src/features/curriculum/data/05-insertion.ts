@@ -34,13 +34,13 @@ export const chapter05: Lesson[] = [
         "a"
       ]
     },
-    "intro": "`a` でカーソルの後ろから入力を始めよう。t を足したら `Esc` を押してね。",
+    "intro": "`a` でカーソルの後ろに文字を足せます。t を入力したら `Esc` を押しましょう！",
     "hints": [
-      "末尾の a の後ろに t を入れよう。",
-      "カーソルの前に入れるのは `i`、後ろに入れるのは `a` だよ。",
+      "最後の a の後ろに t を入れます。",
+      "カーソルの前に入れるなら `i`、後ろなら `a` です。",
       "at<Esc>"
     ],
-    "feedback": "カーソルの後ろに文字を足せたね。",
+    "feedback": "ca の後ろに t が入りました！",
     "referenceSolutions": [
       "at<Esc>"
     ],
@@ -81,13 +81,13 @@ export const chapter05: Lesson[] = [
         "A"
       ]
     },
-    "intro": "大文字の `I` で本文の先頭、`A` で行末に入力できるよ。大文字は Shift を押しながら打とう。",
+    "intro": "`I` で本文の先頭に、`A` で行末に書き足しましょう！ 大文字は `Shift` を押しながら打ちます。",
     "hints": [
-      "cat の前と後ろに1回ずつ書き足そう。",
-      "`I` で a と空白を入れて `Esc`。次は `A` で ! を入れて `Esc` を押そう。",
+      "cat の前に a と空白、後ろに ! を入れます。",
+      "`I` で a と空白を入れて `Esc`。次に `A` で ! を入れて `Esc` を押します。",
       "Ia <Esc>A!<Esc>"
     ],
-    "feedback": "行の途中からでも両端に書き足せたね。",
+    "feedback": "`I` と `A` なら、行の途中からでも両端に書き足せます。",
     "referenceSolutions": [
       "Ia <Esc>A!<Esc>"
     ],
@@ -126,13 +126,13 @@ export const chapter05: Lesson[] = [
         "o"
       ]
     },
-    "intro": "小文字の `o` で、今の行の下に新しい行を作ろう。そのまま green を入力できるよ。",
+    "intro": "`o` で今の行の下に新しい行を作り、green と入力しましょう！",
     "hints": [
-      "red の下に1行足そう。",
-      "red の行で `o` を押そう。green を入力したら `Esc` で戻ってね。",
+      "red のすぐ下に1行足します。",
+      "red の行で `o` を押し、green と入力したら `Esc` を押します。",
       "ogreen<Esc>"
     ],
-    "feedback": "red の下に新しい行ができたね。",
+    "feedback": "`o` で行を作ると、そのまま入力できます。",
     "referenceSolutions": [
       "ogreen<Esc>"
     ],
@@ -171,13 +171,13 @@ export const chapter05: Lesson[] = [
         "O"
       ]
     },
-    "intro": "今度は上に行を作ろう。大文字の `O`（オー）を押して、red を入力してね。",
+    "intro": "大文字の `O`（オー）で上に行を作り、red と入力しましょう！",
     "hints": [
-      "数字のゼロは行頭への移動だよ。今回はアルファベットのオーを使おう。",
-      "小文字の `o` は下、大文字の `O` は上に行を作るよ。",
+      "数字のゼロとアルファベットのオーに注意してください。",
+      "小文字の `o` は下、大文字の `O` は上に行を作ります。",
       "Ored<Esc>"
     ],
-    "feedback": "上に新しい行を作れたね。",
+    "feedback": "blue の上に red の行ができました！",
     "referenceSolutions": [
       "Ored<Esc>"
     ],
@@ -212,13 +212,13 @@ export const chapter05: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "todo の下にメモを1行書き足そう。",
+    "intro": "todo の末尾にコロンを付け、下に read と書き足してください！",
     "hints": [
-      "todo の末尾のコロンも忘れずに。",
-      "`A` で行末に追記して、`Esc` を押そう。`o` で下に行を作れるよ。",
+      "見出しとメモは別の行に書きます。",
+      "`A` でコロンを足して `Esc` で戻り、`o` で下に行を作ります。",
       "A:<Esc>oread<Esc>"
     ],
-    "feedback": "見出しとメモが2行に分かれたね。",
+    "feedback": "見出しとメモが2行に分かれました！",
     "referenceSolutions": [
       "A:<Esc>oread<Esc>"
     ],

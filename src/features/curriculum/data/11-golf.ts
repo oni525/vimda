@@ -30,13 +30,13 @@ export const chapter11: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "タイトルに感嘆符を付けて、本文は hello world の1行だけにしよう。",
+    "intro": "タイトルに ! を付け、本文は hello world の1行にしてください！",
     "hints": [
-      "タイトルの末尾と、本文の改行、最後の remove の行に注目しよう。",
-      "`A` で行末に追記し、本文の2行を `J` でつなごう。不要な行は `dd` で消せるよ。",
+      "タイトルの末尾、本文の改行、最後の remove に注目です。",
+      "`A` で追記し、`J` で本文をつなぎます。不要な行は `dd` で消せます。",
       "A!<Esc>jJjdd"
     ],
-    "feedback": "タイトルと本文が1行ずつにまとまったね。",
+    "feedback": "タイトルと本文が1行ずつにまとまりました！",
     "referenceSolutions": [
       "A!<Esc>jJjdd"
     ],
@@ -71,13 +71,13 @@ export const chapter11: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "name を new に、count を 2 にしよう。",
+    "intro": "name を new に、count を 2 に変えてください！",
     "hints": [
-      "引用符は残してね。",
-      "`f\"` で引用符を探し、中に移って `ci\"`。次の行の末尾は `r` で直せるよ。",
+      "引用符は残します。",
+      "`f\"` で引用符を探し、中に移動して `ci\"` で書き換えます。次の行の末尾は `r` で直せます。",
       "f\"lci\"new<Esc>j$r2"
     ],
-    "feedback": "2つの値を更新できたね。これで本編は修了だよ！",
+    "feedback": "これで本編は修了です！ 全11章、お疲れさまでした！",
     "referenceSolutions": [
       "f\"lci\"new<Esc>j$r2"
     ],
@@ -112,13 +112,13 @@ export const chapter11: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "導入のデモと同じ問題だよ。今度は君の手で、3つの old を new に変えてみよう！ 目安は11打鍵だよ。",
+    "intro": "最初のデモと同じ問題です。3つの old を new に変えてください！",
     "hints": [
-      "同じ変更が3回続くね。最初の変更を次にも使えないかな？",
-      "`ciw` で最初の単語を直したら、`w` で次の単語に移って `.` で繰り返せるよ。",
+      "同じ編集が3回続きます。",
+      "`ciw` で最初の単語を直し、`w` で移動して `.` で繰り返します。",
       "ciwnew<Esc>w.w."
     ],
-    "feedback": "3つの単語をすべて new に変えられたね。",
+    "feedback": "最初のデモは11打鍵でした。手順比較で見比べてみてください！",
     "referenceSolutions": [
       "ciwnew<Esc>w.w."
     ],
@@ -154,13 +154,13 @@ export const chapter11: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "X と Y の行を消そう。何通りの解き方を思いつくかな？",
+    "intro": "X と Y の行を消してください！",
     "hints": [
-      "真ん中の2行をまとめて消す方法を考えてみよう。",
-      "`V` で2行選んで消す方法も、`2dd` でまとめて消す方法もあるよ。",
+      "真ん中の2行はまとめて消せます。",
+      "`V` で2行選んで消す方法と、`2dd` でまとめて消す方法があります。",
       "j2dd"
     ],
-    "feedback": "A と B だけが残ったね！ 別の手順でも同じ打鍵数で解けるかな？",
+    "feedback": "A と B が残りました！ 同じ打鍵数で解ける別の手順も探してみませんか？",
     "referenceSolutions": [
       "j2dd"
     ],

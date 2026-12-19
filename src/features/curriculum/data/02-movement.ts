@@ -29,14 +29,14 @@ export const chapter02: Lesson[] = [
         "cursor": 4,
         "mode": "NORMAL",
         "label": "右端の c へ移動",
-        "guidance": {"tip": "b から `l` を2回押そう。", "keys": "ll"}
+        "guidance": {"tip": "b から `l` を2回押します。", "keys": "ll"}
       },
       {
         "text": "a.b.c",
         "cursor": 0,
         "mode": "NORMAL",
         "label": "左端の a へ移動",
-        "guidance": {"tip": "c から `h` を4回押そう。", "keys": "hhhh"}
+        "guidance": {"tip": "c から `h` を4回押します。", "keys": "hhhh"}
       }
     ],
     "completion": {
@@ -45,13 +45,13 @@ export const chapter02: Lesson[] = [
         "h"
       ]
     },
-    "intro": "`l`（小文字のエル）で右へ、`h` で左へ動くよ。右端の c に着いたら、左端の a に戻ろう。",
+    "intro": "`l`（小文字のエル）で右、`h` で左に動きます。右端の c まで進み、左端の a に戻ってください！",
     "hints": [
-      "まずは右端の c を目指そう。",
-      "最初の位置から `l` を2回、そのあと `h` を4回押そう。",
+      "まずは右端の c まで進みます。",
+      "b から `l` を2回、c から `h` を4回押します。",
       "llhhhh"
     ],
-    "feedback": "右端の c と左端の a、両方に着いたね。",
+    "feedback": "左右に動くキーは、キーボードでも `h` が左、`l` が右です！",
     "referenceSolutions": [
       "llhhhh"
     ],
@@ -85,14 +85,14 @@ export const chapter02: Lesson[] = [
         "cursor": 4,
         "mode": "NORMAL",
         "label": "C の行へ移動",
-        "guidance": {"tip": "A から `j` を2回押そう。", "keys": "jj"}
+        "guidance": {"tip": "A から `j` を2回押します。", "keys": "jj"}
       },
       {
         "text": "A\nB\nC",
         "cursor": 0,
         "mode": "NORMAL",
         "label": "A の行へ移動",
-        "guidance": {"tip": "C から `k` を2回押そう。", "keys": "kk"}
+        "guidance": {"tip": "C から `k` を2回押します。", "keys": "kk"}
       }
     ],
     "completion": {
@@ -101,13 +101,13 @@ export const chapter02: Lesson[] = [
         "k"
       ]
     },
-    "intro": "`j` で下へ、`k` で上へ動くよ。C の行まで下りてから、A の行に戻ろう。",
+    "intro": "`j` で下、`k` で上に動きます。C の行まで下りて、A の行に戻りましょう！",
     "hints": [
-      "まずは一番下の C を目指そう。",
-      "A から `j` を2回、そのあと `k` を2回押そう。",
+      "C は A の2行下です。",
+      "`j` を2回、次に `k` を2回押します。",
       "jjkk"
     ],
-    "feedback": "一番下の行まで進んで、元の行に戻れたね。",
+    "feedback": "A の行に戻りました！",
     "referenceSolutions": [
       "jjkk"
     ],
@@ -138,26 +138,26 @@ export const chapter02: Lesson[] = [
         "cursor": 10,
         "mode": "NORMAL",
         "label": "右下の i へ移動",
-        "guidance": {"tip": "`j` で下へ2行、`l` で右へ2文字進んでみよう。", "keys": "jjll"}
+        "guidance": {"tip": "`j` で下へ2行、`l` で右へ2文字進みます。", "keys": "jjll"}
       },
       {
         "text": "abc\ndef\nghi",
         "cursor": 5,
         "mode": "NORMAL",
         "label": "真ん中の e へ移動",
-        "guidance": {"tip": "右下から `k` で上へ、`h` で左へ1つずつ進もう。", "keys": "kh"}
+        "guidance": {"tip": "右下から `k` で上へ、`h` で左へ1つずつ進みます。", "keys": "kh"}
       }
     ],
     "completion": {
       "requiredCommands": []
     },
-    "intro": "右下の i に着いたら、真ん中の e に移動しよう。どんな道順でもいいよ。",
+    "intro": "右下の i を通って、真ん中の e に移動してください！",
     "hints": [
-      "右下まで、縦と横に2つずつ進もう。",
-      "上下は `j` と `k`、左右は `h` と `l` で動けるよ。",
+      "右下までは縦に2つ、横に2つです。",
+      "上下の移動は `j` と `k`、左右は `h` と `l` です。",
       "jjllkh"
     ],
-    "feedback": "2つの目印を順番に回れたね。",
+    "feedback": "i から e までは、上からでも左からでも2打鍵です！",
     "referenceSolutions": [
       "jjllkh"
     ],
@@ -192,13 +192,13 @@ export const chapter02: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "2行目に1文字足して blue にしよう。どこで入力を始めればいいかな？",
+    "intro": "2行目に1文字足して blue にしましょう！",
     "hints": [
-      "l と e の間に u が入るよ。",
-      "`j` で下へ、`l` で e まで進もう。`i` で u を入力して、`Esc` で終わりだよ。",
+      "l と e の間に u を入れます。",
+      "`j` で下へ、`l` で e まで進みます。`i` で u を入れたら `Esc` を押します。",
       "jlliu<Esc>"
     ],
-    "feedback": "1行目はそのまま、2行目を直せたね。",
+    "feedback": "`i` で入力した文字は、カーソルの左に入ります。",
     "referenceSolutions": [
       "jlliu<Esc>"
     ],

@@ -12,6 +12,7 @@ import type { Lesson, Mode, Observation, Snapshot } from './types';
 interface Props {
     lesson: Lesson;
     disabled: boolean;
+    touchKeys?: boolean;
     language?: 'cpp';
     keystrokes?: number;
     onObserve: (event: Observation) => void;
@@ -52,7 +53,7 @@ function positionAt(text: string, offset: number) {
     return { line: lines.length, column: lines[lines.length - 1].length + 1 };
 }
 
-export function LessonEditor({ lesson, disabled, language, keystrokes, onObserve }: Props) {
+export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes, onObserve }: Props) {
     const viewRef = useRef<EditorView | null>(null);
     const rootRef = useRef<HTMLDivElement>(null);
     const callbacks = useRef({ onObserve, disabled });
@@ -94,12 +95,39 @@ export function LessonEditor({ lesson, disabled, language, keystrokes, onObserve
     }, [disabled]);
     // A new instance isolates local history; Vim's global registers/search/repeat are reset on creation.
     const extensions = useMemo(() => [
-        vim(), markSelection, ...(language === 'cpp' ? [cpp()] : []), EditorState.tabSize.of(2), EditorView.contentAttributes.of({ 'aria-label': 'Vimエディタ' }),
+        vim(), markSelection, ...(language === 'cpp' ? [cpp()] : []), EditorState.tabSize.of(2), EditorView.contentAttributes.of({ 'aria-label': 'Vimエディタ', inputmode: touchKeys ? 'none' : 'text' }),
         EditorView.domEventHandlers({ mousedown: (event, view) => { event.preventDefault(); view.focus(); return true; } }),
-    ], [language]);
+    ], [language, touchKeys]);
+    const record = (key: string, mode: Mode) => {
+        keys.current.push(key);
+        soundEngine.unlock();
+        if (mode !== 'INSERT' || key === 'Esc') buffer.current += key;
+        schedule();
+    };
+    const tap = (key: string) => {
+        const view = viewRef.current;
+        const cm = view && getCM(view);
+        if (!view || !cm || disabled) return;
+        flush();
+        const { mode, cursor } = snapshot(view, rootRef.current);
+        record(key, mode);
+        if (mode === 'INSERT' && key !== 'Esc') {
+            if (key === 'Backspace') {
+                if (cursor > 0) view.dispatch({ changes: { from: cursor - 1, to: cursor }, userEvent: 'delete.backward' });
+            } else {
+                view.dispatch(view.state.replaceSelection(key), { userEvent: 'input.type', scrollIntoView: true });
+            }
+        } else {
+            Vim.handleKey(cm, key === 'Esc' ? '<Esc>' : key, 'user');
+        }
+        flush();
+    };
+    const buttons = status.mode === 'INSERT' ? ['a', 'c', 't', 'n', ' ', 'Backspace']
+        : lesson.order === 3 ? ['h', 'j', 'k', 'l', 'u'] : ['i', 'a', 'u'];
     const { line, column } = positionAt(status.text, status.cursor);
     return <div ref={rootRef} className="h-full flex flex-col min-h-0"
         onKeyDownCapture={event => {
+            if ((event.target as Element).closest('.dojo-touch-pad')) return;
             flush();
             if (disabled) { event.preventDefault(); event.stopPropagation(); return; }
             if (['Shift', 'Control', 'Meta', 'Alt', 'CapsLock'].includes(event.key)) return;
@@ -109,10 +137,7 @@ export function LessonEditor({ lesson, disabled, language, keystrokes, onObserve
             if (event.metaKey || event.altKey || (event.ctrlKey && event.key.toLowerCase() !== 'r')) return;
             if (event.nativeEvent.isComposing || event.key === 'Process' || event.key === 'Dead') { external.current = true; schedule(); return; }
             const key = event.ctrlKey ? 'Ctrl+r' : event.key === 'Escape' ? 'Esc' : event.key;
-            keys.current.push(key);
-            soundEngine.unlock();
-            if (before.mode !== 'INSERT' || key === 'Esc') buffer.current += key;
-            schedule();
+            record(key, before.mode);
         }}
         onInputCapture={schedule}
         onPasteCapture={() => { external.current = true; schedule(); }}
@@ -143,5 +168,12 @@ export function LessonEditor({ lesson, disabled, language, keystrokes, onObserve
             <span className="dojo-status-position" aria-label={`${line}行 ${column}列`}>{line}:{column}</span>
             {keystrokes !== undefined && <span>{keystrokes} 打鍵</span>}
         </div>
+        {touchKeys && <div className="dojo-touch-pad" role="group" aria-label="操作キー">
+            {[...buttons, 'Esc'].map(key => <button type="button" key={key} disabled={disabled}
+                className="dojo-mono" data-key={key}
+                onMouseDown={event => event.preventDefault()} onClick={() => tap(key)}>
+                {key === ' ' ? 'Space' : key}
+            </button>)}
+        </div>}
     </div>;
 }

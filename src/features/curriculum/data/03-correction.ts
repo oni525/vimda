@@ -34,13 +34,13 @@ export const chapter03: Lesson[] = [
         "x"
       ]
     },
-    "intro": "`x` を押すと、カーソルのある文字を消せるよ。",
+    "intro": "`x` でカーソルの位置の文字を消せます。余分な a を消しましょう！",
     "hints": [
-      "a が2つ並んでいるね。",
-      "最初からカーソルが2つ目の a にあるよ。そのまま `x` を押そう。",
+      "a が2つ並んでいます。",
+      "カーソルは2つ目の a にあります。そのまま `x` を押します。",
       "x"
     ],
-    "feedback": "余分な a を1つ消せたね。",
+    "feedback": "a が1つになりました！",
     "referenceSolutions": [
       "x"
     ],
@@ -72,13 +72,13 @@ export const chapter03: Lesson[] = [
         "text": "at",
         "mode": "NORMAL",
         "label": "c を消して at にする",
-        "guidance": {"tip": "先頭の c を `x` で消そう。", "keys": "x"}
+        "guidance": {"tip": "先頭の c を `x` で消します。", "keys": "x"}
       },
       {
         "text": "cat",
         "mode": "NORMAL",
         "label": "取り消して cat に戻す",
-        "guidance": {"tip": "`u` を押すと、消した c が戻るよ。", "keys": "u"}
+        "guidance": {"tip": "`u` を押すと、消した c が戻ります。", "keys": "u"}
       }
     ],
     "completion": {
@@ -87,13 +87,13 @@ export const chapter03: Lesson[] = [
         "u"
       ]
     },
-    "intro": "`x` で c を消してみよう。そのあと `u` を押すと、今の削除を取り消せるよ。",
+    "intro": "`x` で c を消してから、`u` で**取り消し**てみましょう！",
     "hints": [
-      "いったん at にしてから、cat に戻そう。",
-      "`x` で c を消したら、`u` で元に戻そう。",
+      "いったん at にしてから cat に戻します。",
+      "`x` のあとに `u` を押します。",
       "xu"
     ],
-    "feedback": "消した c が戻ったね。`u` で直前の編集を取り消せるよ。",
+    "feedback": "c が戻りました！ `u` で直前の編集を取り消せます。",
     "referenceSolutions": [
       "xu"
     ],
@@ -125,19 +125,19 @@ export const chapter03: Lesson[] = [
         "text": "at",
         "mode": "NORMAL",
         "label": "c を消して at にする",
-        "guidance": {"tip": "先頭の c を `x` で消そう。", "keys": "x"}
+        "guidance": {"tip": "先頭の c を `x` で消します。", "keys": "x"}
       },
       {
         "text": "cat",
         "mode": "NORMAL",
         "label": "取り消して cat に戻す",
-        "guidance": {"tip": "直前の削除を `u` で取り消そう。", "keys": "u"}
+        "guidance": {"tip": "直前の削除を `u` で取り消します。", "keys": "u"}
       },
       {
         "text": "at",
         "mode": "NORMAL",
         "label": "削除をやり直して at にする",
-        "guidance": {"tip": "`Ctrl` を押しながら `r` を押そう。", "keys": "<C-r>"}
+        "guidance": {"tip": "`Ctrl` を押しながら `r` を押します。", "keys": "<C-r>"}
       }
     ],
     "completion": {
@@ -147,13 +147,13 @@ export const chapter03: Lesson[] = [
         "Ctrl+r"
       ]
     },
-    "intro": "c を消して `u` で戻そう。次に `Ctrl+r` を押すと、取り消した削除をやり直せるよ。",
+    "intro": "c を消して `u` で戻したら、`Ctrl+r` で削除をやり直しましょう！",
     "hints": [
-      "at → cat → at の順に変えてみよう。",
-      "`x`、`u` の順に押したら、`Ctrl` を押しながら `r` を押そう。",
+      "at → cat → at の順です。",
+      "`x`、`u` のあと、`Ctrl` を押しながら `r` を押します。",
       "xu<C-r>"
     ],
-    "feedback": "取り消した削除を `Ctrl+r` でやり直せたね。",
+    "feedback": "取り消しは `u`、やり直しは `Ctrl+r` です！",
     "referenceSolutions": [
       "xu<C-r>"
     ],
@@ -192,13 +192,13 @@ export const chapter03: Lesson[] = [
         "r"
       ]
     },
-    "intro": "`r` を押してから a を押そう。カーソルのある o が a に変わるよ。",
+    "intro": "`r` のあとに a を押して、o を a に変えましょう！",
     "hints": [
-      "真ん中の1文字だけが違うね。",
-      "`r` の次に押した文字で置き換わるよ。今回は a だね。",
+      "違うのは真ん中の1文字です。",
+      "`r` の次に、新しい文字を打ちます。",
       "ra"
     ],
-    "feedback": "`r` なら NORMAL のまま1文字を置き換えられるね。",
+    "feedback": "`r` なら NORMAL のまま1文字を置き換えられます。",
     "referenceSolutions": [
       "ra"
     ],
@@ -237,13 +237,13 @@ export const chapter03: Lesson[] = [
         "s"
       ]
     },
-    "intro": "`s` で ? を消すと、そのまま入力できるよ。ain を入れて `Esc` を押そう。",
+    "intro": "`s` で ? を消すと、すぐに入力できます。ain を入れて `Esc` を押しましょう！",
     "hints": [
-      "p と t を残して、真ん中に3文字入れよう。",
-      "? にカーソルを合わせて `s` を押すと、入力モードに切り替わるよ。",
+      "p と t の間に3文字入れます。",
+      "? の位置で `s` を押すと INSERT に切り替わります。",
       "sain<Esc>"
     ],
-    "feedback": "`r` は1文字だけ。`s` なら好きな長さの文字列に置き換えられるよ。",
+    "feedback": "`r` で入力できるのは1文字。`s` なら何文字でも入力できます！",
     "referenceSolutions": [
       "sain<Esc>"
     ],
@@ -278,13 +278,13 @@ export const chapter03: Lesson[] = [
     "completion": {
       "requiredCommands": []
     },
-    "intro": "coxt を cat に直そう。どこから手をつける？",
+    "intro": "coxt を cat に直してください！",
     "hints": [
-      "真ん中の o と x に注目しよう。",
-      "`r` で o を a に置き換えて、余分な x を `x` で消せるよ。",
+      "真ん中の o と x に注目です。",
+      "`r` で o を a に変え、余分な x を `x` で消します。",
       "lralx"
     ],
-    "feedback": "cat に直せたね。どちらを先に直してもいいよ。",
+    "feedback": "cat になりました！ 置き換えと削除はどちらが先でも構いません。",
     "referenceSolutions": [
       "lralx"
     ],
