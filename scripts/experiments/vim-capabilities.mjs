@@ -1,0 +1,146 @@
+// Run from the project root with Node and Chrome. No saved progress or user profile.
+import { createServer } from 'vite';
+import { spawn } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const rows = 'ab\ncd\nef';
+const goal = 'Xb\nXd\nXf';
+const cases = [
+  ['repeat', rows, 'rXj.j.', goal],
+  ['replace', 'abc', 'RXY<Esc>', 'XYc'],
+  ['register', 'ab', '"ayyl"ap', 'ab\nab'],
+  ['register retained', 'ab\ncd', '"ayyjdd"ap', 'ab\nab'],
+  ['search regex', 'one\ntwo\nthree', '/^t.o<CR>rX', 'one\nXwo\nthree'],
+  ['search class', 'a1 b3', '/[2-4]<CR>rX', 'a1 bX'],
+  ['increment', 'n=19', '<C-a>', 'n=20'],
+  ['decrement', 'n=19', '<C-x>', 'n=18'],
+  ['sequence', '0\n0\n0', 'VGg<C-a>', '1\n2\n3'],
+  ['block delete', rows, '<C-v>jjd', 'b\nd\nf'],
+  ['block insert', rows, '<C-v>jjIX<Esc>', 'Xab\nXcd\nXef'],
+  ['block paste', rows, '<C-v>jjd$p', 'ba\ndc\nfe'],
+  ['macro move', 'a1\nb2\nc3\nd4\ne5', 'qaxpj0q4@a', '1a\n2b\n3c\n4d\n5e'],
+  ['macro count', rows, 'qarXjq2@a', goal],
+  ['macro repeat', rows, 'qarXjq@a@@', goal],
+  ['macro search', 'ax bxx cxxx', 'qafxrYq2@a', 'aY bYY cxxx'],
+  ['macro insert', rows, 'qaIX<Esc>jq2@a', 'Xab\nXcd\nXef'],
+  ['macro clear while recording', 'abc', 'qarXq', 'Xbc'],
+  ['substitute', 'aa\nba', ':%s/a/x/g<CR>', 'xx\nbx'],
+  ['global', 'A>ax\nB>box\nA>box\nB>ax\nA>fox', ':g/^A/s/x$/y/<CR>', 'A>ay\nB>box\nA>boy\nB>ax\nA>foy'],
+  ['Vim capture', 'red:blue\nblue:red', ':%s/^\\(.*\\):.*/\\1:\\1/<CR>', 'red:red\nblue:blue'],
+  ['JS capture', 'red:blue\nblue:red', ':%s/^(.*):.*/$1:$1/<CR>', 'red:red\nblue:blue'],
+  ['nopcre capture', 'red:blue\nblue:red', ':set nopcre<CR>:%s/^\\(.*\\):.*/\\1:\\1/<CR>', 'red:red\nblue:blue'],
+  ['sort', 'b\na\nc', ':sort<CR>', 'a\nb\nc'],
+];
+const server = await createServer({
+  server: {host:'127.0.0.1', port:0, strictPort:false, open:false},
+  plugins: [{
+    name:'audit-only', enforce:'pre',
+    transform(code,id) {
+      if (!id.endsWith('/LessonEditor.tsx')) return;
+      const rule = "before.mode === 'NORMAL' && [':', 'q', 'Q'].includes(event.key)";
+      if (!code.includes(rule)) throw Error('Review input filter');
+      return code.replace(rule, '!window.relaxed && '+rule).replace('if (event.metaKey ||', `
+        if (window.relaxed && event.ctrlKey && ['a','v','x'].includes(event.key)) {
+            event.preventDefault();
+            event.stopPropagation();
+            record('Ctrl+' + event.key, before.mode);
+            Vim.handleKey(getCM(viewRef.current), '<C-' + event.key + '>', 'user');
+            return;
+        }
+        if (event.metaKey ||`);
+    },
+  }],
+});
+await server.listen();
+const profile = await mkdtemp(join(tmpdir(),'vim-audit-'));
+const chrome = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ['--headless','--no-first-run','--remote-debugging-pipe','--user-data-dir='+profile],
+  {stdio:['ignore','ignore','ignore','pipe','pipe']});
+let id = 0;
+const pending = new Map();
+let buffer = '';
+chrome.stdio[4].setEncoding('utf8').on('data', data => {
+  const messages = (buffer+data).split('\0');
+  buffer = messages.pop();
+  for (const line of messages) {
+    const msg = JSON.parse(line);
+    pending.get(msg.id)?.(msg);
+    pending.delete(msg.id);
+  }
+});
+function send(method, params={}, sessionId) {
+  return new Promise((resolve,reject) => {
+    const timer = setTimeout(()=>reject(Error(method+' timeout')),10000);
+    pending.set(++id, msg => {
+      clearTimeout(timer);
+      if (msg.error) reject(Error(msg.error.message));
+      else resolve(msg.result);
+    });
+    chrome.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0');
+  });
+}
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+try {
+  const {targetId} = await send('Target.createTarget',{url:'about:blank'});
+  const {sessionId} = await send('Target.attachToTarget',{targetId,flatten:true});
+  const call = (method,params)=>send(method,params,sessionId);
+  const evaluate = async expression => {
+    const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});
+    if(r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || expression);
+    return r.result.value;
+  };
+  await call('Page.navigate',{url:server.resolvedUrls.local[0]});
+  for(let i=0;i<100 && !await evaluate('!!document.querySelector(".dojo-title")');i++) await wait(100);
+  await evaluate(`(async()=>{
+    const base='/src/features/curriculum/';
+    const {LessonEditor}=await import(base+'LessonEditor.tsx');
+    const {makeChallenges}=await import(base+'practice/exercise.ts');
+    const {startAttempt,advance,saveCompletion}=await import(base+'engine.ts');
+    const {createElement}=(await import('/node_modules/.vite/deps/react.js')).default;
+    const {createRoot}=(await import('/node_modules/.vite/deps/react-dom_client.js')).default;
+    const root=createRoot(document.body.appendChild(document.createElement('main')));
+    let serial=0;
+    window.setup=(start,goal,relaxed)=>{
+      window.relaxed=relaxed;
+      const [lesson]=makeChallenges([{id:'audit',start,goal,keys:'x'}],{});
+      let attempt=startAttempt(lesson,{});
+      window.events=[];
+      root.render(createElement(LessonEditor,{lesson,key:++serial,disabled:false,onObserve:event=>{
+        attempt=advance(lesson,attempt,event);
+        events.push([event.text,event.mode,attempt.keystrokes,saveCompletion(lesson,attempt,{})[lesson.id]?.best]);
+      }}));
+    };
+  })()`);
+  for(const relaxed of [false,true]) {
+    console.log(relaxed?'q and : allowed, Ctrl forwarded':'current');
+    for(const [name,start,route,goal] of cases) {
+      if(!relaxed && name.startsWith('macro') && name!=='macro count') continue;
+      if(relaxed && !name.startsWith('macro') && !route.startsWith(':') && !route.includes('<C-')) continue;
+      await evaluate('setup(...'+JSON.stringify([start,goal,relaxed])+')');
+      await wait(60);
+      const tokens=route.match(/<[^>]+>|./g);
+      for(const token of tokens) {
+        const ctrl=token.startsWith('<C-');
+        const key=ctrl?token[3]:({'<Esc>':'Escape','<CR>':'Enter'}[token]||token);
+        const shift=/^[A-Z@:$^()%*"]$/.test(key);
+        const vk=({'%':53,Escape:27,Enter:13,':':186,'/':191,'@':50,'$':52,'^':54,'(':57,')':48,'\\':220,'[':219,']':221,'-':189,'.':190,'*':56,'"':222}[key]||key.toUpperCase().charCodeAt(0));
+        const params={key,code:/^[a-z]$/i.test(key)?"Key"+key.toUpperCase():"",windowsVirtualKeyCode:vk,modifiers:ctrl?2:shift?8:0};
+        await call('Input.dispatchKeyEvent',{...params,type:ctrl?'rawKeyDown':'keyDown',text:ctrl?'':key.length===1?key:key==='Enter'?'\r':''});
+        await call('Input.dispatchKeyEvent',{...params,type:'keyUp'});
+        await wait(7);
+      }
+      await wait(60);
+      const result=await evaluate('[events.at(-1),document.querySelector(".cm-content").innerText,document.querySelector(".cm-vim-panel input")?.value]');
+      const [last,visible] = result;
+      const ok=last?.[0]===goal && visible===goal && last[3]===tokens.length;
+      console.log(name,tokens.length,ok?'PASS':JSON.stringify(result));
+    }
+  }
+} finally {
+  chrome.kill();
+  await server.close();
+  await wait(300);
+  await rm(profile,{recursive:true,force:true,maxRetries:3});
+}

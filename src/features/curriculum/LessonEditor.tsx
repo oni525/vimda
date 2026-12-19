@@ -143,6 +143,11 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
             if (touchKeys && event.target instanceof HTMLInputElement) event.target.inputMode = 'none';
         }}
         onKeyDownCapture={event => {
+            // Let macOS switch input sources without sending a key to Vim.
+            if (event.key === 'Eisu' || event.code === 'Lang2') {
+                event.stopPropagation();
+                return;
+            }
             if ((event.target as Element).closest('.dojo-touch-pad, .dojo-keyboard')) return;
             flush();
             if (disabled) { event.preventDefault(); event.stopPropagation(); return; }

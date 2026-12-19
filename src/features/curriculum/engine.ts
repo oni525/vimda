@@ -1,3 +1,4 @@
+import { unlockAll } from '../tester/environment.ts';
 import { combineUsage, commandKey, readUsage, type Usage } from './learning.ts';
 import type { Checkpoint, Lesson, Observation, Snapshot } from './types.ts';
 export const LEGACY_PROGRESS_KEY = 'vimGolfCurriculum.v1';
@@ -50,6 +51,7 @@ export function readCurriculum(storage: Pick<Storage, 'getItem'>, lessons: Lesso
     } catch { return {}; }
 }
 export function isUnlocked(lesson: Lesson, progress: Progress): boolean {
+    if (unlockAll) return true;
     const record = progress[lesson.id];
     return (allowsProgress(record) && record.revision === lesson.revision) || lesson.prerequisites.every(id => allowsProgress(progress[id]));
 }

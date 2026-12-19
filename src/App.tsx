@@ -1,3 +1,6 @@
+import { learningStorage, previewDate, tester, unlockAll } from './features/tester/environment';
+import { lazy, Suspense } from 'react';
+import { Wrench } from 'lucide-react';
 import { Settings, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { soundEngine } from './shared/audio/sound';
@@ -12,13 +15,18 @@ import { dailyIndex, dailyLessons, dailyUrl } from './features/curriculum/daily'
 import { useJapanDate } from './features/curriculum/useJapanDate';
 import { nextStage } from './features/curriculum/state';
 
+const TesterTools = import.meta.env.DEV && import.meta.env.MODE === 'tester'
+  ? lazy(() => import('./features/tester/TesterTools')) : null;
+
 function Session({ onReset }: { onReset: () => void }) {
-  const today = useJapanDate();
+  const realDate = useJapanDate();
+  const today = dailyLessons.find(item => item.date === previewDate)?.date ?? realDate;
+  const [testing, setTesting] = useState(false);
   const [initialDay] = useState(() => dailyLessons[dailyIndex(new URLSearchParams(location.search).get('daily'), today)]?.date);
   const [screen, setScreen] = useState<'title' | 'guide' | 'game'>(initialDay ? 'game' : 'title');
   const [played, setPlayed] = useState(false);
   const [seen] = useState(() => {
-    try { return hasSeenIntro(localStorage); } catch { return false; }
+    try { return hasSeenIntro(learningStorage()); } catch { return false; }
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(soundEngine.isEnabled);
@@ -50,7 +58,7 @@ function Session({ onReset }: { onReset: () => void }) {
   };
   const play = () => {
     if (screen === 'guide') {
-      try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* Session only. */ }
+      try { learningStorage().setItem(INTRO_KEY, '1'); } catch { /* Session only. */ }
     }
     if (next !== undefined) dispatch({ type: 'select', index: next });
     setPlayed(true);
@@ -62,6 +70,8 @@ function Session({ onReset }: { onReset: () => void }) {
         {!home && <button type="button" className="dojo-brand" aria-label="タイトルに戻る" onClick={() => navigate('title')}>
           <img src="/vimda-logo.svg" width="111" height="42" alt="Vim打" />
         </button>}
+        {tester && <button type="button" className="dojo-button dojo-button-quiet" style={{ color: '#efbf72' }}
+          aria-label="テストツール" title="テストツール" onClick={() => setTesting(true)}><Wrench size={17} /></button>}
         <button type="button" className="dojo-button dojo-button-quiet dojo-sound" aria-label="効果音"
           aria-pressed={soundOn} title={soundOn ? '効果音をオフにする' : '効果音をオンにする'}
           onMouseDown={event => event.preventDefault()} onClick={() => setSoundOn(soundEngine.toggleSound())}>
@@ -79,12 +89,23 @@ function Session({ onReset }: { onReset: () => void }) {
       </div>
     </header>
     {home && <TitleScreen daily={latest && (returning || progress[latest.id]) ? { date: latest.date, past: latest.date < today,
-        record: progress[latest.id], open: openDaily } : undefined} blocked={settingsOpen} resume={resume} onStart={returning ? play : guide} />}
-    {(played || screen === 'game') && <div hidden={screen !== 'game'} inert={screen !== 'game' || settingsOpen}>
-      <CurriculumGame today={today} tools={tools} curriculum={curriculum} blocked={screen !== 'game' || settingsOpen} />
+        record: progress[latest.id], open: openDaily } : undefined} blocked={settingsOpen || testing} resume={resume} onStart={returning ? play : guide} />}
+    {(played || screen === 'game') && <div hidden={screen !== 'game'} inert={screen !== 'game' || settingsOpen || testing}>
+      <CurriculumGame today={today} tools={tools} curriculum={curriculum} blocked={screen !== 'game' || settingsOpen || testing} />
     </div>}
-    {screen === 'guide' && <Introduction replay={returning} onPlay={play} blocked={settingsOpen}
+    {screen === 'guide' && <Introduction replay={returning} onPlay={play} blocked={settingsOpen || testing}
       hasReview={Object.values(progress).some(item => item.reviewAdded)} />}
+    {testing && TesterTools && <Suspense fallback={null}>
+      <TesterTools today={today} keys={screen === 'game' ? state.attempt.keyHistory : []}
+        onClose={() => setTesting(false)} onReset={onReset}
+        onStage={unlockAll ? (course, index) => {
+          dispatch({ type: 'switchCourse', course });
+          dispatch({ type: 'select', index });
+          setTesting(false);
+          setPlayed(true);
+          navigate('game');
+        } : undefined} />
+    </Suspense>}
     {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} onReplayIntro={returning && screen !== 'guide' ? guide : undefined} onReset={onReset} />}
   </>;
 }
@@ -92,7 +113,7 @@ function Session({ onReset }: { onReset: () => void }) {
 export default function App() {
   const [session, setSession] = useState(0);
   return <Session key={session} onReset={() => {
-    resetAppData(localStorage);
+    resetAppData(learningStorage());
     history.replaceState(history.state, '', dailyUrl(location.href, null));
     setSession(value => value + 1);
   }} />;

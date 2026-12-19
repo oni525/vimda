@@ -1,3 +1,4 @@
+import { learningStorage } from '../tester/environment';
 import { dailyStars, dailyLessons } from './daily';
 import { soundEngine } from '../../shared/audio/sound';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -45,14 +46,14 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
     const targetText = point.text ?? lesson.initialState.text;
     const next = nextStage(state);
     const [seen, setSeen] = useState<number[]>(() => {
-        try { return readSeenChapters(localStorage); } catch { return []; }
+        try { return readSeenChapters(learningStorage()); } catch { return []; }
     });
     const preview = chapterPreview(course, lesson, progress, seen);
     const nextChapter = nextChapterId(course, lesson, next === undefined ? undefined : lessons[next]);
     const startChapter = () => {
         const updated = [...seen, lesson.chapterId];
         setSeen(updated);
-        try { localStorage.setItem(CHAPTERS_KEY, JSON.stringify(updated)); } catch { /* Session only. */ }
+        try { learningStorage().setItem(CHAPTERS_KEY, JSON.stringify(updated)); } catch { /* Session only. */ }
         soundEngine.play('navigate');
     };
     const cue = guideCue(lesson, attempt);
