@@ -37,4 +37,4 @@ export interface Lesson {
     scoringPolicy: 'practice' | 'golf';
     par?: number;
 }
-export interface Observation extends Snapshot { commands: string[]; keys: string[]; externalInput: boolean }
+export interface Observation extends Snapshot { time?: number; commands: string[]; keys: string[]; externalInput: boolean }

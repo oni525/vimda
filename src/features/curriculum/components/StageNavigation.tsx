@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef } from 'react';
-import { Check, ChevronRight, LockKeyhole, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChartNoAxesColumn, Check, ChevronRight, LockKeyhole, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { isUnlocked, type Progress } from '../engine';
 import { chapterChallenges, courses, type CourseId } from '../lessons';
 import type { Lesson } from '../types';
 import { StageMarker } from './StageMarker';
 
 interface Props {
+    onRecord: () => void;
     sidebar: boolean;
     course: CourseId;
     current: Lesson;
@@ -18,7 +19,7 @@ interface Props {
 
 const courseIds = ['tutorial', 'practice'] as const;
 
-export function StageNavigation({ sidebar, course, current, progress, expanded, onToggle, onSelect, onSwitchCourse }: Props) {
+export function StageNavigation({ onRecord, sidebar, course, current, progress, expanded, onToggle, onSelect, onSwitchCourse }: Props) {
     const { lessons, chapters } = courses[course];
     const completed = lessons.filter(lesson => progress[lesson.id]?.completed).length;
     const list = useRef<HTMLDivElement>(null);
@@ -87,6 +88,9 @@ export function StageNavigation({ sidebar, course, current, progress, expanded, 
                 {courseIds.map(id => <button key={id} type="button" className="dojo-button" aria-pressed={id === course}
                     onClick={() => onSwitchCourse(id)}>{courses[id].title}</button>)}
             </div>
+            <button type="button" className="dojo-button dojo-record-open" aria-haspopup="dialog" onClick={onRecord}>
+                <ChartNoAxesColumn size={17} />学習記録
+            </button>
             {chapters.map(chapter => {
                 const { chapterId, chapter: title } = chapter[0];
                 return <details key={chapterId} open={chapterId === current.chapterId}>

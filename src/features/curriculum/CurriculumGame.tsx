@@ -13,6 +13,7 @@ import { LessonEditor } from './LessonEditor';
 import { CheatSheetModal } from './components/CheatSheetModal';
 import { GoalBuffer } from './components/GoalBuffer';
 import { BufferPair } from './components/BufferPair';
+import { LearningRecord } from './components/LearningRecord';
 import { StageNavigation } from './components/StageNavigation';
 import { StageMarker } from './components/StageMarker';
 import { VimInstruction } from '../../shared/ui/VimKey';
@@ -22,6 +23,7 @@ const wideBuffers = '(min-width: 37rem)';
 
 export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.ReactNode; blocked: boolean; curriculum: ReturnType<typeof useCurriculum> }) {
     const { state, dispatch, saved } = curriculum;
+    const [record, setRecord] = useState(false);
     const [dictionary, setDictionary] = useState(false);
     const [sidebar, setSidebar] = useState(() => window.matchMedia(wideNavigation).matches);
     const [navigationOpen, setNavigationOpen] = useState(() => window.matchMedia(wideNavigation).matches);
@@ -103,7 +105,7 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
 
     const hintVisible = state.hintFor === cue;
     useLayoutEffect(() => {
-        if (blocked || dictionary || preview || (!sidebar && navigationOpen)) return;
+        if (blocked || record || dictionary || preview || (!sidebar && navigationOpen)) return;
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.metaKey || event.shiftKey) return;
             const target = event.target instanceof Element ? event.target : null;
@@ -123,7 +125,7 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
         };
         window.addEventListener('keydown', onKeyDown, true);
         return () => window.removeEventListener('keydown', onKeyDown, true);
-    }, [attempt.cleared, attempt.hint, hintVisible, blocked, dictionary, preview, dispatch, retry, navigate, next, sidebar, navigationOpen]);
+    }, [attempt.cleared, attempt.hint, hintVisible, blocked, record, dictionary, preview, dispatch, retry, navigate, next, sidebar, navigationOpen]);
 
     return <div className="dojo-shell dojo-layout" data-touch-keys={touchKeys} data-multiline={lesson.initialState.text.includes('\n') || targetText.includes('\n')} data-navigation-open={navigationOpen}>
         <header className="dojo-stage-header">
@@ -146,7 +148,10 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
             </button>
             {!wideViewport && tools}
         </header>
-        <StageNavigation sidebar={sidebar} course={course} current={lesson} progress={progress} expanded={navigationOpen} onToggle={() => { soundEngine.play('toggle'); setNavigationOpen(value => !value); }} onSelect={navigate} onSwitchCourse={switchCourse} />
+        <StageNavigation onRecord={() => {
+            if (!sidebar) setNavigationOpen(false);
+            setRecord(true);
+        }} sidebar={sidebar} course={course} current={lesson} progress={progress} expanded={navigationOpen} onToggle={() => { soundEngine.play('toggle'); setNavigationOpen(value => !value); }} onSelect={navigate} onSwitchCourse={switchCourse} />
         <main className="dojo-workspace">
             <div className="dojo-task-bar">
                 <p><VimInstruction text={point.label} />{lesson.checkpoints.length > 1 && <span className="dojo-checkpoints dojo-mono">{Math.min(attempt.checkpoint + 1, lesson.checkpoints.length)}/{lesson.checkpoints.length}</span>}</p>
@@ -191,7 +196,7 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
                         </div>
                     </header>
                     <div id="lesson-editor-buffer" className="dojo-editor-buffer">
-                        <LessonEditor touchKeys={touchKeys} key={state.session} lesson={lesson} language={lesson.language} disabled={blocked || dictionary || !!preview || attempt.cleared}
+                        <LessonEditor touchKeys={touchKeys} key={state.session} lesson={lesson} language={lesson.language} disabled={blocked || record || dictionary || !!preview || attempt.cleared}
                             keystrokes={touchKeys || isPractice || lesson.order > 10 ? attempt.keystrokes : undefined} onObserve={event => dispatch({ type: 'observe', event })} />
                     </div>
                 </section>
@@ -206,6 +211,11 @@ export function CurriculumGame({ blocked, curriculum, tools }: { tools: React.Re
             {!saved && <p className="dojo-coaching" role="status">進捗を保存できません。再読み込みで記録が失われる可能性があります。</p>}
         </main>
         {!blocked && preview && <ChapterIntro lesson={lesson} preview={preview} onStart={startChapter} />}
+        {record && <LearningRecord progress={progress} onClose={() => setRecord(false)} onPlay={(target, index) => {
+            setRecord(false);
+            if (target !== course) dispatch({ type: 'switchCourse', course: target });
+            if (target !== course || index !== state.index || attempt.cleared) dispatch({ type: 'select', index });
+        }} />}
         <CheatSheetModal isOpen={dictionary} onClose={() => setDictionary(false)} />
     </div>;
 }

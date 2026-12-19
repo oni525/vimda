@@ -789,7 +789,6 @@ body {
   flex: 1; font-size: .8rem; padding-inline: .25rem; white-space: nowrap;
   color: var(--dojo-muted); background: transparent; border-color: transparent;
 }
-.dojo-settings-content .dojo-layout-options button { padding-inline: 1rem; border-color: var(--dojo-edge); }
 .dojo-keyboard .dojo-layout-options button:last-child { flex: 0 0 44px; }
 .dojo-layout-options button[aria-pressed=true], .dojo-keyboard button[aria-pressed=true] {
   background: var(--dojo-selection); color: var(--dojo-cyan);
@@ -803,3 +802,29 @@ body {
 .dojo-special-keys button[data-key=Esc] { color: var(--dojo-amber); }
 .dojo-keyboard button:disabled { opacity: .38; cursor: default; }
 .dojo-keyboard button:enabled:active { background: var(--dojo-accent); color: var(--dojo-accent-ink); }
+
+.dojo-record-open { width: 100%; margin-bottom: .5rem; color: var(--dojo-cyan); }
+.dojo-record { width: min(95vw, 36rem); height: min(90dvh, 46rem); }
+.dojo-record .dojo-dialog-header { z-index: 1; }
+.dojo-record section { margin-top: 1.25rem; }
+.dojo-record h3 { display: flex; justify-content: space-between; gap: .4rem; margin-bottom: .45rem; }
+.dojo-record h3 span { color: var(--dojo-accent); white-space: nowrap; }
+.dojo-record p { color: var(--dojo-muted); margin: .6rem 0; }
+.dojo-record summary, .record-entry, .record-command {
+  display: grid; gap: .5rem; align-items: center; min-height: 44px; width: 100%; text-align: left;
+  border-top: 1px solid var(--dojo-edge); font-size: .82rem; padding: .35rem .2rem;
+}
+.dojo-record summary { grid-template-columns: auto minmax(0, 1fr) 25% 3em; cursor: pointer; }
+.dojo-record summary::-webkit-details-marker { display: none; }
+.dojo-record details[open] summary svg { transform: rotate(90deg); }
+.dojo-record summary small { display: inline-block; width: 1.2rem; color: var(--dojo-muted); }
+.dojo-record summary .dojo-mono { text-align: right; }
+.record-bar { background: var(--dojo-edge); height: .45rem; border-radius: 1rem; overflow: hidden; }
+.record-bar i { display: block; height: 100%; background: var(--dojo-accent); border-radius: inherit; }
+.record-entry { grid-template-columns: 3em 1fr auto auto; padding-inline: .6rem; background: var(--dojo-bg); }
+.record-entry .dojo-mono, .record-entry svg, .record-command kbd { color: var(--dojo-accent); }
+.record-command { grid-template-columns: 1fr 1fr 1.3fr; text-align: end; }
+.record-command > :first-child { justify-self: start; }
+.dojo-record :is(summary,button:enabled):hover { cursor: pointer; background: var(--dojo-active-line); }
+.dojo-record button:disabled { color: var(--dojo-muted); opacity: .7; }
+.dojo-record :focus-visible { outline: 2px solid var(--dojo-cyan); outline-offset: -2px; }

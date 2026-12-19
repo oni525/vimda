@@ -1,7 +1,8 @@
+import { combineUsage, commandKey, readUsage, type Usage } from './learning.ts';
 import type { Checkpoint, Lesson, Observation, Snapshot } from './types.ts';
 export const LEGACY_PROGRESS_KEY = 'vimGolfCurriculum.v1';
 export const PROGRESS_KEY = 'vimGolfCurriculum.v2';
-export interface RecordEntry { revision: number; completed: boolean; best?: number; hintsUsed: boolean; reviewAdded?: true }
+export interface RecordEntry { revision: number; completed: boolean; best?: number; hintsUsed: boolean; reviewAdded?: true; usage?: Usage }
 export type Progress = Record<string, RecordEntry>;
 
 // A player who already unlocked the next original lesson can do the inserted
@@ -39,7 +40,9 @@ export function readCurriculum(storage: Pick<Storage, 'getItem'>, lessons: Lesso
                 continue;
             }
             if (value?.revision === lesson.revision && value.completed === true) {
+                const usage = readUsage(value.usage);
                 progress[lesson.id] = { revision: lesson.revision, completed: true, hintsUsed: value.hintsUsed === true,
+                    ...(usage && { usage }),
                     ...(Number.isSafeInteger(value.best) && value.best >= 0 ? { best: value.best } : {}) };
             }
         }
@@ -61,6 +64,7 @@ export interface Attempt {
     snapshot: Snapshot;
     checkpoint: number;
     commands: string[];
+    usage?: Usage;
     keystrokes: number;
     keyHistory: string[];
     hint: number;
@@ -95,16 +99,20 @@ export function startAttempt(lesson: Lesson, progress: Progress): Attempt {
 export function advance(lesson: Lesson, attempt: Attempt, event: Observation): Attempt {
     if (attempt.cleared) return attempt;
     const commands = [...new Set([...attempt.commands, ...event.commands])];
+    const key = commandKey(event.commands);
+    const usage = key && event.time ? combineUsage([attempt.usage, { [key]: { count: 1, last: event.time } }]) : attempt.usage;
     const checkpoint = attempt.checkpoint + (lesson.checkpoints[attempt.checkpoint] && matches(lesson.checkpoints[attempt.checkpoint], event) ? 1 : 0);
     const cleared = checkpoint === lesson.checkpoints.length && matches(lesson.checkpoints[lesson.checkpoints.length - 1], event)
         && lesson.completion.requiredCommands.every(command => commands.includes(command));
-    return { ...attempt, snapshot: event, checkpoint, commands, keystrokes: attempt.keystrokes + event.keys.length,
+    return { ...attempt, usage, snapshot: event, checkpoint, commands, keystrokes: attempt.keystrokes + event.keys.length,
         keyHistory: event.keys.length ? [...attempt.keyHistory, ...event.keys] : attempt.keyHistory,
         externalInput: attempt.externalInput || event.externalInput, cleared };
 }
 export function saveCompletion(lesson: Lesson, attempt: Attempt, progress: Progress): Progress {
     if (!attempt.cleared) return progress;
     const best = progress[lesson.id]?.best;
+    const usage = combineUsage([progress[lesson.id]?.usage, attempt.usage]);
     return { ...progress, [lesson.id]: { revision: lesson.revision, completed: true, hintsUsed: attempt.hint > 0,
+        ...(Object.keys(usage).length && { usage }),
         ...(!attempt.externalInput ? { best: best === undefined ? attempt.keystrokes : Math.min(best, attempt.keystrokes) } : best === undefined ? {} : { best }) } };
 }

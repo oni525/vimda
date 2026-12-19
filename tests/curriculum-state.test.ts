@@ -101,3 +101,26 @@ test('resuming keeps each course position and advances cleared stages', () => {
         assert.equal(restoreCurriculum(cleared.progress, raw).index, 1);
     }
 });
+
+test('usage counts completed commands on successful attempts across retries and reloads', () => {
+    let state = createCurriculum();
+    const press = (commands: string[], time: number, text = 'cat') => {
+        state = reduceCurriculum(state, { type: 'observe', event: {
+            text, cursor: 0, mode: 'NORMAL', selection: null, keys: ['x'], externalInput: false, commands, time,
+        } });
+    };
+    press(['x'], 1);
+    state = reduceCurriculum(state, { type: 'reset' });
+    press(['i'], 2);
+    press(['rZ', 'r'], 3);
+    press(['rA', 'r'], 4);
+    press(['Esc'], 5, 'a cat');
+    state = reduceCurriculum(state, { type: 'reset' });
+    press(['i'], 6);
+    press(['Esc'], 7, 'a cat');
+    const data = JSON.stringify({ schema: 1, records: state.progress });
+    const loaded = readCurriculum({ getItem: () => data }, allLessons);
+    assert.deepEqual(loaded[lessons[0].id].usage, {
+        i: { count: 2, last: 6 }, r: { count: 2, last: 4 }, Esc: { count: 2, last: 7 },
+    });
+});

@@ -76,7 +76,7 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
         const executed = didCommand.current || next.text !== last.current.text || next.cursor !== last.current.cursor || next.mode !== last.current.mode;
         const completed = next.mode !== 'PENDING' && next.mode !== 'SEARCH';
         const commands = completed ? commandsFor(buffer.current, executed) : [];
-        const observation = { ...next, commands, keys: keys.current, externalInput: external.current };
+        const observation = { ...next, time: Date.now(), commands, keys: keys.current, externalInput: external.current };
         keys.current = [];
         external.current = false;
         if (completed) { buffer.current = ''; didCommand.current = false; }
