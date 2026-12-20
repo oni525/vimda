@@ -13,8 +13,8 @@ test('both fixed layouts cover every letter and the symbol panel covers all prin
         assert.equal(new Set(keys).size, 95);
         for (let i = 32; i <= 126; i++) assert.ok(keys.includes(String.fromCharCode(i)));
     }
-    for (const key of ['q', '@', '"']) assert.ok(keyEnabled(key, 'NORMAL'));
-    for (const key of ['Q', ':']) {
+    for (const key of ['q', '@', ':', '"']) assert.ok(keyEnabled(key, 'NORMAL'));
+    for (const key of ['Q']) {
         assert.equal(keyEnabled(key, 'NORMAL'), false);
         assert.equal(keyEnabled(key, 'INSERT'), true);
     }
@@ -23,14 +23,14 @@ test('both fixed layouts cover every letter and the symbol panel covers all prin
 test('the mobile keypad covers both published routes and fits the available slots', () => {
     for (const lesson of allLessons) {
         const available = new Set(['<Esc>']);
-        for (const mode of ['NORMAL', 'PENDING', 'INSERT', 'VISUAL', 'VISUAL LINE', 'SEARCH'] as const) {
+        for (const mode of ['NORMAL', 'PENDING', 'INSERT', 'VISUAL', 'VISUAL LINE', 'SEARCH', 'COMMAND'] as const) {
             const { main, compact } = touchLayout(lesson, mode);
             const keys = main;
             assert.equal(new Set(keys).size, keys.length, lesson.id);
             if (!compact) {
                 assert.ok(main.length + Number(main.includes('Backspace')) <= 13, lesson.id);
-                if (mode === 'INSERT' || mode === 'SEARCH') assert.deepEqual(main.slice(-3), [' ', 'Backspace', 'Enter']);
-                if (mode === 'NORMAL') assert.ok(!keys.some(key => ['Q', ':'].includes(key)));
+                if (mode === 'INSERT' || mode === 'SEARCH' || mode === 'COMMAND') assert.deepEqual(main.slice(-3), [' ', 'Backspace', 'Enter']);
+                if (mode === 'NORMAL') assert.ok(!keys.some(key => ['Q'].includes(key)));
             }
             const letters = letterRows.abc.join('');
             const expanded = [...letters, ...letters.toUpperCase(), ...symbolRows.join(''), ' ', 'Ctrl+r', 'Enter'];

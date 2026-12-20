@@ -7,6 +7,7 @@ import { cpp } from '@codemirror/lang-cpp';
 import { soundEngine } from '../../shared/audio/sound';
 import { vscodeDark } from '../../shared/editor/vscode-dark';
 import { TouchPad } from './components/TouchPad';
+import { supportedEx } from './ex';
 import { commandsFor } from './keystrokes';
 import type { Lesson, Mode, Observation, Snapshot } from './types';
 
@@ -41,9 +42,9 @@ function snapshot(view: EditorView, root: HTMLDivElement | null): Snapshot {
     const cm = getCM(view);
     const state = cm?.state.vim;
     const input = state?.inputState;
-    const search = !!root?.querySelector('.cm-vim-panel input');
+    const prompt = root?.querySelector('.cm-vim-panel input');
     const pending = !!(state?.expectLiteralNext || input?.registerName || input?.operator || input?.keyBuffer.length || input?.prefixRepeat.length);
-    const mode: Mode = search ? 'SEARCH' : state?.insertMode ? 'INSERT' : state?.visualMode ? state.visualLine ? 'VISUAL LINE' : 'VISUAL' : pending ? 'PENDING' : 'NORMAL';
+    const mode: Mode = prompt ? (prompt.parentElement?.textContent === ':' ? 'COMMAND' : 'SEARCH') : state?.insertMode ? 'INSERT' : state?.visualMode ? state.visualLine ? 'VISUAL LINE' : 'VISUAL' : pending ? 'PENDING' : 'NORMAL';
     const range = view.state.selection.main;
     const macro = Vim.getVimGlobalState_().macroModeState;
     return { recording: macro.isRecording ? macro.latestRegister : undefined, text: view.state.doc.toString(), cursor: range.head, mode,
@@ -90,7 +91,7 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
             recordings.current.set(stopped, { keys, length: keys.length });
         }
         const executed = next.recording !== last.current.recording || didCommand.current || next.text !== last.current.text || next.cursor !== last.current.cursor || next.mode !== last.current.mode;
-        const completed = next.mode !== 'PENDING' && next.mode !== 'SEARCH';
+        const completed = next.mode !== 'PENDING' && next.mode !== 'SEARCH' && next.mode !== 'COMMAND';
         const commands = completed ? commandsFor(buffer.current, executed) : [];
         const observation = { ...next, time: Date.now(), commands, keys: keys.current, externalInput: external.current };
         keys.current = [];
@@ -123,7 +124,7 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
     };
     const blockedMacro = (key: string, before: Snapshot) => {
         setNotice('');
-        if (before.mode === 'INSERT' || before.mode === 'SEARCH') return false;
+        if (before.mode === 'INSERT' || before.mode === 'SEARCH' || before.mode === 'COMMAND') return false;
         const cm = viewRef.current && getCM(viewRef.current);
         if (!cm) return false;
         const input = cm.state.vim?.inputState;
@@ -161,7 +162,7 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
         }
         const prompt = rootRef.current?.querySelector<HTMLInputElement>('.cm-vim-panel input');
         if (prompt) {
-            // The panel's own keydown handler commits/cancels the search. Capture counts the key.
+            // The panel's own keydown handler commits/cancels the prompt. Capture counts the key.
             const event = { key: key === 'Esc' ? 'Escape' : key, bubbles: true, cancelable: true,
                 keyCode: key === 'Enter' ? 13 : key === 'Esc' ? 27 : key === 'Backspace' ? 8 : 0 };
             if (prompt.dispatchEvent(new KeyboardEvent('keydown', event)) && prompt.isConnected) {
@@ -201,8 +202,15 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
             if (disabled) { event.preventDefault(); event.stopPropagation(); return; }
             if (['Shift', 'Control', 'Meta', 'Alt', 'CapsLock'].includes(event.key)) return;
             const before = viewRef.current ? snapshot(viewRef.current, rootRef.current) : last.current;
-            // Keep Ex disabled; search and its prompt remain usable.
-            if (before.mode === 'NORMAL' && [':', 'Q'].includes(event.key)) { event.preventDefault(); event.stopPropagation(); return; }
+            if (before.mode === 'COMMAND' && event.key === 'Enter' && event.target instanceof HTMLInputElement
+                && event.target.value && !supportedEx(event.target.value)) {
+                event.preventDefault();
+                event.stopPropagation();
+                setNotice('コマンドを確認してください');
+                record('Enter', before.mode);
+                return;
+            }
+            if (before.mode === 'NORMAL' && event.key === 'Q') { event.preventDefault(); event.stopPropagation(); return; }
             if (event.metaKey || event.altKey || (event.ctrlKey && event.key.toLowerCase() !== 'r')) return;
             if (event.nativeEvent.isComposing || event.key === 'Process' || event.key === 'Dead') { external.current = true; schedule(); return; }
             const key = event.ctrlKey ? 'Ctrl+r' : event.key === 'Escape' ? 'Esc' : event.key;
@@ -220,6 +228,7 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
                 onCreateEditor={view => {
                     viewRef.current = view;
                     Vim.resetVimGlobalState_();
+                    Vim.setOption('pcre', false);
                     view.dispatch({ selection: { anchor: lesson.initialState.cursor } });
                     const cm = getCM(view);
                     if (cm) {
@@ -241,7 +250,7 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
                 </span>}
             </>}
             {notice && <span role="status" className="dojo-macro-notice">{notice}</span>}
-            {!status.recording && pendingKeys && status.mode !== 'SEARCH' && <span className="dojo-status-pending" aria-label={`入力待ち ${pendingKeys}`}>{pendingKeys}…</span>}
+            {!status.recording && pendingKeys && status.mode !== 'SEARCH' && status.mode !== 'COMMAND' && <span className="dojo-status-pending" aria-label={`入力待ち ${pendingKeys}`}>{pendingKeys}…</span>}
             <span className="dojo-status-position" aria-label={`${line}行 ${column}列`}>{line}:{column}</span>
             {keystrokes !== undefined && <span>{keystrokes} 打鍵</span>}
         </div>

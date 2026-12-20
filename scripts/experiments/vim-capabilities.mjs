@@ -21,6 +21,7 @@ const cases = [
   ['block insert', rows, '<C-v>jjIX<Esc>', 'Xab\nXcd\nXef'],
   ['block paste', rows, '<C-v>jjd$p', 'ba\ndc\nfe'],
   ['macro move', 'a1\nb2\nc3\nd4\ne5', 'qaxpj0q4@a', '1a\n2b\n3c\n4d\n5e'],
+  ['macro by hand', 'a1\nb2\nc3\nd4\ne5', 'xpj0'.repeat(4)+'xp', '1a\n2b\n3c\n4d\n5e'],
   ['macro count', rows, 'qarXjq2@a', goal],
   ['macro repeat', rows, 'qarXjq@a@@', goal],
   ['macro search', 'ax bxx cxxx', 'qafxrYq2@a', 'aY bYY cxxx'],
@@ -32,8 +33,15 @@ const cases = [
   ['substitute', 'aa\nba', ':%s/a/x/g<CR>', 'xx\nbx'],
   ['global', 'A>ax\nB>box\nA>box\nB>ax\nA>fox', ':g/^A/s/x$/y/<CR>', 'A>ay\nB>box\nA>boy\nB>ax\nA>foy'],
   ['Vim capture', 'red:blue\nblue:red', ':%s/^\\(.*\\):.*/\\1:\\1/<CR>', 'red:red\nblue:blue'],
-  ['JS capture', 'red:blue\nblue:red', ':%s/^(.*):.*/$1:$1/<CR>', 'red:red\nblue:blue'],
-  ['nopcre capture', 'red:blue\nblue:red', ':set nopcre<CR>:%s/^\\(.*\\):.*/\\1:\\1/<CR>', 'red:red\nblue:blue'],
+  ['substitute newline', '2,3,5,7', ':%s/,/\\r/g<CR>', '2\n3\n5\n7'],
+  ['global delete', 'keep\n#foo\na\n#b', ':g/^#/d<CR>', 'keep\na'],
+  ['inverse', 'a1\nb2\na3', ':v/^a/d<CR>', 'a1\na3'],
+  ['substitute local', 'aa\naa', ':s/a/x/<CR>', 'xa\naa'],
+  ['substitute cancel', 'aa', ':s/a/x/<Esc>rY', 'Ya'],
+  ['substitute repeat', 'aaaaaaaaaaaa', ':%s/a/x/g<CR>', 'xxxxxxxxxxxx'],
+  ['substitute unsupported', 'abc', ':set pcre<CR><Esc>rY', 'Ybc'],
+  ['substitute undo', 'aa', ':%s/a/x/g<CR>urY', 'Ya'],
+  ['substitute by hand', 'aaaaaaaaaaaa', 'rx'+'l.'.repeat(11), 'xxxxxxxxxxxx'],
   ['sort', 'b\na\nc', ':sort<CR>', 'a\nb\nc'],
 ];
 const server = await createServer({
@@ -42,9 +50,7 @@ const server = await createServer({
     name:'audit-only', enforce:'pre',
     transform(code,id) {
       if (!id.endsWith('/LessonEditor.tsx')) return;
-      const rule = "before.mode === 'NORMAL' && [':', 'Q'].includes(event.key)";
-      if (!code.includes(rule)) throw Error('Review input filter');
-      return code.replace(rule, '!window.relaxed && '+rule).replace('if (event.metaKey ||', `
+      return code.replace('if (event.metaKey ||', `
         if (window.relaxed && event.ctrlKey && ['a','v','x'].includes(event.key)) {
             event.preventDefault();
             event.stopPropagation();
@@ -117,17 +123,20 @@ try {
     };
   })()`);
   for(const [relaxed,touch] of [[false,false],[false,true],[true,false]]) {
-    console.log(relaxed?': allowed, Ctrl forwarded':touch?'touch':'current');
+    console.log(relaxed?'Ctrl forwarded':touch?'touch':'current');
     for(const [name,start,route,goal] of cases) {
-      const regression=/^(macro|register)/.test(name);
+      const regression=/^(macro|register|search|substitute)/.test(name) || route.startsWith(':');
       if(touch && !regression) continue;
-      if(!relaxed && route.startsWith(':')) continue;
-      if(relaxed && !route.startsWith(':') && !route.includes('<C-')) continue;
+      if(relaxed && !route.includes('<C-')) continue;
       await evaluate('setup(...'+JSON.stringify([start,goal,relaxed,touch])+')');
       await wait(60);
       if(touch) await evaluate('document.querySelector(".dojo-more-keys").click()');
       const tokens=route.match(/<[^>]+>|./g);
       for(const [i,token] of tokens.entries()) {
+        if(i===1 && route.startsWith(':')) {
+          await wait(60);
+          if(!await evaluate("events.at(-1)?.[1] === 'COMMAND'")) throw Error('Missing COMMAND mode');
+        }
         if(name==='macro clear while recording' && i===4) {
           await wait(40);
           if(!await evaluate('document.querySelector(".dojo-recording")?.innerText.includes("@a") && document.querySelector(".dojo-recorded-keys")?.innerText==="r X" && !events.at(-1)[3]')) throw Error('Missing recording indicator or early completion');
@@ -137,7 +146,7 @@ try {
           if(!await evaluate('!!document.querySelector(".dojo-macro-notice")')) throw Error('Missing notice: '+name);
         }
         if(touch) {
-          const key=token==='<Esc>'?'Esc':token;
+          const key=token==='<Esc>'?'Esc':token==='<CR>'?'Enter':token;
           await evaluate(`(async key=>{
             const click=async button=>{button.click(); await new Promise(r=>setTimeout(r,15))};
             const find=()=>Array.from(document.querySelectorAll('[data-key]')).find(b=>b.dataset.key===key);
@@ -153,8 +162,8 @@ try {
         }
         const ctrl=token.startsWith('<C-');
         const key=ctrl?token[3]:({'<Esc>':'Escape','<CR>':'Enter'}[token]||token);
-        const shift=/^[A-Z@:$^()%*"]$/.test(key);
-        const vk=({'%':53,Escape:27,Enter:13,':':186,'/':191,'@':50,'$':52,'^':54,'(':57,')':48,'\\':220,'[':219,']':221,'-':189,'.':190,'*':56,'"':222}[key]||key.toUpperCase().charCodeAt(0));
+        const shift=/^[A-Z#@:$^()%*"]$/.test(key);
+        const vk=({',':188,'#':51,'%':53,Escape:27,Enter:13,':':186,'/':191,'@':50,'$':52,'^':54,'(':57,')':48,'\\':220,'[':219,']':221,'-':189,'.':190,'*':56,'"':222}[key]||key.toUpperCase().charCodeAt(0));
         const params={key,code:/^[a-z]$/i.test(key)?"Key"+key.toUpperCase():"",windowsVirtualKeyCode:vk,modifiers:ctrl?2:shift?8:0};
         await call('Input.dispatchKeyEvent',{...params,type:ctrl?'rawKeyDown':'keyDown',text:ctrl?'':key.length===1?key:key==='Enter'?'\r':''});
         await call('Input.dispatchKeyEvent',{...params,type:'keyUp'});
@@ -169,6 +178,26 @@ try {
       console.log(name,tokens.length,ok?'PASS':JSON.stringify(result));
     }
   }
+  // Exercise the real first lesson without using its required lowercase i.
+  await call('Emulation.setDeviceMetricsOverride',{width:375,height:655,deviceScaleFactor:1,mobile:true});
+  await evaluate("localStorage.vimGolfIntroSeen='1'; localStorage.vimGolfChaptersSeen='[1]'");
+  await call('Page.reload');
+  await wait(800);
+  await evaluate('document.querySelector("[aria-keyshortcuts=Enter]").click()');
+  await wait(400);
+  await evaluate(`(async()=>{
+    const click=async b=>{b.click();await new Promise(r=>setTimeout(r,60))};
+    await click(document.querySelector('.dojo-more-keys'));
+    await click(document.querySelector('[aria-label=Shift]'));
+    for(const key of ['I','a',' ','Esc']) await click([...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===key));
+  })()`);
+  await wait(900);
+  const message=await evaluate('document.querySelector("section[aria-label=レッスン案内]").innerText');
+  if(!message.includes('「やり直す」') || message.includes('Ctrl')) throw Error(message);
+  await evaluate('document.querySelector(".dojo-retry").click()');
+  await wait(200);
+  if(!await evaluate('document.querySelector(".cm-content").innerText==="cat"')) throw Error('Retry failed');
+  console.log('Mobile retry PASS');
 } finally {
   chrome.kill();
   await server.close();

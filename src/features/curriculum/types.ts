@@ -1,4 +1,4 @@
-export type Mode = 'NORMAL' | 'INSERT' | 'VISUAL' | 'VISUAL LINE' | 'SEARCH' | 'PENDING';
+export type Mode = 'NORMAL' | 'INSERT' | 'VISUAL' | 'VISUAL LINE' | 'SEARCH' | 'COMMAND' | 'PENDING';
 export interface Snapshot {
     recording?: string;
     text: string;

@@ -17,6 +17,7 @@ interface Props {
     cue: ReturnType<typeof guideCue>;
     bestScore?: number;
     beginner: boolean;
+    touchKeys: boolean;
     completion?: string;
     dailyDate?: string;
     nextChapter?: number;
@@ -38,7 +39,7 @@ const requiredActions: Record<string, string> = {
     countFind: '回数を指定した文字の検索',
 };
 
-function GuideMessage({ lesson, point, attempt, cue }: Props) {
+function GuideMessage({ lesson, point, attempt, cue, touchKeys }: Props) {
     if (cue === 'intro' && point.guidance?.intro) return <VimInstruction text={point.guidance.intro} />;
     if (cue === 'feedback') return <VimInstruction text={lesson.feedback} />;
     if (cue === 'stopRecording') return <><VimKey value="q" /> で録画を終えましょう！</>;
@@ -51,9 +52,11 @@ function GuideMessage({ lesson, point, attempt, cue }: Props) {
     }
     if (cue === 'missing') {
         const missing = lesson.completion.requiredCommands.filter(command => !attempt.commands.includes(command));
-        return <>目標と一致しました！ 今度は {missing.map((command, index) => <span key={command}>
+        const actions = missing.map((command, index) => <span key={command}>
             {index > 0 && '、'}{requiredActions[command] ?? <VimKey value={command === 'search' ? '/' : command} />}
-        </span>)} を使ってみましょう。<kbd>Ctrl + Enter</kbd> でやり直せます。</>;
+        </span>);
+        if (touchKeys) return <>できましたね！ ただ、{actions} を使ってほしいので、「やり直す」からもう一度やってみましょう！</>;
+        return <>目標と一致しました！ 今度は {actions} を使ってみましょう。<kbd>Ctrl + Enter</kbd> でやり直せます。</>;
     }
     return null;
 }

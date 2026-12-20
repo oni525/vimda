@@ -161,14 +161,14 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
         <main className="dojo-workspace">
             <div className="dojo-task-bar">
                 <p><VimInstruction text={point.label} />{lesson.checkpoints.length > 1 && <span className="dojo-checkpoints dojo-mono">{Math.min(attempt.checkpoint + 1, lesson.checkpoints.length)}/{lesson.checkpoints.length}</span>}</p>
-                <button type="button" className="dojo-button dojo-retry" data-cleared={attempt.cleared}
-                    title="やり直す（Ctrl + Enter）" aria-keyshortcuts="Control+Enter" onClick={retry}>
+                <button type="button" className={touchKeys && cue === 'missing' ? 'dojo-button dojo-retry dojo-button-primary' : 'dojo-button dojo-retry'} data-cleared={attempt.cleared}
+                    title={touchKeys ? undefined : 'やり直す（Ctrl + Enter）'} aria-keyshortcuts="Control+Enter" onClick={retry}>
                     <RotateCcw size={14} aria-hidden="true" />{attempt.cleared ? '再挑戦' : 'やり直す'}
                 </button>
             </div>
 
             <section aria-label="レッスン案内">
-                <LessonGuide key={`${state.session}-${cue}-${attempt.checkpoint}`} lesson={lesson} point={point} attempt={attempt} cue={cue}
+                <LessonGuide touchKeys={touchKeys} key={`${state.session}-${cue}-${attempt.checkpoint}`} lesson={lesson} point={point} attempt={attempt} cue={cue}
                     dailyDate={day} bestScore={progress[lesson.id]?.best} beginner={!isPractice && lesson.order <= 10}
                     completion={!day && courseComplete ? '全問クリア' : finale ? '本編修了' :
                         chapterEnd ? `第${lesson.chapterId}章クリア！` : undefined}

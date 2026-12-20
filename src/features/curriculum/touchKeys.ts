@@ -10,8 +10,8 @@ const digits = '1234567890';
 export const symbolRows = [digits, '!@#$%^&*()', '-_=+[]{}<>', ';:\'"\x60~|\\', ',./?'];
 const punctuation = symbolRows.slice(1).join('');
 export function keyEnabled(key: string, mode: Mode) {
-    if (mode === 'NORMAL' && [':', 'Q'].includes(key)) return false;
-    return key !== 'Ctrl+r' || (mode !== 'INSERT' && mode !== 'SEARCH');
+    if (mode === 'NORMAL' && key === 'Q') return false;
+    return key !== 'Ctrl+r' || (mode !== 'INSERT' && mode !== 'SEARCH' && mode !== 'COMMAND');
 }
 const commands = 'hjklwbe0^$gG+fFtT;,%/nN*iaIAoOvVxXsScrdcyYpPuJ.<>WBECD~';
 const unique = (keys: string[]) => [...new Set(keys)];
@@ -36,7 +36,8 @@ function literalKeys(lesson: Lesson, route: string[], search: boolean) {
 }
 
 export function touchLayout(lesson: Lesson, mode: Mode) {
-    const typing = mode === 'INSERT' || mode === 'SEARCH';
+    const typing = mode === 'INSERT' || mode === 'SEARCH' || mode === 'COMMAND';
+    if (mode === 'COMMAND') return { main: [...'sgd/%^$.*', ' ', 'Backspace', 'Enter'], compact: false };
     if (['vim.insert-first', 'vim.insert-review', 'vim.move-horizontal'].includes(lesson.id)) {
         const main = typing ? ['a', 'c', 't', 'n', ' ', 'Backspace']
             : lesson.id === 'vim.move-horizontal' ? ['h', 'j', 'k', 'l', 'u', '0'] : ['i', 'a', 'u'];
