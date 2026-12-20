@@ -1,13 +1,29 @@
-import { lessons } from './lessons.ts';
+import { courses, lessons, tutorialLevel } from './lessons.ts';
 
 export type Usage = Record<string, { count: number; last: number }>;
-export const taught = lessons.flatMap(lesson => lesson.introducedCommands.map(key => ({ key, lesson })));
+const advancedCommands: Record<string, string[]> = {
+    store: ['"0'], keep: ['"a'], record: ['qa', '@a'], again: ['@@'],
+    column: ['Ctrl+v'], plus: ['Ctrl+a'], minus: ['Ctrl+x'], sequence: ['gCtrl+a'],
+    once: [':%s'], all: [':s'], global: [':g'], inverse: [':v'],
+};
+
+export const taught = [
+    ...lessons.flatMap((lesson, index) => lesson.introducedCommands
+        .filter(key => !key.startsWith('count'))
+        .map(key => ({ key, lesson, index, course: 'tutorial' as const, level: tutorialLevel(lesson.chapterId) }))),
+    ...courses.advanced.lessons.flatMap((lesson, index) =>
+        (advancedCommands[lesson.id.slice('advanced.'.length)] ?? [])
+            .map(key => ({ key, lesson, index, course: 'advanced' as const, level: '上級編' }))),
+];
 const known = new Set(taught.map(({ key }) => key));
 
-// A counted command can also emit a category, e.g. 2j emits j and countMove.
-// Keep the concrete command, never its operand or search text.
-export function commandKey(commands: string[]) {
-    return commands.find(key => known.has(key) && !key.startsWith('count'));
+// Store only taught command names, never register contents, search strings or replacement text.
+export function commandKeys(commands: string[]) {
+    return [...new Set(commands.map(key => {
+        if (/^q[a-z]$/i.test(key)) return 'qa';
+        if (/^@[a-z]$/i.test(key)) return '@a';
+        return key;
+    }).filter(key => known.has(key)))];
 }
 
 export function readUsage(value: unknown): Usage | undefined {

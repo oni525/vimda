@@ -1,13 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { commandsFor, splitKeystrokes } from '../src/features/curriculum/keystrokes.ts';
-import { allLessons } from '../src/features/curriculum/lessons.ts';
-import { shorterRoutes } from '../src/features/curriculum/shortest.ts';
+import { allLessons, lessons, courses, standardLessons, tutorialFinale } from '../src/features/curriculum/lessons.ts';
+import { basics } from '../scripts/experiments/advanced-baselines.mjs';
+import { shorterRoutes, solutionKeys } from '../src/features/curriculum/shortest.ts';
 
 // Only the syntax used in the lesson data. Vim itself checks the resulting
 // document and cursor. Here we need to distinguish e.g. the n in "in<Esc>"
 // from the search command n and the 2 in r2 from a repeat count.
-function referenceCommands(sequence: string) {
+function referenceCommands(sequence: string, combinations = false) {
     const keys = splitKeystrokes(sequence);
     const commands = new Set<string>();
     let visual = false;
@@ -29,19 +30,30 @@ function referenceCommands(sequence: string) {
         else if (command === '<Esc>') command = 'Esc';
         else if (command === 'g') command += take();
         else if (!visual && /^[dcy]$/.test(command)) {
+            // The comparison routes combine the known yank operator with w.
+            if (combinations && command === 'y' && keys[index] === 'w') {
+                commands.add('y');
+                continue;
+            }
+            if (combinations && command === 'd' && /^[ft1-9]$/.test(keys[index])) {
+                commands.add('d');
+                continue;
+            }
             command += take();
             if (/^[dcy][iaft]$/.test(command)) command += take();
         }
 
         const operand = /^[rft]$/.test(command) ? take() : '';
         if (count) {
-            const repeat = commandsFor(count + command + operand, true).find(name => name.startsWith('count'));
+            const repeat = combinations && command === '+' ? 'countMove'
+                : combinations && command === ';' ? 'countFind'
+                : commandsFor(count + command + operand, true).find(name => name.startsWith('count'));
             assert.ok(repeat, `Unrecognized count in ${sequence}`);
             commands.add(repeat);
         }
         commands.add(command);
         if (command === 'v' || command === 'V') visual = true;
-        if (command === 'Esc' || /^[dcy<>]$/.test(command)) visual = false;
+        if (command === 'Esc' || /^[dcy<>pP]$/.test(command)) visual = false;
         if (/^[iaIAoOs]$/.test(command) || command.startsWith('c')) {
             while (take() !== '<Esc>') { /* inserted text */ }
             commands.add('Esc');
@@ -53,7 +65,7 @@ function referenceCommands(sequence: string) {
 
 test('reference hints and practice use only operations taught by that point', () => {
     const taught = new Set<string>();
-    for (const lesson of allLessons) {
+    for (const lesson of standardLessons) {
         const { id, introducedCommands, completion, referenceSolutions } = lesson;
         if (lesson.kind !== 'guided') assert.deepEqual(introducedCommands, [], id);
         for (const command of introducedCommands) {
@@ -108,4 +120,22 @@ test('named registers preserve the underlying command and count, macro names are
     assert.deepEqual(commandsFor('"a2dd', true), ['dd', 'countDelete']);
     assert.deepEqual(commandsFor('2@x', true), ['@x']);
     assert.deepEqual(commandsFor('qx', true), ['qx']);
+});
+
+test('advanced comparisons use combinations of the first 11 chapters', () => {
+    assert.equal(tutorialFinale.order, 62);
+    const taught = new Set(lessons.slice(0, tutorialFinale.order).flatMap(l => l.introducedCommands));
+    assert.equal(courses.advanced.lessons.length, Object.keys(basics).length);
+    for (const lesson of courses.advanced.lessons) {
+        assert.deepEqual(lesson.prerequisites, []);
+        const route = basics[lesson.id.slice(9)];
+        assert.ok(route, lesson.id);
+        const basic = splitKeystrokes(route).length;
+        const { reference, shortest } = solutionKeys(lesson);
+        assert.equal(reference.length, lesson.par, lesson.id);
+        assert.ok(basic - shortest.length >= 3, lesson.id);
+        for (const key of referenceCommands(route, true)) {
+            assert.ok(taught.has(key), `${lesson.id} uses untaught ${key}`);
+        }
+    }
 });

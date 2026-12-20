@@ -135,6 +135,9 @@ body {
 }
 .dojo-navigation[data-expanded='false'] .dojo-navigation-toggle:focus-visible { outline-offset: -2px; }
 .dojo-course-selector { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .25rem; margin-block: .35rem .5rem; }
+.dojo-level-heading { margin: .4rem .25rem 0; font-size: .78rem; font-weight: 650; color: var(--dojo-muted); }
+.dojo-level-selector { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dojo-play-selector { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--dojo-edge); padding-top: .5rem; }
 .dojo-course-selector .dojo-button { font-size: .75rem; padding-inline: .25rem; }
 .dojo-course-selector .dojo-button[aria-pressed='true'] { color: var(--dojo-accent); background: var(--dojo-active-line); }
 .dojo-navigation-count { color: var(--dojo-muted); font-size: .75rem; padding-inline-end: .45rem; }
@@ -854,11 +857,25 @@ body {
 @media (max-width: 25rem) {
   .dojo-record .dojo-layout-options { display: grid; grid-template-columns: 1fr 1fr; }
 }
-.dojo-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: .2rem; margin: .85rem 0; }
+.dojo-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; margin: .85rem 0; }
 .dojo-week button {
-  display: grid; grid-template-rows: 1rem 1.5rem 1rem; place-items: center;
+  min-width: 0; display: grid; grid-template-rows: 1rem 1.5rem 1rem; place-items: center;
   padding-block: .4rem; border-radius: .4rem; background: var(--dojo-bg);
 }
 .dojo-week small { color: var(--dojo-muted); }
 .dojo-week button[aria-current=date] { box-shadow: inset 0 0 0 1px var(--dojo-cyan); color: var(--dojo-cyan); }
 .dojo-week button:enabled svg { color: var(--dojo-accent); }
+
+.dojo-record .dojo-week button:enabled { cursor: pointer; }
+.dojo-record .dojo-week button:enabled:hover { background: var(--dojo-active-line); }
+.dojo-record .record-entry { grid-template-columns: auto minmax(0, 1fr) auto auto; overflow-wrap: anywhere; }
+.dojo-record .record-entry .dojo-mono { min-width: 3em; }
+.dojo-record .record-command { grid-template-columns: minmax(0, 1fr) auto minmax(6rem, 1fr); overflow-wrap: anywhere; }
+.dojo-record .record-command kbd { text-align: left; }
+.dojo-record .record-level { color: var(--dojo-accent); margin: 1rem 0 .35rem; font-weight: 600; }
+.dojo-record h3 { flex-wrap: wrap; }
+
+.dojo-dictionary-tools { display: flex; flex-wrap: wrap; gap: .5rem; padding: .6rem .85rem 0; }
+.dojo-dictionary-tools .dojo-layout-options { flex: 1 0 10rem; }
+.dojo-dictionary-tools input { flex: 2 0 11rem; min-width: 0; min-height: 2.75rem; padding-inline: .6rem; background: var(--dojo-bg); border: 1px solid var(--dojo-edge); border-radius: .4rem; font-size: 1rem; }
+.dojo-dictionary-content :is(kbd, dd) { white-space: normal; overflow-wrap: anywhere; }

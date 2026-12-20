@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { allLessons } from '../src/features/curriculum/lessons.ts';
 import { solutionKeys } from '../src/features/curriculum/shortest.ts';
-import { keyEnabled, letterRows, symbolRows, touchLayout } from '../src/features/curriculum/touchKeys.ts';
+import { ctrlLetters, keyEnabled, letterRows, symbolRows, touchLayout } from '../src/features/curriculum/touchKeys.ts';
 
 test('both fixed layouts cover every letter and the symbol panel covers all printable punctuation', () => {
     for (const rows of Object.values(letterRows)) {
@@ -23,7 +23,7 @@ test('both fixed layouts cover every letter and the symbol panel covers all prin
 test('the mobile keypad covers both published routes and fits the available slots', () => {
     for (const lesson of allLessons) {
         const available = new Set(['<Esc>']);
-        for (const mode of ['NORMAL', 'PENDING', 'INSERT', 'VISUAL', 'VISUAL LINE', 'SEARCH', 'COMMAND'] as const) {
+        for (const mode of ['NORMAL', 'PENDING', 'INSERT', 'VISUAL', 'VISUAL LINE', 'VISUAL BLOCK', 'SEARCH', 'COMMAND'] as const) {
             const { main, compact } = touchLayout(lesson, mode);
             const keys = main;
             assert.equal(new Set(keys).size, keys.length, lesson.id);
@@ -33,8 +33,8 @@ test('the mobile keypad covers both published routes and fits the available slot
                 if (mode === 'NORMAL') assert.ok(!keys.some(key => ['Q'].includes(key)));
             }
             const letters = letterRows.abc.join('');
-            const expanded = [...letters, ...letters.toUpperCase(), ...symbolRows.join(''), ' ', 'Ctrl+r', 'Enter'];
-            for (const key of [...main, ...expanded.filter(key => keyEnabled(key, mode))]) available.add(key === 'Ctrl+r' ? '<C-r>' : key === 'Enter' ? '<Enter>' : key);
+            const expanded = [...letters, ...letters.toUpperCase(), ...symbolRows.join(''), ' ', ...ctrlLetters.map(letter => 'Ctrl+' + letter), 'Enter'];
+            for (const key of [...main, ...expanded.filter(key => keyEnabled(key, mode))]) available.add(key.startsWith('Ctrl+') ? '<C-' + key.slice(5) + '>' : key === 'Enter' ? '<Enter>' : key);
         }
         const { reference, shortest } = solutionKeys(lesson);
         for (const key of [...reference, ...shortest]) assert.ok(available.has(key), lesson.id + ' ' + key);

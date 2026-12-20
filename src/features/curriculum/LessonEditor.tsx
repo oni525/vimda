@@ -7,6 +7,8 @@ import { cpp } from '@codemirror/lang-cpp';
 import { soundEngine } from '../../shared/audio/sound';
 import { vscodeDark } from '../../shared/editor/vscode-dark';
 import { TouchPad } from './components/TouchPad';
+import './visualNumbers';
+import { ctrlLetters } from './touchKeys';
 import { supportedEx } from './ex';
 import { commandsFor } from './keystrokes';
 import type { Lesson, Mode, Observation, Snapshot } from './types';
@@ -38,16 +40,19 @@ const markSelection = ViewPlugin.fromClass(class {
     }
 }, { decorations: plugin => plugin.decorations });
 
-function snapshot(view: EditorView, root: HTMLDivElement | null): Snapshot {
+function snapshot(view: EditorView, root: HTMLDivElement | null): Snapshot & { pending: boolean } {
     const cm = getCM(view);
     const state = cm?.state.vim;
     const input = state?.inputState;
     const prompt = root?.querySelector('.cm-vim-panel input');
     const pending = !!(state?.expectLiteralNext || input?.registerName || input?.operator || input?.keyBuffer.length || input?.prefixRepeat.length);
-    const mode: Mode = prompt ? (prompt.parentElement?.textContent === ':' ? 'COMMAND' : 'SEARCH') : state?.insertMode ? 'INSERT' : state?.visualMode ? state.visualLine ? 'VISUAL LINE' : 'VISUAL' : pending ? 'PENDING' : 'NORMAL';
+    let mode: Mode = pending ? 'PENDING' : 'NORMAL';
+    if (prompt) mode = prompt.parentElement?.textContent === ':' ? 'COMMAND' : 'SEARCH';
+    else if (state?.insertMode) mode = 'INSERT';
+    else if (state?.visualMode) mode = state.visualBlock ? 'VISUAL BLOCK' : state.visualLine ? 'VISUAL LINE' : 'VISUAL';
     const range = view.state.selection.main;
     const macro = Vim.getVimGlobalState_().macroModeState;
-    return { recording: macro.isRecording ? macro.latestRegister : undefined, text: view.state.doc.toString(), cursor: range.head, mode,
+    return { pending, recording: macro.isRecording ? macro.latestRegister : undefined, text: view.state.doc.toString(), cursor: range.head, mode,
         selection: state?.visualMode ? { from: range.from, to: range.to } : null };
 }
 
@@ -91,8 +96,12 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
             recordings.current.set(stopped, { keys, length: keys.length });
         }
         const executed = next.recording !== last.current.recording || didCommand.current || next.text !== last.current.text || next.cursor !== last.current.cursor || next.mode !== last.current.mode;
-        const completed = next.mode !== 'PENDING' && next.mode !== 'SEARCH' && next.mode !== 'COMMAND';
+        const completed = !next.pending && next.mode !== 'SEARCH' && next.mode !== 'COMMAND';
         const commands = completed ? commandsFor(buffer.current, executed) : [];
+        if (commands.length) {
+            const register = /^(?:[1-9]\d*)?"([a-zA-Z0])/.exec(buffer.current);
+            if (register) commands.push(register[1] === '0' ? '"0' : '"a');
+        }
         const observation = { ...next, time: Date.now(), commands, keys: keys.current, externalInput: external.current };
         keys.current = [];
         external.current = false;
@@ -154,7 +163,7 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
         if (!view || !cm || disabled) return;
         flush();
         const before = snapshot(view, rootRef.current);
-        const { mode, cursor } = before;
+        const { mode } = before;
         if (blockedMacro(key, before)) {
             record(key, mode);
             flush();
@@ -175,14 +184,19 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
         } else if (mode === 'INSERT' && key !== 'Esc') {
             record(key, mode);
             if (key === 'Backspace') {
-                if (cursor > 0) view.dispatch({ changes: { from: cursor - 1, to: cursor }, userEvent: 'delete.backward' });
+                const changes = view.state.selection.ranges.flatMap(range =>
+                    range.from > 0 ? [{ from: range.from - 1, to: range.from }] : []);
+                if (changes.length) view.dispatch({ changes, userEvent: 'delete.backward' });
+            } else if (cm.state.overwrite && key.length === 1) {
+                cm.overWriteSelection(key);
             } else {
                 view.dispatch(view.state.replaceSelection(key === 'Enter' ? '\n' : key), { userEvent: 'input.type', scrollIntoView: true });
             }
         } else {
             record(key, mode);
-            const vimKeys: Record<string, string> = { Esc: '<Esc>', 'Ctrl+r': '<C-r>', Enter: '<CR>', Backspace: '<BS>' };
-            Vim.handleKey(cm, vimKeys[key] ?? key, 'user');
+            const vimKeys: Record<string, string> = { Esc: '<Esc>', Enter: '<CR>', Backspace: '<BS>' };
+            const vimKey = key.startsWith('Ctrl+') ? '<C-' + key.slice(5) + '>' : vimKeys[key] ?? key;
+            Vim.handleKey(cm, vimKey, 'user');
         }
         flush();
     };
@@ -211,9 +225,31 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
                 return;
             }
             if (before.mode === 'NORMAL' && event.key === 'Q') { event.preventDefault(); event.stopPropagation(); return; }
-            if (event.metaKey || event.altKey || (event.ctrlKey && event.key.toLowerCase() !== 'r')) return;
+            if (event.metaKey || event.altKey) return;
+            if (before.mode === 'NORMAL' && event.key === 'Enter' && !event.ctrlKey && !event.nativeEvent.isComposing
+                && !(event.target instanceof HTMLInputElement)) {
+                event.preventDefault();
+                event.stopPropagation();
+                tap('Enter');
+                return;
+            }
+            if (event.ctrlKey) {
+                const letter = event.key.toLowerCase();
+                if (event.shiftKey || !ctrlLetters.includes(letter) || ['INSERT', 'COMMAND', 'SEARCH'].includes(before.mode)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                tap('Ctrl+' + letter);
+                return;
+            }
+            // Multiple cursors after block I/A must leave INSERT in one Vim operation.
+            if (event.key === 'Escape' && before.mode === 'INSERT' && (viewRef.current?.state.selection.ranges.length ?? 0) > 1) {
+                event.preventDefault();
+                event.stopPropagation();
+                tap('Esc');
+                return;
+            }
             if (event.nativeEvent.isComposing || event.key === 'Process' || event.key === 'Dead') { external.current = true; schedule(); return; }
-            const key = event.ctrlKey ? 'Ctrl+r' : event.key === 'Escape' ? 'Esc' : event.key;
+            const key = event.key === 'Escape' ? 'Esc' : event.key;
             if (blockedMacro(key, before)) { event.preventDefault(); event.stopPropagation(); }
             record(key, before.mode);
         }}

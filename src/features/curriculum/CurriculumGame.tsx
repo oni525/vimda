@@ -1,3 +1,4 @@
+import { TutorialFinish } from './components/TutorialFinish';
 import { learningStorage } from '../tester/environment';
 import { dailyStars, dailyLessons } from './daily';
 import { soundEngine } from '../../shared/audio/sound';
@@ -9,13 +10,13 @@ import { CHAPTERS_KEY, readSeenChapters } from '../settings/preferences';
 import { LessonGuide } from './components/LessonGuide';
 import { guideCue } from './engine';
 import type { useCurriculum } from './useCurriculum';
-import { chapterChallenges, courses, tutorialFinale, type CourseId } from './lessons';
+import { chapterChallenges, courses, tutorialLevel, tutorialFinale, type CourseId } from './lessons';
 import { nextStage } from './state';
 import { LessonEditor } from './LessonEditor';
 import { CheatSheetModal } from './components/CheatSheetModal';
 import { GoalBuffer } from './components/GoalBuffer';
 import { BufferPair } from './components/BufferPair';
-import { LearningRecord } from './components/LearningRecord';
+import { TechniqueIntro } from './components/TechniqueIntro';
 import { StageNavigation } from './components/StageNavigation';
 import { StageMarker } from './components/StageMarker';
 import { VimInstruction } from '../../shared/ui/VimKey';
@@ -25,7 +26,7 @@ const wideBuffers = '(min-width: 37rem)';
 
 export function CurriculumGame({ blocked, curriculum, tools, today }: { today: string; tools: React.ReactNode; blocked: boolean; curriculum: ReturnType<typeof useCurriculum> }) {
     const { state, dispatch, saved } = curriculum;
-    const [record, setRecord] = useState(false);
+    const [readTopics, setReadTopics] = useState<number[]>([]);
     const [dictionary, setDictionary] = useState(false);
     const [sidebar, setSidebar] = useState(() => window.matchMedia(wideNavigation).matches);
     const [navigationOpen, setNavigationOpen] = useState(() => window.matchMedia(wideNavigation).matches);
@@ -37,11 +38,18 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
     const isPractice = course !== 'tutorial';
     const day = course === 'daily' ? dailyLessons[state.index].date : undefined;
     const lesson = lessons[state.index];
+    const introduce = course === 'advanced' && !readTopics.includes(lesson.chapterId)
+        && !courses.advanced.chapters[lesson.chapterId - 1].some(item => progress[item.id]?.completed);
+    const closeIntro = () => setReadTopics(previous => [...previous, lesson.chapterId]);
     const touchKeys = !wideViewport;
     const stacked = touchKeys || (bufferLayout ? bufferLayout === 'stacked' : !wideViewport);
     const chapterEnd = chapterChallenges.includes(lesson);
     const finale = lesson === tutorialFinale;
-    const tutorialMilestone = finale || (!isPractice && lesson.order === lessons.length);
+    const [finish, setFinish] = useState<{ session: number; open: boolean }>();
+    const celebrating = finale && attempt.cleared && attempt.firstClear && finish?.session !== state.session;
+    const finishOpen = celebrating || (finish?.session === state.session && finish.open);
+    const latestDaily = dailyLessons.filter(item => item.date <= today).at(-1);
+    const closeFinish = () => setFinish({ session: state.session, open: false });
     const point = lesson.checkpoints[Math.min(attempt.checkpoint, lesson.checkpoints.length - 1)];
     const targetText = point.text ?? lesson.initialState.text;
     const next = nextStage(state);
@@ -108,7 +116,7 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
 
     const hintVisible = state.hintFor === cue;
     useLayoutEffect(() => {
-        if (blocked || record || dictionary || preview || (!sidebar && navigationOpen)) return;
+        if (blocked || finishOpen || introduce || dictionary || preview || (!sidebar && navigationOpen)) return;
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.metaKey || event.shiftKey) return;
             const target = event.target instanceof Element ? event.target : null;
@@ -128,7 +136,7 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
         };
         window.addEventListener('keydown', onKeyDown, true);
         return () => window.removeEventListener('keydown', onKeyDown, true);
-    }, [attempt.cleared, attempt.hint, hintVisible, blocked, record, dictionary, preview, dispatch, retry, navigate, next, sidebar, navigationOpen]);
+    }, [attempt.cleared, attempt.hint, hintVisible, blocked, finishOpen, introduce, dictionary, preview, dispatch, retry, navigate, next, sidebar, navigationOpen]);
 
     return <div className="dojo-shell dojo-layout" data-touch-keys={touchKeys} data-multiline={lesson.initialState.text.includes('\n') || targetText.includes('\n')} data-navigation-open={navigationOpen}>
         <header className="dojo-stage-header">
@@ -139,7 +147,7 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
             <div className="dojo-stage-name">
                 <p className="dojo-stage-context">
                     <StageMarker course={course} lesson={lesson} />
-                    <span>{courseTitle} · {day ? dailyStars(day) || '日本時間 0時更新' : isPractice ? lesson.chapter : `第${lesson.chapterId}章 ${lesson.chapter}`}</span>
+                    <span>{isPractice ? courseTitle : tutorialLevel(lesson.chapterId)} · {day ? dailyStars(day) || '日本時間 0時更新' : isPractice ? lesson.chapter : `第${lesson.chapterId}章 ${lesson.chapter}`}</span>
                     {chapterEnd && <span className="dojo-stage-type">章末チャレンジ</span>}
                     {lesson.discovery && <span className="dojo-stage-type">練習問題</span>}
                     {!isPractice && lesson.kind === 'golf' && <span className="dojo-stage-type">Golf（任意）</span>}
@@ -151,12 +159,9 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
             </button>
             {!wideViewport && tools}
         </header>
-        <StageNavigation today={today} onDaily={date => {
+        <StageNavigation onRead={id => setReadTopics(previous => [...previous, id])} today={today} onDaily={date => {
             if (!sidebar) setNavigationOpen(false);
             if (date !== day) dispatch({ type: 'daily', date, today });
-        }} onRecord={() => {
-            if (!sidebar) setNavigationOpen(false);
-            setRecord(true);
         }} sidebar={sidebar} course={course} current={lesson} progress={progress} expanded={navigationOpen} onToggle={() => { soundEngine.play('toggle'); setNavigationOpen(value => !value); }} onSelect={navigate} onSwitchCourse={switchCourse} />
         <main className="dojo-workspace">
             <div className="dojo-task-bar">
@@ -177,7 +182,8 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
                     hintVisible={hintVisible} onHideHint={() => dispatch({ type: 'hideHint' })}
                     onHint={() => dispatch({ type: 'hint' })} onRetry={retry}
                     onNextLevel={next === undefined ? undefined : () => navigate(next)}
-                    onOpenPractice={tutorialMilestone ? () => switchCourse('practice') : undefined} />
+                    onOpenPractice={!isPractice && lesson.order === lessons.length ? () => switchCourse('practice') : undefined}
+                    onFinish={finale ? () => setFinish({ session: state.session, open: true }) : undefined} />
             </section>
 
             <BufferPair stacked={stacked} goal={<GoalBuffer text={targetText} point={point} />}>
@@ -202,7 +208,7 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
                         </div>
                     </header>
                     <div id="lesson-editor-buffer" className="dojo-editor-buffer">
-                        <LessonEditor touchKeys={touchKeys} key={state.session} lesson={lesson} language={lesson.language} disabled={blocked || record || dictionary || !!preview || attempt.cleared}
+                        <LessonEditor touchKeys={touchKeys} key={state.session} lesson={lesson} language={lesson.language} disabled={blocked || introduce || dictionary || !!preview || attempt.cleared}
                             keystrokes={touchKeys || isPractice || lesson.order > 10 ? attempt.keystrokes : undefined} onObserve={event => dispatch({ type: 'observe', event })} />
                     </div>
                 </section>
@@ -216,16 +222,11 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
             {attempt.externalInput && !attempt.cleared && <p className="dojo-note">貼り付け・IME入力を使用したため、この挑戦はベスト記録の対象外です。</p>}
             {!saved && <p className="dojo-coaching" role="status">進捗を保存できません。再読み込みで記録が失われる可能性があります。</p>}
         </main>
+        {!blocked && finishOpen && next !== undefined && <TutorialFinish showCelebration={celebrating} onClose={closeFinish}
+            onGolf={() => navigate(next)} onPractice={() => switchCourse('practice')} onAdvanced={() => switchCourse('advanced')}
+            onDaily={latestDaily ? () => dispatch({ type: 'daily', date: latestDaily.date, today }) : undefined} />}
+        {!blocked && introduce && (sidebar || !navigationOpen) && <TechniqueIntro lesson={lesson} onClose={closeIntro} onStart={closeIntro} />}
         {!blocked && preview && <ChapterIntro lesson={lesson} preview={preview} onStart={startChapter} />}
-        {record && <LearningRecord today={today} progress={progress} onClose={() => setRecord(false)} onPlay={(target, index) => {
-            setRecord(false);
-            if (target === 'daily') {
-                dispatch({ type: 'daily', date: dailyLessons[index].date, today });
-                return;
-            }
-            if (target !== course) dispatch({ type: 'switchCourse', course: target });
-            if (target !== course || index !== state.index || attempt.cleared) dispatch({ type: 'select', index });
-        }} />}
-        <CheatSheetModal isOpen={dictionary} onClose={() => setDictionary(false)} />
+        {dictionary && <CheatSheetModal startAdvanced={course === 'advanced'} onClose={() => setDictionary(false)} />}
     </div>;
 }

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { soundEngine } from './shared/audio/sound';
 import { Introduction } from './features/onboarding/Introduction';
 import { TitleScreen } from './features/onboarding/TitleScreen';
+import { LearningRecord } from './features/curriculum/components/LearningRecord';
 import { SettingsModal } from './features/settings/SettingsModal';
 import { hasSeenIntro, INTRO_KEY, resetAppData } from './features/settings/preferences';
 import { CurriculumGame } from './features/curriculum/CurriculumGame';
@@ -28,6 +29,7 @@ function Session({ onReset }: { onReset: () => void }) {
   const [seen] = useState(() => {
     try { return hasSeenIntro(learningStorage()); } catch { return false; }
   });
+  const [record, setRecord] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(soundEngine.isEnabled);
   const curriculum = useCurriculum(screen === 'game', initialDay);
@@ -89,11 +91,11 @@ function Session({ onReset }: { onReset: () => void }) {
       </div>
     </header>
     {home && <TitleScreen daily={latest && (returning || progress[latest.id]) ? { date: latest.date, past: latest.date < today,
-        record: progress[latest.id], open: openDaily } : undefined} blocked={settingsOpen || testing} resume={resume} onStart={returning ? play : guide} />}
-    {(played || screen === 'game') && <div hidden={screen !== 'game'} inert={screen !== 'game' || settingsOpen || testing}>
-      <CurriculumGame today={today} tools={tools} curriculum={curriculum} blocked={screen !== 'game' || settingsOpen || testing} />
+        record: progress[latest.id], open: openDaily } : undefined} blocked={settingsOpen || record || testing} resume={resume} onStart={returning ? play : guide} />}
+    {(played || screen === 'game') && <div hidden={screen !== 'game'} inert={screen !== 'game' || settingsOpen || record || testing}>
+      <CurriculumGame today={today} tools={tools} curriculum={curriculum} blocked={screen !== 'game' || settingsOpen || record || testing} />
     </div>}
-    {screen === 'guide' && <Introduction replay={returning} onPlay={play} blocked={settingsOpen || testing}
+    {screen === 'guide' && <Introduction replay={returning} onPlay={play} blocked={settingsOpen || record || testing}
       hasReview={Object.values(progress).some(item => item.reviewAdded)} />}
     {testing && TesterTools && <Suspense fallback={null}>
       <TesterTools today={today} keys={screen === 'game' ? state.attempt.keyHistory : []}
@@ -106,7 +108,18 @@ function Session({ onReset }: { onReset: () => void }) {
           navigate('game');
         } : undefined} />
     </Suspense>}
-    {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} onReplayIntro={returning && screen !== 'guide' ? guide : undefined} onReset={onReset} />}
+        {record && <LearningRecord today={today} progress={progress} onClose={() => setRecord(false)} onPlay={(target, index) => {
+            setRecord(false);
+            setPlayed(true);
+            navigate('game');
+            if (target === 'daily') {
+                dispatch({ type: 'daily', date: dailyLessons[index].date, today });
+                return;
+            }
+            if (target !== course) dispatch({ type: 'switchCourse', course: target });
+            if (target !== course || index !== state.index || state.attempt.cleared) dispatch({ type: 'select', index });
+        }} />}
+    {settingsOpen && <SettingsModal onRecord={() => { setSettingsOpen(false); setRecord(true); }} onClose={() => setSettingsOpen(false)} onReplayIntro={returning && screen !== 'guide' ? guide : undefined} onReset={onReset} />}
   </>;
 }
 

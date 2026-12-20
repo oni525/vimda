@@ -27,6 +27,7 @@ interface Props {
     onHint: () => void;
     onRetry: () => void;
     onNextLevel?: () => void;
+    onFinish?: () => void;
     onOpenPractice?: () => void;
 }
 
@@ -111,6 +112,7 @@ export function LessonGuide(props: Props) {
         {attempt.cleared && <div className="dojo-guide-advance">
             <button type="button" className="dojo-button dojo-clear-retry" aria-keyshortcuts="Control+Enter" title="再挑戦（Ctrl + Enter）" onClick={onRetry}>再挑戦</button>
             {props.dailyDate && <DailyShare date={props.dailyDate} score={attempt.externalInput ? undefined : attempt.keystrokes} />}
+            {props.onFinish && <button type="button" className="dojo-button" onClick={props.onFinish}>遊び方</button>}
             {onOpenPractice && <button type="button" className={onNextLevel ? 'dojo-button' : 'dojo-button dojo-button-primary'}
                 onClick={onOpenPractice}>{courses.practice.title}へ</button>}
             {onNextLevel && <button type="button" className="dojo-button dojo-button-primary" aria-label={nextLabel}

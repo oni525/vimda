@@ -31,9 +31,9 @@ export function resumePoint(state: State) {
 export function restoreCurriculum(progress: Progress, raw: string | null) {
     try {
         const point = JSON.parse(raw ?? 'null');
-        if ((point?.course === 'tutorial' || point?.course === 'practice') && point.bookmarks) {
-            const { tutorial, practice } = point.bookmarks;
-            return createCurriculum(progress, point.course, { tutorial, practice });
+        if ((point?.course === 'tutorial' || point?.course === 'practice' || point?.course === 'advanced') && point.bookmarks) {
+            const { tutorial, practice, advanced } = point.bookmarks;
+            return createCurriculum(progress, point.course, { tutorial, practice, advanced });
         }
     } catch { /* Ignore an invalid bookmark without losing cleared lessons. */ }
     return createCurriculum(progress);

@@ -4,10 +4,11 @@ import { X } from 'lucide-react';
 interface Props {
     onClose: () => void;
     onReplayIntro?: () => void;
+    onRecord: () => void;
     onReset: () => void;
 }
 
-export function SettingsModal({ onClose, onReplayIntro, onReset }: Props) {
+export function SettingsModal({ onClose, onReplayIntro, onRecord, onReset }: Props) {
     const ref = useRef<HTMLDialogElement>(null);
     const [confirming, setConfirming] = useState(false);
     const [error, setError] = useState('');
@@ -19,6 +20,9 @@ export function SettingsModal({ onClose, onReplayIntro, onReset }: Props) {
                 <button type="button" autoFocus onClick={onClose} className="dojo-button dojo-button-quiet"><X size={16} aria-hidden="true" />閉じる</button>
             </header>
             <div className="dojo-dialog-content dojo-settings-content">
+                <section>
+                    <button type="button" onClick={onRecord} className="dojo-button" aria-haspopup="dialog">学習記録を見る</button>
+                </section>
                 {onReplayIntro && <section>
                     <h3>遊び方</h3>
                     <p>操作の体験と打鍵比較を、進捗を保ったまま見直せます。</p>

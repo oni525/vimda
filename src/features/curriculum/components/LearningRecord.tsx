@@ -3,7 +3,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Check, ChevronRight, LockKeyhole, X } from 'lucide-react';
 import { isUnlocked, type Progress } from '../engine';
 import { combineUsage, taught } from '../learning';
-import { courses, stageNumber, type CourseId } from '../lessons';
+import { commandLabels } from '../dictionary';
+import { courses, stageNumber, tutorialLevel, type CourseId } from '../lessons';
 import { splitKeystrokes } from '../keystrokes';
 import type { Lesson } from '../types';
 
@@ -14,8 +15,17 @@ interface Props {
     onPlay: (course: CourseId, index: number) => void;
 }
 
-const names: Record<string, string> = { search: '/', 'Ctrl+r': 'Ctrl+r' };
-const ids = ['tutorial', 'practice'] as const;
+const ids = ['tutorial', 'advanced', 'practice'] as const;
+const sections = [
+    ...(['初級編', '中級編'] as const).map(title => ({
+        id: 'tutorial' as const, title,
+        groups: courses.tutorial.chapters.filter(group => tutorialLevel(group[0].chapterId) === title)
+            .map(group => group.filter(lesson => lesson.kind !== 'golf')),
+    })),
+    { id: 'advanced', title: '上級編', groups: courses.advanced.chapters },
+    { id: 'tutorial', title: 'Golf', groups: [courses.tutorial.lessons.filter(lesson => lesson.kind === 'golf')] },
+    { id: 'practice', title: 'チャレンジ', groups: courses.practice.chapters },
+] as const;
 const tabs = ['進み具合', '復習', 'コマンド', 'デイリー'] as const;
 
 export function LearningRecord({ today, progress, onClose, onPlay }: Props) {
@@ -55,17 +65,19 @@ export function LearningRecord({ today, progress, onClose, onPlay }: Props) {
                     {name}{name === '復習' && (hints.length + longer.length) > 0 && ' ・' + new Set([...hints, ...longer]).size}
                 </button>)}
             </div>
-            {tab === '進み具合' && ids.map(id => {
-                const course = courses[id];
-                return <section key={id}>
-                    <h3>{course.title}<span>{completed(course.lessons)} / {course.lessons.length} 問</span></h3>
-                    {course.chapters.map(group => {
+            {tab === '進み具合' && sections.map(({ id, title, groups }) => {
+                const lessons = groups.flat();
+                return <section key={title}>
+                    <h3>{title}<span>{completed(lessons)} / {lessons.length} 問</span></h3>
+                    {groups.map(group => {
                         const first = group[0];
                         const done = completed(group);
                         return <details key={first.id}>
                             <summary>
                                 <ChevronRight size={15} />
-                                <span>{id === 'tutorial' && <small>{first.chapterId}</small>}{first.chapter}</span>
+                                <span>{title === 'Golf' ? '追加問題' : <>
+                                    {id === 'tutorial' && <small>{first.chapterId}</small>}{first.chapter}
+                                </>}</span>
                                 <span className="record-bar"><i style={{ width: 100 * done / group.length + '%' }} /></span>
                                 <span className="dojo-mono">{done}/{group.length}</span>
                             </summary>
@@ -78,7 +90,7 @@ export function LearningRecord({ today, progress, onClose, onPlay }: Props) {
                 <h3>デイリーチャレンジ<span>{completed(dailyLessons)} / {dailyLessons.length} 問</span></h3>
                 <div className="dojo-week">
                     {dailyLessons.map((lesson, index) => <button key={lesson.id} type="button" disabled={lesson.date > today}
-                        style={index === 0 ? { gridColumnStart: new Date(lesson.date).getUTCDay() || 7 } : undefined}
+                        style={{ gridColumnStart: new Date(lesson.date).getUTCDay() || 7 }}
                         aria-current={lesson.date === today ? 'date' : undefined} aria-label={dailyLabel(lesson.date) + (progress[lesson.id]?.completed ? ' クリア済み' : '')}
                         onClick={() => onPlay('daily', index)}>
                         <small>{'日月火水木金土'[new Date(lesson.date).getUTCDay()]}</small>
@@ -100,16 +112,19 @@ export function LearningRecord({ today, progress, onClose, onPlay }: Props) {
                 </section>
             </>}
             {tab === 'コマンド' && <section>
-                <p>クリアした回の操作を集計します。記録開始前の操作は含みません。</p>
-                <div className="record-command"><span>操作</span><span>使用回数</span><span>最終使用日</span></div>
-                {taught.filter(item => !item.key.startsWith('count')).map(({ key, lesson }) => {
-                    const item = usage[key];
-                    return <button type="button" className="record-command" key={key} disabled={!isUnlocked(lesson, progress)}
-                        onClick={() => onPlay('tutorial', courses.tutorial.lessons.findIndex(item => item.id === lesson.id))}>
-                        <kbd>{names[key] ?? key}</kbd><span>{item ? item.count + ' 回' : '—'}</span>
-                        <span>{item ? new Date(item.last).toLocaleDateString('ja-JP') : '—'}</span>
-                    </button>;
-                })}
+                <p>クリアした回の操作を集計します。正規表現での検索も / に含みます。</p>
+                {['初級編', '中級編', '上級編'].map(level => <div key={level}>
+                    <h4 className="record-level">{level}</h4>
+                    <div className="record-command"><span>操作</span><span>使用回数</span><span>最終使用日</span></div>
+                    {taught.filter(item => item.level === level).map(({ key, lesson, course, index }) => {
+                        const item = usage[key];
+                        return <button type="button" className="record-command" key={key} disabled={!isUnlocked(lesson, progress)}
+                            title={lesson.title} onClick={() => onPlay(course, index)}>
+                            <kbd>{commandLabels[key] ?? key}</kbd><span>{item ? item.count + ' 回' : '—'}</span>
+                            <span>{item ? new Date(item.last).toLocaleDateString('ja-JP') : '—'}</span>
+                        </button>;
+                    })}
+                </div>)}
             </section>}
         </div>
     </dialog>;

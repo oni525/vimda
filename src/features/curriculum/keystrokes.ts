@@ -1,5 +1,5 @@
 export function splitKeystrokes(sequence: string): string[] {
-    return sequence.match(/<(?:Esc|Enter|C-r)>|[^]/gu) ?? [];
+    return sequence.match(/<(?:Esc|Enter|C-[ravx])>|[^]/gu) ?? [];
 }
 
 // Called once the Vim editor has finished a command. Keep the count's meaning
@@ -7,6 +7,14 @@ export function splitKeystrokes(sequence: string): string[] {
 export function commandsFor(buffer: string, executed: boolean): string[] {
     if (!executed || !buffer) return [];
     if (buffer.startsWith('/')) return buffer.endsWith('Enter') ? ['search'] : [];
+    if (buffer.startsWith(':')) {
+        if (!buffer.endsWith('Enter')) return [];
+        const command = buffer.slice(1, -5).trimStart();
+        if (/^g(?:lobal)?!?\//.test(command)) return [':g'];
+        if (/^v(?:global)?\//.test(command)) return [':v'];
+        if (/^%?s(?:ubstitute)?[/#;]/.test(command)) return [command.startsWith('%') ? ':%s' : ':s'];
+        return [];
+    }
     // A named register changes the source or destination, not the operation.
     const operation = buffer.replace(/^([1-9]\d*)?"[a-zA-Z0-9_]/, '$1');
     const clean = operation.replace(/^[1-9]\d*/, '');

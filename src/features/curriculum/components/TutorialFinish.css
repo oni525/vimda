@@ -1,0 +1,17 @@
+.dojo-dialog.dojo-finish { padding: 1.25rem; text-align: center; }
+.dojo-finish .finish-close { position: absolute; top: .4rem; right: .4rem; }
+.dojo-finish img { margin: 0 auto .5rem; image-rendering: pixelated; }
+.dojo-finish h2 { font-size: 1.3rem; font-weight: 700; }
+.dojo-finish p { margin-block: .6rem; font-size: .86rem; line-height: 1.8; }
+.dojo-finish .dojo-mono, .dojo-finish svg { color: var(--dojo-accent); }
+.dojo-finish .dojo-button-primary { margin: .65rem auto 0; }
+.finish-choices { display: grid; gap: .45rem; margin-top: .9rem; }
+.finish-choices button { display: flex; align-items: center; gap: .8rem; padding: .7rem; border-radius: .45rem; text-align: left; color: var(--dojo-muted); font-size: .8rem; background: var(--dojo-bg); border: 1px solid var(--dojo-edge); cursor: pointer; }
+.finish-choices button:is(:hover,:focus-visible) { border-color: var(--dojo-accent); }
+.finish-choices svg { flex: none; }
+.finish-choices strong { display: block; color: var(--dojo-text); font-size: .95rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .dojo-finish[open], .finish-choices { animation: dojo-guide-bubble-in 220ms ease-out; }
+  .dojo-finish[open] img { animation: finish-hop .38s ease-in-out 2; }
+  @keyframes finish-hop { 50% { transform: translateY(-.65rem) rotate(6deg); } }
+}

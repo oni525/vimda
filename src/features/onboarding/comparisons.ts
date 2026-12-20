@@ -52,7 +52,6 @@ function replacements(repeated: boolean): [Route, Route] {
     }
     const grouped = recording(start);
     grouped.key('c', { mode: '範囲待ち' });
-    grouped.key('i', { mode: '対象待ち' });
     grouped.key('w', { text: start.slice(3), cursor: 0, mode: 'INSERT' });
     for (let char = 0; char < 3; char++) {
         grouped.key('new'[char], { text: 'new'.slice(0, char + 1) + start.slice(3), cursor: char + 1, changed: [char] });
@@ -77,8 +76,8 @@ deleteGrouped.key('d', { mode: '範囲待ち' });
 deleteGrouped.key('w', { text: 'blue', mode: 'NORMAL' });
 
 export const comparisons: Comparison[] = [
-    { id: 'repeat', title: '同じ修正を繰り返す', goal: 'old old old → new new new', explanation: '左は右矢印で移動し、Backspaceで消してnewを入力。右はciwで単語を変更し、wと.で繰り返します。', routes: replacements(true) },
+    { id: 'repeat', title: '同じ修正を繰り返す', goal: 'old old old → new new new', explanation: '左は右矢印で移動し、Backspaceで消してnewを入力。右はcwで単語を変更し、wと.で繰り返します。', routes: replacements(true) },
     { id: 'move', title: '単語へ移動', goal: 'red blue の b へ移動', explanation: 'lで一文字ずつ進む方法と、wで次の単語の先頭へ進む方法。同じ位置に到着します。', routes: [{ label: '一文字ずつ操作', frames: moveSimple.frames }, { label: 'まとまりで操作', frames: moveGrouped.frames }] },
     { id: 'delete', title: '単語を削除', goal: 'red blue → blue', explanation: 'xを4回押す方法と、dとwを組み合わせる方法。この例ではredと後ろの空白が削除されます。', routes: [{ label: '一文字ずつ操作', frames: deleteSimple.frames }, { label: 'まとまりで操作', frames: deleteGrouped.frames }] },
-    { id: 'change', title: '単語を書き換える', goal: 'old → new', explanation: 'rで各文字を置き換える方法と、ciwで単語全体を変更する方法。この短い例では1打鍵の差ですが、単語の長さが違っても同じ考え方で変更できます。', routes: replacements(false) },
+    { id: 'change', title: '単語を書き換える', goal: 'old → new', explanation: '語頭で cw を押すと、単語の末尾までまとめて書き換えられます。', routes: replacements(false) },
 ];

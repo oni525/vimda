@@ -8,6 +8,10 @@ import { join } from 'node:path';
 const rows = 'ab\ncd\nef';
 const goal = 'Xb\nXd\nXf';
 const cases = [
+  ['normal enter', 'cat\n  dog', '<CR>rX', 'cat\n  Xog'],
+  ['insert enter', 'cat', 'li<CR><Esc>', 'c\nat'],
+  ['search enter', 'cat dog', '/dog<CR>rX', 'cat Xog'],
+  ['command enter', 'cat dog', ':s/dog/fox/<CR>', 'cat fox'],
   ['repeat', rows, 'rXj.j.', goal],
   ['replace', 'abc', 'RXY<Esc>', 'XYc'],
   ['register', 'ab', '"ayyl"ap', 'ab\nab'],
@@ -17,6 +21,18 @@ const cases = [
   ['increment', 'n=19', '<C-a>', 'n=20'],
   ['decrement', 'n=19', '<C-x>', 'n=18'],
   ['sequence', '0\n0\n0', 'VGg<C-a>', '1\n2\n3'],
+  ['sequence down', '9\n9\n9', 'VGg<C-x>', '8\n7\n6'],
+  ['visual increment', '1\n2\n3', 'VG<C-a>', '2\n3\n4'],
+  ['block sequence', '1 0\n2 0\n3 0', '2l<C-v>jjg<C-a>', '1 1\n2 2\n3 3'],
+  ['increment repeat', '1 2', '<C-a>w.', '2 3'],
+  ['count increment', 'n=19', '3<C-a>', 'n=22'],
+  ['redo', 'abc', 'rYu<C-r>lrX', 'YXc'],
+  ['block insert then edit', rows, '<C-v>jjIX<Esc>rY', 'Yab\nXcd\nXef'],
+  ['block yank', rows, '<C-v>jjy$p', 'aba\ncdc\nefe'],
+  ['sequence skip', '09\nskip\n-1', 'VGg<C-a>', '10\nskip\n1'],
+  ['padded number', '09', '<C-a>', '10'],
+  ['sequence undo', '0\n0', 'VGg<C-a>urY', 'Y\n0'],
+  ['block append', rows, '<C-v>jjAX<Esc>', 'aXb\ncXd\neXf'],
   ['block delete', rows, '<C-v>jjd', 'b\nd\nf'],
   ['block insert', rows, '<C-v>jjIX<Esc>', 'Xab\nXcd\nXef'],
   ['block paste', rows, '<C-v>jjd$p', 'ba\ndc\nfe'],
@@ -44,23 +60,26 @@ const cases = [
   ['substitute by hand', 'aaaaaaaaaaaa', 'rx'+'l.'.repeat(11), 'xxxxxxxxxxxx'],
   ['sort', 'b\na\nc', ':sort<CR>', 'a\nb\nc'],
 ];
+if (process.env.ADVANCED) {
+  const { advancedLessons } = await import('../../src/features/curriculum/advanced.ts');
+  const { basics } = await import('./advanced-baselines.mjs');
+  cases.length = 0;
+  for(const lesson of advancedLessons) cases.push([lesson.id, lesson.initialState.text,
+    (process.env.BASIC ? basics[lesson.id.slice(9)] : lesson.referenceSolutions[0]).replaceAll('<Enter>', '<CR>'), lesson.checkpoints[0].text]);
+}
+if (process.env.SHORT) {
+  const { allLessons } = await import('../../src/features/curriculum/lessons.ts');
+  const { shorterRoutes } = await import('../../src/features/curriculum/shortest.ts');
+  cases.length=0;
+  for(const lesson of allLessons) {
+    const route=shorterRoutes[lesson.id];
+    if(route && lesson.initialState.cursor===0 && lesson.checkpoints.at(-1).text!==undefined)
+      cases.push([lesson.id,lesson.initialState.text,route.steps.join('').replaceAll('<Enter>', '<CR>'),lesson.checkpoints.at(-1).text]);
+  }
+}
+if (process.env.FINALE) cases.length = 0;
 const server = await createServer({
   server: {host:'127.0.0.1', port:0, strictPort:false, open:false},
-  plugins: [{
-    name:'audit-only', enforce:'pre',
-    transform(code,id) {
-      if (!id.endsWith('/LessonEditor.tsx')) return;
-      return code.replace('if (event.metaKey ||', `
-        if (window.relaxed && event.ctrlKey && ['a','v','x'].includes(event.key)) {
-            event.preventDefault();
-            event.stopPropagation();
-            record('Ctrl+' + event.key, before.mode);
-            Vim.handleKey(getCM(viewRef.current), '<C-' + event.key + '>', 'user');
-            return;
-        }
-        if (event.metaKey ||`);
-    },
-  }],
 });
 await server.listen();
 const profile = await mkdtemp(join(tmpdir(),'vim-audit-'));
@@ -100,6 +119,16 @@ try {
     if(r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || expression);
     return r.result.value;
   };
+  async function press(token) {
+    const ctrl=token.startsWith('<C-');
+    const key=ctrl?token[3]:({'<Esc>':'Escape','<CR>':'Enter'}[token]||token);
+    const shift=/^[A-Z+?!_<>|#@:$^()%*"]$/.test(key);
+    const vk={'+':187,'?':191,'!':49,'_':189,'<':188,'>':190,'|':220,';':186,',':188,'#':51,'%':53,Escape:27,Enter:13,':':186,'/':191,'@':50,'$':52,'^':54,'(':57,')':48,'\\':220,'[':219,']':221,'-':189,'.':190,'*':56,'"':222}[key]||key.toUpperCase().charCodeAt(0);
+    const params={key,code:/^[a-z]$/i.test(key)?"Key"+key.toUpperCase():"",windowsVirtualKeyCode:vk,modifiers:ctrl?2:shift?8:0};
+    await call('Input.dispatchKeyEvent',{...params,type:ctrl?'rawKeyDown':'keyDown',text:ctrl?'':key.length===1?key:key==='Enter'?'\r':''});
+    await call('Input.dispatchKeyEvent',{...params,type:'keyUp'});
+    await wait(20);
+  }
   await call('Page.navigate',{url:server.resolvedUrls.local[0]});
   for(let i=0;i<100 && !await evaluate('!!document.querySelector(".dojo-title")');i++) await wait(100);
   await evaluate(`(async()=>{
@@ -111,28 +140,31 @@ try {
     const {createRoot}=(await import('/node_modules/.vite/deps/react-dom_client.js')).default;
     const root=createRoot(document.body.appendChild(document.createElement('main')));
     let serial=0;
-    window.setup=(start,goal,relaxed,touchKeys)=>{
-      window.relaxed=relaxed;
+    window.setup=(start,goal,touchKeys)=>{
       const [lesson]=makeChallenges([{id:'audit',start,goal,keys:'x'}],{});
       let attempt=startAttempt(lesson,{});
       window.events=[];
       root.render(createElement(LessonEditor,{lesson,touchKeys,key:++serial,disabled:false,onObserve:event=>{
         attempt=advance(lesson,attempt,event);
+        window.usage=attempt.usage;
         events.push([event.text,event.mode,attempt.keystrokes,saveCompletion(lesson,attempt,{})[lesson.id]?.best]);
       }}));
     };
   })()`);
-  for(const [relaxed,touch] of [[false,false],[false,true],[true,false]]) {
-    console.log(relaxed?'Ctrl forwarded':touch?'touch':'current');
+  for(const touch of [false,true]) {
+    console.log(touch?'touch':'current');
     for(const [name,start,route,goal] of cases) {
-      const regression=/^(macro|register|search|substitute)/.test(name) || route.startsWith(':');
-      if(touch && !regression) continue;
-      if(relaxed && !route.includes('<C-')) continue;
-      await evaluate('setup(...'+JSON.stringify([start,goal,relaxed,touch])+')');
+      if(process.env.ONLY && !process.env.ONLY.split(",").some(filter=>name.includes(filter))) continue;
+      if(process.env.CTRL_ONLY && !route.includes('<C-')) continue;
+      await evaluate('setup(...'+JSON.stringify([start,goal,touch])+')');
       await wait(60);
       if(touch) await evaluate('document.querySelector(".dojo-more-keys").click()');
-      const tokens=route.match(/<[^>]+>|./g);
+      const tokens=route.match(/<(?:CR|Esc|C-.)>|./g);
       for(const [i,token] of tokens.entries()) {
+        if(i===1 && route.startsWith('<C-v>')) {
+          await wait(30);
+          if(!await evaluate("events.at(-1)?.[1] === 'VISUAL BLOCK'")) throw Error('Missing VISUAL BLOCK mode');
+        }
         if(i===1 && route.startsWith(':')) {
           await wait(60);
           if(!await evaluate("events.at(-1)?.[1] === 'COMMAND'")) throw Error('Missing COMMAND mode');
@@ -146,9 +178,11 @@ try {
           if(!await evaluate('!!document.querySelector(".dojo-macro-notice")')) throw Error('Missing notice: '+name);
         }
         if(touch) {
-          const key=token==='<Esc>'?'Esc':token==='<CR>'?'Enter':token;
+          const modifier=token.startsWith('<C-');
+          const key=modifier?token[3]:token==='<Esc>'?'Esc':token==='<CR>'?'Enter':token;
           await evaluate(`(async key=>{
             const click=async button=>{button.click(); await new Promise(r=>setTimeout(r,15))};
+            if(${modifier}) await click(document.querySelector('[data-key=Ctrl]'));
             const find=()=>Array.from(document.querySelectorAll('[data-key]')).find(b=>b.dataset.key===key);
             if(!find()) {
               const tabs=document.querySelectorAll('.dojo-layout-options button');
@@ -157,24 +191,27 @@ try {
             }
             if(!find() || find().disabled) throw Error('Missing key '+key);
             await click(find());
+            if(${modifier} && document.querySelector('[data-key=Ctrl]').ariaPressed !== 'false') throw Error('Ctrl remained active');
           })(${JSON.stringify(key)})`);
           continue;
         }
-        const ctrl=token.startsWith('<C-');
-        const key=ctrl?token[3]:({'<Esc>':'Escape','<CR>':'Enter'}[token]||token);
-        const shift=/^[A-Z#@:$^()%*"]$/.test(key);
-        const vk=({',':188,'#':51,'%':53,Escape:27,Enter:13,':':186,'/':191,'@':50,'$':52,'^':54,'(':57,')':48,'\\':220,'[':219,']':221,'-':189,'.':190,'*':56,'"':222}[key]||key.toUpperCase().charCodeAt(0));
-        const params={key,code:/^[a-z]$/i.test(key)?"Key"+key.toUpperCase():"",windowsVirtualKeyCode:vk,modifiers:ctrl?2:shift?8:0};
-        await call('Input.dispatchKeyEvent',{...params,type:ctrl?'rawKeyDown':'keyDown',text:ctrl?'':key.length===1?key:key==='Enter'?'\r':''});
-        await call('Input.dispatchKeyEvent',{...params,type:'keyUp'});
-        await wait(7);
+        await press(token);
       }
       await wait(60);
       const result=await evaluate('[events.at(-1),document.querySelector(".cm-content").innerText,document.querySelector(".cm-vim-panel input")?.value]');
-      if(regression && await evaluate('!!document.querySelector(".dojo-recording, .dojo-recorded-keys")')) throw Error('Recording display remained after stop');
+      if(await evaluate('!!document.querySelector(".dojo-recording, .dojo-recorded-keys")')) throw Error('Recording display remained after stop');
       const [last,visible] = result;
+      if(process.env.ADVANCED && !process.env.BASIC) {
+        const usage=await evaluate('window.usage');
+        const required={
+          store:['"0'],pair:['"a'],record:['qa','@a'],again:['@@'],column:['Ctrl+v'],plus:['Ctrl+a'],
+          minus:['Ctrl+x'],sequence:['gCtrl+a'],start:['search'],once:[':%s'],all:[':s'],global:[':g'],inverse:[':v'],
+        }[name.slice(9)] ?? [];
+        if(required.some(key=>!usage?.[key]) || (name==='advanced.store' && usage?.['0']) ||
+          (name==='advanced.pair' && (usage?.a || usage?.b))) throw Error('Incorrect usage for '+name);
+      }
       const ok=last?.[0]===goal && visible===goal && last[3]===tokens.length;
-      if(regression && !ok) process.exitCode=1;
+      if(!ok) process.exitCode=1;
       console.log(name,tokens.length,ok?'PASS':JSON.stringify(result));
     }
   }
@@ -198,6 +235,129 @@ try {
   await wait(200);
   if(!await evaluate('document.querySelector(".cm-content").innerText==="cat"')) throw Error('Retry failed');
   console.log('Mobile retry PASS');
+  await evaluate(`(async()=>{
+    const {lessons}=await import('/src/features/curriculum/lessons.ts');
+    const records=Object.fromEntries(lessons.slice(0,61).map(l=>[l.id,{revision:l.revision,completed:true,hintsUsed:false}]));
+    localStorage.setItem('vimGolfCurriculum.v2',JSON.stringify({schema:1,records}));
+    localStorage.vimGolfPosition=JSON.stringify({course:'tutorial', bookmarks:{tutorial:'vim.edit-settings'}});
+    localStorage.vimGolfChaptersSeen='[1,11]';
+  })()`);
+  await call('Page.reload');
+  await wait(800);
+  await evaluate('document.querySelector("[aria-keyshortcuts=Enter]").click()');
+  await wait(400);
+  await evaluate('document.querySelector(".cm-content")?.focus()');
+  for(const token of [...'f"lci"new','<Esc>',...'j$r2']) await press(token);
+  await wait(500);
+  if(!await evaluate('!!document.querySelector(".dojo-finish[open] .dojo-button-primary")')) throw Error(await evaluate('document.body.innerText.slice(0,350)'));
+  await evaluate('document.querySelector(".dojo-finish .dojo-button-primary").click()');
+  await wait(100);
+  await evaluate('document.querySelector(".finish-choices button:last-child").click()');
+  await wait(300);
+  if(!await evaluate('!document.querySelector(".dojo-finish") && document.body.innerText.includes("A01")')) throw Error(await evaluate('document.body.innerText.slice(0,350)'));
+  if(!await evaluate('document.querySelector(".technique-intro[open] h2")?.innerText==="レジスタとは？"')) throw Error('Missing automatic introduction');
+  await evaluate('document.querySelector(".technique-intro header button").click()');
+  await wait(100);
+  console.log('Tutorial finish to advanced PASS');
+  await evaluate('document.querySelector(".dojo-stage-open").click()');
+  await wait(200);
+  await evaluate(`(async()=>{
+    const click=async button=>{button.click();await new Promise(r=>setTimeout(r,50))};
+    const topics=document.querySelectorAll('.dojo-stage-overlay[open] details');
+    if(topics.length!==7) throw Error('Missing topics');
+    for(const topic of topics) {
+      if(!topic.open) await click(topic.querySelector('summary'));
+      await click(topic.querySelector('button[aria-haspopup=dialog]'));
+      const intro=document.querySelector('.technique-intro[open]');
+      if(!intro || intro.scrollWidth>intro.clientWidth || intro.querySelectorAll('pre').length!==2) throw Error('Invalid preview');
+      await click(intro.querySelector('header button'));
+    }
+    await click(topics[1].querySelector('li button'));
+    for(let i=0;i<3;i++) await click(document.querySelector('.technique-intro[open] .dojo-button-primary'));
+  })()`);
+  await wait(250);
+  if(!await evaluate('!document.querySelector("dialog[open]") && document.body.innerText.includes("A05")')) throw Error('Preview did not start A05');
+  console.log('Seven advanced previews PASS');
+  await evaluate('document.querySelector(".dojo-stage-open").click()');
+  await wait(150);
+  await evaluate('document.querySelectorAll(".dojo-stage-overlay details")[1].querySelector("li:last-child button").click()');
+  await wait(250);
+  await evaluate('document.querySelector(".cm-content").focus()');
+  for(const token of 'qaf<r>q5@a') await press(token);
+  await wait(500);
+  await evaluate('document.querySelector(".dojo-workspace [aria-keyshortcuts=Enter]").click()');
+  await wait(250);
+  if(!await evaluate('document.querySelector(".technique-intro[open] h2")?.innerText==="矩形選択とは？"')) throw Error('Skipped intro on Next');
+  await evaluate('document.querySelector(".technique-intro header button").click()');
+  await wait(150);
+  console.log('A09 to A10 introduction PASS');
+  await evaluate(`(async()=>{
+    const click=async button=>{button.click();await new Promise(r=>setTimeout(r,100))};
+    await click(document.querySelector('[aria-label="設定を開く"]'));
+    await click(document.querySelector('[aria-labelledby="settings-title"] [aria-haspopup=dialog]'));
+    if(!document.querySelector('.dojo-record[open]')) throw Error('No record');
+    await click(document.querySelector('.dojo-record header button'));
+    await click(document.querySelector('.dojo-stage-open'));
+    const levels=document.querySelectorAll('.dojo-level-selector button');
+    const fold=document.querySelector('.dojo-stage-overlay .dojo-navigation-fold');
+    fold.scrollTop=0;
+    const heading=fold.querySelector('#tutorial-levels');
+    if(heading.innerText!=='チュートリアル' || levels.length!==3 || fold.scrollWidth>fold.clientWidth ||
+        fold.querySelector('details').getBoundingClientRect().top >= fold.getBoundingClientRect().bottom) throw Error('Mobile course layout');
+    for(const [i,count] of [[1,6],[0,5]]) {
+      await click(levels[i]);
+      if(document.querySelectorAll('.dojo-stage-overlay details').length!==count) throw Error('Wrong level '+i);
+    }
+  })()`);
+  console.log('Settings and levels PASS');
+  await evaluate('document.querySelector(".dojo-stage-overlay .dojo-navigation-toggle").click()');
+  await wait(150);
+  for(const width of [320,375,1280]) {
+    await call('Emulation.setDeviceMetricsOverride',{width,height:width<600?655:800,deviceScaleFactor:1,mobile:width<600});
+    await wait(200);
+    await evaluate(`(async()=>{
+      const click=async button=>{button.click();await new Promise(r=>setTimeout(r,80))};
+      await click(document.querySelector('[aria-label="設定を開く"]'));
+      await click(document.querySelector('[aria-labelledby="settings-title"] [aria-haspopup=dialog]'));
+      const box=document.querySelector('.dojo-record[open]');
+      const tabs=box.querySelectorAll('.dojo-layout-options button');
+      for(const i of [0,1,3,2]) {
+        await click(tabs[i]);
+        if(box.scrollWidth>box.clientWidth) throw Error('Overflow in '+tabs[i].textContent);
+        if(i===3) {
+          const grid=box.querySelector('.dojo-week');
+          if(getComputedStyle(grid).gridTemplateColumns.split(' ').length!==7) throw Error('Calendar grid');
+          for(const day of grid.querySelectorAll('button')) {
+            const col=Math.round((day.offsetLeft-grid.offsetLeft)/(grid.clientWidth/7));
+            if('月火水木金土日'[col]!==day.querySelector('small').innerText) throw Error('Calendar alignment');
+          }
+        }
+      }
+      const row=[...box.querySelectorAll('button.record-command')].find(b=>b.querySelector('kbd').textContent==='@{英字}');
+      if(!row || !row.innerText.includes('1 回')) throw Error('Macro count '+row?.innerText);
+      if(${width}===1280) {
+        await click(row);
+        if(!document.body.innerText.includes('A05')) throw Error('Wrong lesson');
+      } else await click(box.querySelector('header button'));
+    })()`);
+    await evaluate(`(async()=>{
+      const click=async button=>{button.click();await new Promise(r=>setTimeout(r,80))};
+      await click(document.querySelector('.dojo-book'));
+      const dialog=document.querySelector('.dojo-dictionary[open]');
+      const tabs=dialog.querySelectorAll('.dojo-layout-options button');
+      for(const tab of tabs) {
+        await click(tab);
+        if(dialog.scrollWidth>dialog.clientWidth || !dialog.querySelector('kbd')) throw Error('Dictionary layout');
+      }
+      const input=dialog.querySelector('input');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'マクロ');
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      await new Promise(r=>setTimeout(r,100));
+      if(!dialog.innerText.includes('@@')) throw Error('Dictionary search');
+      await click(dialog.querySelector('header button'));
+    })()`);
+    console.log('Record and dictionary layout',width,'PASS');
+  }
 } finally {
   chrome.kill();
   await server.close();

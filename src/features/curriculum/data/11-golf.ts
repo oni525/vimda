@@ -118,7 +118,7 @@ export const chapter11: Lesson[] = [
       "`ciw` で最初の単語を直し、`w` で移動して `.` で繰り返します。",
       "ciwnew<Esc>w.w."
     ],
-    "feedback": "最初のデモは11打鍵でした。手順比較で見比べてみてください！",
+    "feedback": "最初のデモは10打鍵でした。手順比較で見比べてみてください！",
     "referenceSolutions": [
       "ciwnew<Esc>w.w."
     ],

@@ -1,0 +1,17 @@
+.technique-intro { overflow-y: auto; overscroll-behavior: contain; }
+.technique-intro h2 { font-weight: 700; font-size: 1.15rem; }
+.technique-conversation { display: grid; grid-template-columns: 48px 1fr; gap: .7rem; align-items: center; line-height: 1.65; margin-block: .7rem; }
+.technique-intro img { flex: none; image-rendering: pixelated; }
+.technique-example { display: grid; gap: .4rem; padding: .75rem 1rem; background: var(--dojo-bg); border-radius: .4rem; }
+.technique-example pre { line-height: 1.35; font-size: 1rem; }
+.technique-example :is(svg, pre:last-child), .technique-intro dt { color: var(--dojo-accent); }
+.technique-intro dl { display: grid; grid-template-columns: auto 1fr; gap: .6rem .85rem; margin-block: 1rem; }
+.technique-intro dt { font-family: monospace; }
+.technique-intro .dojo-button-primary { width: 100%; min-height: 44px; }
+.technique-conversation p { grid-area: 1 / 2; }
+.technique-conversation p[aria-hidden="true"] { visibility: hidden; }
+.technique-intro footer { display: grid; grid-template-columns: auto 1fr minmax(8rem, auto); align-items: center; gap: .5rem; margin-top: .75rem; text-align: center; color: var(--dojo-muted); }
+.technique-intro footer button:disabled { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+    .technique-intro[open], .technique-conversation p[aria-hidden="false"] { animation: dojo-guide-bubble-in 200ms ease-out; }
+}

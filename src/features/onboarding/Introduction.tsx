@@ -18,7 +18,7 @@ const pages = [
     { scene: 'demo', text: <>Vimなら new と打つのは最初だけ！ あとは次に移動し、<VimKey value="." /> を押すと同じ編集を繰り返せます！</>, playing: true, next: '操作を試す' },
     { scene: 'move', text: <><VimKey value="w" /> を押して、次の単語の先頭に移動してみましょう！</> },
     { scene: 'guide', text: <>Vimの使い方がわからないと、問題も解けません。そこで、<strong>チュートリアル</strong>を用意しました！</> },
-    { scene: 'guide', text: <>全{chapters.length}章、{core}問。各章の最後には<strong>章末チャレンジ</strong>があります！</> },
+    { scene: 'guide', text: <>初級編と中級編で全{chapters.length}章、{core}問。各章の最後には<strong>章末チャレンジ</strong>があります！</> },
     { scene: 'guide', text: '少し長いので頑張ってください！では始めます！' },
 ] as const;
 const headings = { demo: 'Vimってなに？', move: '単語から単語へ', guide: 'チュートリアルの進め方' };

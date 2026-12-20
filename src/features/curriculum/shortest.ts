@@ -10,9 +10,33 @@ interface ShorterRoute {
 // Optional improvements on the teaching examples. Keep advanced commands out
 // of the hints and of the list used to check the learning order.
 export const shorterRoutes: Partial<Record<string, ShorterRoute>> = {
+    'vim.repeat': {
+        steps: ['cwnew<Esc>w.'],
+        explanation: 'どちらの old も先頭から書き換えるので、`cw` で同じ編集を繰り返せます！',
+    },
+    'vim.repeat-search': {
+        steps: ['*cwdog<Esc>n.'],
+        explanation: '`*` と `n` で単語の先頭に移るので、`cw` で末尾まで書き換えられます！',
+    },
+    'practice.photo-files': {
+        steps: [':%s/jp/pn<Enter>'],
+        explanation: 'jpg と png は最後の g が同じです。各行の jp だけを pn に置き換えます。',
+    },
+    'advanced.store': {
+        steps: ['ywj$vpjv"0p'],
+        explanation: '語頭から `yw` でコピーします。次の行は短いので、`j` だけで Y に移れます！',
+    },
+    'advanced.keep': {
+        steps: ['ywj$vpj$v"0pjv"0p'],
+        explanation: '`yw` で署名をコピーし、2回目からは `"0p` で貼ります。最後の行は `j` だけで c に移れます！',
+    },
+    'advanced.pair': {
+        steps: ['"aywj"bywqcj$v"apjv"bpq2@c'],
+        explanation: '各行の先頭で `yw` を使います。2行分の貼り付けを c に録画し、残り4行を `2@c` で仕上げます！',
+    },
     'daily.2026-12-26': {
-        steps: ['*ciwowl<Esc>n.n.'],
-        explanation: '`*` で単語全体が fox の場所だけを探します。次の fox から変更し、最後は先頭に戻って書き換えます！',
+        steps: ['*cwowl<Esc>n.n.'],
+        explanation: '`*` で単語全体が fox の場所だけを探します。検索で語頭に移るので、`cw` で書き換えられます！',
     },
     'daily.2026-12-27': {
         steps: ['3lxjPj3Pj5P'],

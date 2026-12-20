@@ -1,5 +1,5 @@
 import { unlockAll } from '../tester/environment.ts';
-import { combineUsage, commandKey, readUsage, type Usage } from './learning.ts';
+import { combineUsage, commandKeys, readUsage, type Usage } from './learning.ts';
 import type { Checkpoint, Lesson, Observation, Snapshot } from './types.ts';
 export const LEGACY_PROGRESS_KEY = 'vimGolfCurriculum.v1';
 export const PROGRESS_KEY = 'vimGolfCurriculum.v2';
@@ -83,7 +83,7 @@ export function guideCue(lesson: Lesson, attempt: Attempt) {
     if (point.mode === 'NORMAL' && snapshot.text === goal) {
         if (snapshot.recording && snapshot.mode === 'NORMAL') return 'stopRecording';
         if (snapshot.mode === 'INSERT') return 'escape';
-        if ((snapshot.mode === 'VISUAL' || snapshot.mode === 'VISUAL LINE')
+        if (snapshot.mode.startsWith('VISUAL')
             && matches(point, { ...snapshot, mode: 'NORMAL', selection: null })) return 'deselect';
     }
     // Checkpoints record past visits. The cursor may have left the target since then.
@@ -102,8 +102,10 @@ export function startAttempt(lesson: Lesson, progress: Progress): Attempt {
 export function advance(lesson: Lesson, attempt: Attempt, event: Observation): Attempt {
     if (attempt.cleared) return attempt;
     const commands = [...new Set([...attempt.commands, ...event.commands])];
-    const key = commandKey(event.commands);
-    const usage = key && event.time ? combineUsage([attempt.usage, { [key]: { count: 1, last: event.time } }]) : attempt.usage;
+    const keys = commandKeys(event.commands);
+    const time = event.time;
+    const usage = keys.length && time ? combineUsage([attempt.usage,
+        Object.fromEntries(keys.map(key => [key, { count: 1, last: time }]))]) : attempt.usage;
     const checkpoint = attempt.checkpoint + (lesson.checkpoints[attempt.checkpoint] && matches(lesson.checkpoints[attempt.checkpoint], event) ? 1 : 0);
     const cleared = !event.recording && checkpoint === lesson.checkpoints.length && matches(lesson.checkpoints[lesson.checkpoints.length - 1], event)
         && lesson.completion.requiredCommands.every(command => commands.includes(command));

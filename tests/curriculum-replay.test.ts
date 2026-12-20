@@ -1,3 +1,4 @@
+import { basics } from '../scripts/experiments/advanced-baselines.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -5,6 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { splitKeystrokes } from '../src/features/curriculum/keystrokes.ts';
+import { advancedLessons } from '../src/features/curriculum/advanced.ts';
 import { allLessons, lessons } from '../src/features/curriculum/lessons.ts';
 import { shorterRoutes, solutionKeys } from '../src/features/curriculum/shortest.ts';
 
@@ -24,7 +26,7 @@ test('shorter routes improve the reference and cover all checkpoints', () => {
 });
 
 const vimAvailable = spawnSync('vim', ['--version']).status === 0;
-const special: Record<string, string> = { '<Esc>': '\x1b', '<Enter>': '\r', '<C-r>': '\x12' };
+const special: Record<string, string> = { '<Esc>': '\x1b', '<Enter>': '\r', '<C-a>': '\x01', '<C-x>': '\x18', '<C-v>': '\x16', '<C-r>': '\x12' };
 
 // Sample before :normal exits Visual mode. Lesson text is ASCII, so Vim byte
 // offsets minus one match the editor's zero-based document offsets.
@@ -39,16 +41,16 @@ function Capture()
   let anchor = line2byte(line('v')) + col('v') - 2
   call writefile([json_encode([getline(1, '$'), mode(), pos, anchor])], 'result.json')
 endfunction
-execute 'normal! ' . sample.keys . "\<Cmd>call Capture()\<CR>"
+call feedkeys(sample.keys . "\<Cmd>call Capture()\<CR>", 'xt')
 qa!
 `;
 
-for (const variant of ['reference', 'shortest'] as const) {
+for (const variant of ['reference', 'shortest', 'basic'] as const) {
     test(`${variant} solutions reach every ordered checkpoint in Vim`, { skip: !vimAvailable }, () => {
         const dir = mkdtempSync(join(tmpdir(), 'vim-tutorial-'));
         try {
             writeFileSync(join(dir, 'verify.vim'), script);
-            const selected = variant === 'reference' ? lessons : allLessons.filter(l => shorterRoutes[l.id]);
+            const selected = variant === 'basic' ? advancedLessons : variant === 'reference' ? [...lessons, ...advancedLessons] : allLessons.filter(l => shorterRoutes[l.id]);
             for (const lesson of selected) {
                 const { text, cursor } = lesson.initialState;
                 const before = text.slice(0, cursor);
@@ -59,7 +61,8 @@ for (const variant of ['reference', 'shortest'] as const) {
                     const label = `${lesson.id} checkpoint ${index + 1}`;
                     // Replay from the start so undo, redo, search and selections are
                     // preserved within this lesson, with no state from earlier lessons.
-                    const part = variant === 'shortest' ? shorterRoutes[lesson.id]!.steps[index]
+                    const part = variant === 'basic' ? basics[lesson.id.slice(9)]
+                        : variant === 'shortest' ? shorterRoutes[lesson.id]!.steps[index]
                         : point.guidance?.keys ?? lesson.referenceSolutions[0];
                     keys += splitKeystrokes(part).map(key => special[key] ?? key).join('');
                     writeFileSync(join(dir, 'sample.json'), JSON.stringify({ lines: text.split('\n'), line, col, keys }));
@@ -82,3 +85,38 @@ for (const variant of ['reference', 'shortest'] as const) {
         }
     });
 }
+
+// Try removing each i independently. Vim decides whether w takes the right
+// range, including whitespace and any later edits repeated with a dot.
+test('published routes have no redundant i in word operations', { skip: !vimAvailable }, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vim-word-'));
+    try {
+        writeFileSync(join(dir, 'verify.vim'), script);
+        for (const lesson of allLessons) {
+            if (lesson.checkpoints.length !== 1) continue;
+            const point = lesson.checkpoints[0];
+            if (point.mode !== 'NORMAL' || point.cursor !== undefined || point.selection) continue;
+            const { text, cursor } = lesson.initialState;
+            const before = text.slice(0, cursor);
+            const { shortest } = solutionKeys(lesson);
+            const route = shortest.join('');
+            for (const match of route.matchAll(/([ycdv])iw/g)) {
+                if (lesson.completion.requiredCommands.includes(match[0])) continue;
+                const candidate = route.slice(0, match.index) + match[1] + 'w' + route.slice(match.index + 3);
+                const keys = splitKeystrokes(candidate).map(key => special[key] ?? key).join('');
+                writeFileSync(join(dir, 'sample.json'), JSON.stringify({
+                    lines: text.split('\n'), line: before.split('\n').length, col: cursor - before.lastIndexOf('\n'), keys,
+                }));
+                const result = spawnSync('vim', ['-Nu', 'NONE', '-i', 'NONE', '-n', '--not-a-term', '-X', '-S', 'verify.vim'],
+                    { cwd: dir, timeout: 5000 });
+                assert.equal(result.status, 0, lesson.id);
+                const output = join(dir, 'result.json');
+                const [lines, mode] = JSON.parse(readFileSync(output, 'utf8'));
+                rmSync(output);
+                assert.ok(mode !== 'n' || lines.join('\n') !== (point.text ?? text), lesson.id + ' can use ' + candidate);
+            }
+        }
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});

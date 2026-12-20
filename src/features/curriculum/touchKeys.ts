@@ -9,9 +9,10 @@ const letters = letterRows.abc.join('');
 const digits = '1234567890';
 export const symbolRows = [digits, '!@#$%^&*()', '-_=+[]{}<>', ';:\'"\x60~|\\', ',./?'];
 const punctuation = symbolRows.slice(1).join('');
+export const ctrlLetters = ['a', 'v', 'x', 'r'];
 export function keyEnabled(key: string, mode: Mode) {
     if (mode === 'NORMAL' && key === 'Q') return false;
-    return key !== 'Ctrl+r' || (mode !== 'INSERT' && mode !== 'SEARCH' && mode !== 'COMMAND');
+    return !key.startsWith('Ctrl+') || (mode !== 'INSERT' && mode !== 'SEARCH' && mode !== 'COMMAND');
 }
 const commands = 'hjklwbe0^$gG+fFtT;,%/nN*iaIAoOvVxXsScrdcyYpPuJ.<>WBECD~';
 const unique = (keys: string[]) => [...new Set(keys)];
@@ -46,9 +47,9 @@ export function touchLayout(lesson: Lesson, mode: Mode) {
 
     const { reference, shortest } = solutionKeys(lesson);
     const literals = typing ? [reference, shortest].flatMap(route => literalKeys(lesson, route, mode === 'SEARCH')) : [];
-    const candidates = [...literals, ...reference, ...shortest].map(key => key === '<C-r>' ? 'Ctrl+r' : key);
+    const candidates = [...literals, ...reference, ...shortest].map(key => key.replace(/^<C-([ravx])>$/, 'Ctrl+$1'));
     // Use a consistent order, independent of the order of the solution.
-    const pool = typing ? [...printable] : unique([...commands, ...printable, 'Ctrl+r'])
+    const pool = typing ? [...printable] : unique([...commands, ...printable, ...ctrlLetters.map(key => 'Ctrl+' + key)])
         .filter(key => keyEnabled(key, mode));
     const defaults = typing ? 'aeinrst' : 'hjkluxwia';
     const preferred = unique([...candidates, ...defaults]).filter(key => pool.includes(key)).slice(0, typing ? 9 : 13);

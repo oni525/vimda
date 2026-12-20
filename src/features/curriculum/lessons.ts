@@ -1,3 +1,4 @@
+import { advancedChapters, advancedLessons } from './advanced.ts';
 import { dailyLessons } from './daily.ts';
 import type { Lesson } from './types.ts';
 import { chapter01 } from './data/01-input.ts';
@@ -27,14 +28,18 @@ export const tutorialFinale = chapterChallenges.at(-1)!;
 
 const practiceLessons = [...everyday, ...competitive];
 
+export const tutorialLevel = (chapter: number) => chapter <= 5 ? '初級編' : '中級編';
+
 export const courses = {
     tutorial: { title: 'チュートリアル', prefix: 'L', chapters, lessons },
+    advanced: { title: '上級編', prefix: 'A', chapters: advancedChapters, lessons: advancedLessons },
     daily: { title: 'デイリーチャレンジ', prefix: 'D', chapters: [dailyLessons], lessons: dailyLessons },
     practice: { title: 'チャレンジ', prefix: 'P', chapters: [everyday, competitive], lessons: practiceLessons },
 };
 
 export type CourseId = keyof typeof courses;
-export const allLessons = [...lessons, ...practiceLessons, ...dailyLessons];
+export const standardLessons = [...lessons, ...practiceLessons, ...dailyLessons];
+export const allLessons = [...standardLessons, ...advancedLessons];
 
 export function stageNumber(course: CourseId, lesson: Lesson): string {
     if (course === 'daily') return dailyLessons[lesson.order - 1].date.slice(5).replace('-', '/');

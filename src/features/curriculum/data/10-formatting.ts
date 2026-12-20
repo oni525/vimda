@@ -168,7 +168,6 @@ export const chapter10: Lesson[] = [
     ],
     "completion": {
       "requiredCommands": [
-        "ciw",
         "."
       ]
     },
