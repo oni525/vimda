@@ -2,7 +2,8 @@ import { useRef } from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
 import { VimInstruction, VimKey } from '../../../shared/ui/VimKey';
 import type { Attempt } from '../engine';
-import { compareSolutions, recordGain } from '../comparison';
+import { solutionKeys } from '../shortest';
+import { matchesBest, recordGain } from '../comparison';
 import type { Lesson } from '../types';
 
 interface Props {
@@ -40,7 +41,8 @@ export function LevelClearResult({ attempt, lesson, bestScore, bestKeys, beginne
     if (!attempt.cleared) return previousBest === undefined ? null :
         <span className="dojo-guide-best">自己ベスト {previousBest} 打鍵</span>;
 
-    const { groups, separate, reference, shortest, explanation } = compareSolutions(lesson, attempt, bestKeys);
+    const { reference, shortest, explanation } = solutionKeys(lesson);
+    const sameBest = matchesBest(attempt, bestKeys);
     const gain = recordGain(lesson, attempt);
     const difference = keystrokes - reference.length;
     const label = beginner ? undefined : resultLabel(attempt);
@@ -72,20 +74,22 @@ export function LevelClearResult({ attempt, lesson, bestScore, bestKeys, beginne
                     {metPar && <strong>目安の打鍵数を達成</strong>}
                 </div>
                 <div className="dojo-key-comparison">
-                    {groups.map(({ keys, labels }) => <Solution key={labels[0]} title={labels.join('・')} keys={keys} />)}
+                    <Solution title={sameBest ? '今回の打鍵・自己ベスト' : '今回の打鍵'} keys={attempt.keyHistory} />
+                    {bestKeys && !sameBest && <Solution title="自己ベスト" keys={bestKeys} />}
+                    <Solution title="参考解答" keys={reference} />
                 </div>
                 {bestScore !== undefined && !bestKeys && <p className="dojo-note">以前の自己ベストは打鍵数のみ保存されています。</p>}
                 <p className="dojo-note">{externalInput ? '貼り付け・IME入力を使用したため、ベスト記録の更新対象外です。' :
                     difference === 0 ? '参考解答と同じ打鍵数です。' :
                     `参考解答より ${Math.abs(difference)} 打鍵${difference < 0 ? '少ない' : '多い'}です。`}</p>
-                {explanation && <details className="dojo-shortest">
+                <details className="dojo-shortest">
                     <summary>
-                        <ChevronDown size={16} aria-hidden="true" />{separate ? '掲載最短' : '掲載最短の解説'}
+                        <ChevronDown size={16} aria-hidden="true" />掲載最短
                         <span className="dojo-mono">{shortest.length} 打鍵</span>
                     </summary>
-                    {separate && <KeySequence keys={shortest} />}
-                    <p><VimInstruction text={explanation} /></p>
-                </details>}
+                    <KeySequence keys={shortest} />
+                    {explanation && <p><VimInstruction text={explanation} /></p>}
+                </details>
                 <p className="dojo-note dojo-shortest-scope">
                     掲載最短は、用意した解答の中で最も短い手順です。
                     {!externalInput && keystrokes < shortest.length && <strong> 今回の解答はさらに {shortest.length - keystrokes} 打鍵短いです！</strong>}

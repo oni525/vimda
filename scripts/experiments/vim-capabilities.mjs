@@ -384,11 +384,17 @@ try {
       const box=document.querySelector('.dojo-comparison-dialog[open]');
       const rows=[...(box?.querySelectorAll('.dojo-key-sequence')??[])].map(section=>
         [section.querySelector('h3').innerText,[...section.querySelectorAll('kbd')].map(k=>k.textContent).join('')]);
-      return {gain,rows,overflow,score:score?.dataset.record, text:guide.innerText.slice(0,100)};
+      box?.querySelector('.dojo-shortest summary').click();
+      const shortest=[...box.querySelectorAll('.dojo-shortest kbd')].map(k=>k.textContent).join('');
+      return {gain,rows,shortest,overflow,score:score?.dataset.record, text:guide.innerText.slice(0,100)};
     })()`);
     const best=result.rows.find(([label])=>label.includes('自己ベスト'));
-    if(result.overflow || !!result.score!==first || !!result.gain!==first || result.rows.length!==2 ||
-        best?.[1]!==':%s/^#//Enter' || best[0].includes('今回')!==first) throw Error(JSON.stringify(result));
+    const reference=result.rows.at(-1);
+    if(result.overflow || !!result.score!==first || !!result.gain!==first || result.rows.length!==(first?2:3) ||
+        !result.rows[0][0].startsWith('今回の打鍵') || best?.[1]!==':%s/^#//Enter' ||
+        result.rows[0][0].includes('自己ベスト')!==first ||
+        !reference[0].startsWith('参考解答') || reference[1]!==result.shortest ||
+        result.rows[0][1]!== (first ? best[1] : result.shortest)) throw Error(JSON.stringify(result));
     console.log(first?'Published score celebration PASS':'Best keys after reload PASS');
   }
 } finally {

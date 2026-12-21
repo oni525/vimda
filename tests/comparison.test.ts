@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compareSolutions, recordGain } from '../src/features/curriculum/comparison.ts';
+import { matchesBest, recordGain } from '../src/features/curriculum/comparison.ts';
 import { readCurriculum, saveCompletion, startAttempt, type Progress } from '../src/features/curriculum/engine.ts';
 import { courses } from '../src/features/curriculum/lessons.ts';
 import { solutionKeys } from '../src/features/curriculum/shortest.ts';
@@ -46,17 +46,11 @@ test('celebration requires a scored clear strictly below the published route', (
     assert.equal(recordGain(lesson, finish(solutionKeys(lesson).shortest)), 0);
 });
 
-test('comparison merges matching keys, not just lengths, across editor and solution notation', () => {
-    const target = courses.advanced.lessons.find(l => l.id === 'advanced.prefix')!;
-    const route = solutionKeys(target).reference.map(key => key === '<C-v>' ? 'Ctrl+v' : key === '<Esc>' ? 'Esc' : key);
-    const merged = compareSolutions(target, finish(route), route);
-    assert.equal(merged.groups.length, 1);
-    assert.deepEqual(merged.groups[0].labels, ['今回', '自己ベスト', '参考解答', '掲載最短']);
-    assert.equal(merged.separate, false);
-    const other = compareSolutions(target, finish(route), [...route].reverse());
-    assert.equal(other.groups.length, 2);
-    const pair = courses.advanced.lessons.find(l => l.id === 'advanced.pair')!;
-    const best = solutionKeys(pair).shortest;
-    assert.equal(compareSolutions(pair, finish(route), best).separate, false);
-    assert.equal(compareSolutions(pair, finish(route)).separate, true);
+test('only the same ordered personal best keys share the current row', () => {
+    const attempt = finish(keys);
+    assert.equal(matchesBest(attempt, [...keys]), true);
+    assert.equal(matchesBest(attempt, [...keys].reverse()), false);
+    assert.equal(matchesBest(attempt, keys.slice(1)), false);
+    assert.equal(matchesBest(attempt), false);
+    assert.equal(matchesBest({ ...attempt, externalInput: true }, keys), false);
 });
