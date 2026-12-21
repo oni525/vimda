@@ -19,6 +19,9 @@ import { nextStage } from './features/curriculum/state';
 const TesterTools = import.meta.env.DEV && import.meta.env.MODE === 'tester'
   ? lazy(() => import('./features/tester/TesterTools')) : null;
 
+const AuthorEditor = import.meta.env.DEV && import.meta.env.MODE === 'tester'
+  ? lazy(() => import('./features/tester/AuthorEditor')) : null;
+
 function Session({ onReset }: { onReset: () => void }) {
   const realDate = useJapanDate();
   const today = dailyLessons.find(item => item.date === previewDate)?.date ?? realDate;
@@ -125,6 +128,9 @@ function Session({ onReset }: { onReset: () => void }) {
 
 export default function App() {
   const [session, setSession] = useState(0);
+  if (tester && AuthorEditor && new URLSearchParams(location.search).has('author')) {
+    return <Suspense fallback={null}><AuthorEditor /></Suspense>;
+  }
   return <Session key={session} onReset={() => {
     resetAppData(learningStorage());
     history.replaceState(history.state, '', dailyUrl(location.href, null));

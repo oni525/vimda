@@ -5,7 +5,7 @@ import { courses, stageNumber } from '../curriculum/lessons';
 import { firstVisit, previewDate, unlockAll } from './environment';
 
 const sounds = [
-    ['key', '打鍵'], ['levelClear', 'クリア'], ['nextStage', '次へ'], ['navigate', '画面移動'],
+    ['key', '打鍵'], ['levelClear', 'クリア'], ['newRecord', '記録更新'], ['nextStage', '次へ'], ['navigate', '画面移動'],
     ['hint', 'ヒント'], ['retry', '再挑戦'], ['checkpoint', '途中達成'], ['toggle', '切り替え'],
 ] as const;
 
@@ -39,6 +39,7 @@ export default function TesterTools({ today, keys, onStage, onClose, onReset }: 
         </header>
         <div className="dojo-dialog-content dojo-settings-content">
             <section>
+                <a className="dojo-button" href="/?author" target="_blank" rel="noopener">作問エディタを開く ↗</a>
                 <h3>デイリー · {today}{previewDate && '（固定）'}</h3>
                 <select aria-label="出題日" className="dojo-button w-full min-w-0" value={index} onChange={e => setIndex(Number(e.target.value))}>
                     {dailyLessons.map((lesson, i) => <option value={i} key={lesson.id}>{lesson.date} {lesson.title}</option>)}
