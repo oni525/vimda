@@ -22,7 +22,7 @@ test('curriculum completion records hints and score; reset isolates the next att
         commands: ['i', 'Esc'], keys: ['i', 'a', ' ', 'Esc'], externalInput: false,
     } });
     assert.equal(state.attempt.cleared, true);
-    assert.deepEqual(state.progress[lessons[0].id], { revision: lessons[0].revision, completed: true, best: 4, hintsUsed: true });
+    assert.deepEqual(state.progress[lessons[0].id], { revision: lessons[0].revision, completed: true, best: 4, bestKeys: ['i', 'a', ' ', 'Esc'], hintsUsed: true });
     const reset = reduceCurriculum(state, { type: 'reset' });
     assert.equal(reset.session, state.session + 1);
     assert.equal(reset.attempt.keystrokes, 0);

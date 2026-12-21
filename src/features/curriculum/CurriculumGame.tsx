@@ -1,3 +1,4 @@
+import { recordGain } from './comparison';
 import { TutorialFinish } from './components/TutorialFinish';
 import { learningStorage } from '../tester/environment';
 import { dailyStars, dailyLessons } from './daily';
@@ -91,10 +92,10 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
         previous.current = { session: state.session, attempt };
         if (before.session !== state.session || blocked || before.attempt.cleared) return;
         // Choose a single sound after Vim has processed the key.
-        if (attempt.cleared) soundEngine.play('levelClear');
+        if (attempt.cleared) soundEngine.play(recordGain(lesson, attempt) ? 'newRecord' : 'levelClear');
         else if (attempt.checkpoint > before.attempt.checkpoint) soundEngine.play('checkpoint');
         else if (attempt.keystrokes > before.attempt.keystrokes) soundEngine.play('key');
-    }, [state.session, attempt, blocked]);
+    }, [state.session, attempt, blocked, lesson]);
 
     const navigate = useCallback((index: number) => {
         if (!sidebar) setNavigationOpen(false);
@@ -174,7 +175,7 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
 
             <section aria-label="レッスン案内">
                 <LessonGuide touchKeys={touchKeys} key={`${state.session}-${cue}-${attempt.checkpoint}`} lesson={lesson} point={point} attempt={attempt} cue={cue}
-                    dailyDate={day} bestScore={progress[lesson.id]?.best} beginner={!isPractice && lesson.order <= 10}
+                    dailyDate={day} bestKeys={progress[lesson.id]?.bestKeys} bestScore={progress[lesson.id]?.best} beginner={!isPractice && lesson.order <= 10}
                     completion={!day && courseComplete ? '全問クリア' : finale ? '本編修了' :
                         chapterEnd ? `第${lesson.chapterId}章クリア！` : undefined}
                     startsGolf={finale}

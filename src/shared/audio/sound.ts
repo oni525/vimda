@@ -1,6 +1,7 @@
 const files = {
     key: 'key',
     levelClear: 'level-clear',
+    newRecord: 'new-record',
     nextStage: 'next-stage',
     navigate: 'navigate',
     hint: 'hint',
@@ -61,11 +62,12 @@ class SoundEngine {
     play(type: SoundType) {
         const context = this.context;
         if (!this.enabled || !context) return;
-        if (type === 'navigate' && this.active?.type === 'levelClear') return;
+        const clearPlaying = this.active?.type === 'levelClear' || this.active?.type === 'newRecord';
+        if (type === 'navigate' && clearPlaying) return;
         this.unlock();
         const generation = ++this.generation;
         // Advance immediately, but let the clear phrase finish. New input cancels the cue.
-        if (type === 'nextStage' && this.active?.type === 'levelClear') {
+        if (type === 'nextStage' && clearPlaying && this.active) {
             this.active.source.addEventListener('ended', () => {
                 if (generation === this.generation) this.play('nextStage');
             }, { once: true });

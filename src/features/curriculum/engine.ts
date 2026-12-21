@@ -3,7 +3,7 @@ import { combineUsage, commandKeys, readUsage, type Usage } from './learning.ts'
 import type { Checkpoint, Lesson, Observation, Snapshot } from './types.ts';
 export const LEGACY_PROGRESS_KEY = 'vimGolfCurriculum.v1';
 export const PROGRESS_KEY = 'vimGolfCurriculum.v2';
-export interface RecordEntry { revision: number; completed: boolean; best?: number; hintsUsed: boolean; reviewAdded?: true; usage?: Usage }
+export interface RecordEntry { revision: number; completed: boolean; best?: number; bestKeys?: string[]; hintsUsed: boolean; reviewAdded?: true; usage?: Usage }
 export type Progress = Record<string, RecordEntry>;
 
 // A player who already unlocked the next original lesson can do the inserted
@@ -16,6 +16,11 @@ const addedLessons = new Set([
 
 function allowsProgress(entry?: RecordEntry) {
     return entry?.completed || entry?.reviewAdded;
+}
+
+function validKeys(value: unknown, best?: number): value is string[] {
+    return Array.isArray(value) && value.length === best &&
+        value.every(key => typeof key === 'string' && key.length > 0 && key.length <= 32);
 }
 
 export function readCurriculum(storage: Pick<Storage, 'getItem'>, lessons: Lesson[]): Progress {
@@ -44,6 +49,7 @@ export function readCurriculum(storage: Pick<Storage, 'getItem'>, lessons: Lesso
                 const usage = readUsage(value.usage);
                 progress[lesson.id] = { revision: lesson.revision, completed: true, hintsUsed: value.hintsUsed === true,
                     ...(usage && { usage }),
+                    ...(validKeys(value.bestKeys, value.best) && { bestKeys: value.bestKeys }),
                     ...(Number.isSafeInteger(value.best) && value.best >= 0 ? { best: value.best } : {}) };
             }
         }
@@ -115,9 +121,14 @@ export function advance(lesson: Lesson, attempt: Attempt, event: Observation): A
 }
 export function saveCompletion(lesson: Lesson, attempt: Attempt, progress: Progress): Progress {
     if (!attempt.cleared) return progress;
-    const best = progress[lesson.id]?.best;
+    const previous = progress[lesson.id];
+    const update = !attempt.externalInput && (previous?.best === undefined ||
+        attempt.keystrokes < previous.best || (attempt.keystrokes === previous.best && !previous.bestKeys));
+    const best = update ? attempt.keystrokes : previous?.best;
+    const bestKeys = update ? attempt.keyHistory : previous?.bestKeys;
     const usage = combineUsage([progress[lesson.id]?.usage, attempt.usage]);
     return { ...progress, [lesson.id]: { revision: lesson.revision, completed: true, hintsUsed: attempt.hint > 0,
         ...(Object.keys(usage).length && { usage }),
-        ...(!attempt.externalInput ? { best: best === undefined ? attempt.keystrokes : Math.min(best, attempt.keystrokes) } : best === undefined ? {} : { best }) } };
+        ...(best !== undefined && { best }),
+        ...(validKeys(bestKeys, best) && { bestKeys }) } };
 }

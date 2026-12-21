@@ -1,3 +1,4 @@
+import { recordGain } from '../comparison';
 import { DailyShare } from './DailyShare';
 import { useState } from 'react';
 import { ChevronRight, Lightbulb } from 'lucide-react';
@@ -16,6 +17,7 @@ interface Props {
     attempt: Attempt;
     cue: ReturnType<typeof guideCue>;
     bestScore?: number;
+    bestKeys?: string[];
     beginner: boolean;
     touchKeys: boolean;
     completion?: string;
@@ -42,7 +44,11 @@ const requiredActions: Record<string, string> = {
 
 function GuideMessage({ lesson, point, attempt, cue, touchKeys }: Props) {
     if (cue === 'intro' && point.guidance?.intro) return <VimInstruction text={point.guidance.intro} />;
-    if (cue === 'feedback') return <VimInstruction text={lesson.feedback} />;
+    if (cue === 'feedback') {
+        const gain = recordGain(lesson, attempt);
+        return <>{gain > 0 && <strong className="dojo-record-gain">掲載最短を {gain} 打鍵更新！ </strong>}
+            <VimInstruction text={lesson.feedback} /></>;
+    }
     if (cue === 'stopRecording') return <><VimKey value="q" /> で録画を終えましょう！</>;
     if (cue === 'escape') return <>文字は合っています！ <VimKey value="Esc" /> で NORMAL に戻りましょう。</>;
     if (cue === 'deselect') return <><VimKey value="Esc" /> で選択を解除しましょう！</>;
@@ -107,7 +113,7 @@ export function LessonGuide(props: Props) {
 
     const nextLabel = props.nextChapter ? `第${props.nextChapter}章へ` : props.startsGolf ? 'Golfへ' : '次のステージへ';
     const actions = <>
-        <LevelClearResult attempt={attempt} lesson={lesson} bestScore={props.bestScore} beginner={props.beginner} completion={props.completion} />
+        <LevelClearResult attempt={attempt} lesson={lesson} bestScore={props.bestScore} bestKeys={props.bestKeys} beginner={props.beginner} completion={props.completion} />
         {!attempt.cleared && controls}
         {attempt.cleared && <div className="dojo-guide-advance">
             <button type="button" className="dojo-button dojo-clear-retry" aria-keyshortcuts="Control+Enter" title="再挑戦（Ctrl + Enter）" onClick={onRetry}>再挑戦</button>

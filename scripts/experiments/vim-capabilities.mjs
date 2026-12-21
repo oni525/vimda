@@ -358,6 +358,39 @@ try {
     })()`);
     console.log('Record and dictionary layout',width,'PASS');
   }
+  // A18 has a 17-key search solution. A single substitution does it in nine.
+  for(const first of [true,false]) {
+    await call('Emulation.setDeviceMetricsOverride',first ?
+      {width:375,height:655,deviceScaleFactor:1,mobile:true} : {width:1280,height:800,deviceScaleFactor:1,mobile:false});
+    await evaluate("localStorage.vimGolfPosition=JSON.stringify({course:'advanced',bookmarks:{advanced:'advanced.start'}})");
+    await call('Page.reload');
+    await wait(800);
+    await evaluate('document.querySelector("[aria-keyshortcuts=Enter]").click()');
+    await wait(400);
+    await evaluate('document.querySelector(".technique-intro header button")?.click()');
+    await wait(150);
+    await evaluate('document.querySelector(".cm-content").focus()');
+    for(const token of first ? [...':%s/^#//','<CR>'] : [...'/^#','<CR>',...'xn.n.n.n.n.n.']) {
+      await press(token);
+      if(token===':' || token==='/') await wait(60);
+    }
+    await wait(450);
+    const result=await evaluate(`(()=>{
+      const guide=document.querySelector('.dojo-guide-bubble');
+      const score=document.querySelector('.dojo-clear-score');
+      const gain=guide.querySelector('.dojo-record-gain')?.textContent;
+      const overflow=guide.scrollWidth>guide.clientWidth;
+      score?.querySelector('.dojo-compare').click();
+      const box=document.querySelector('.dojo-comparison-dialog[open]');
+      const rows=[...(box?.querySelectorAll('.dojo-key-sequence')??[])].map(section=>
+        [section.querySelector('h3').innerText,[...section.querySelectorAll('kbd')].map(k=>k.textContent).join('')]);
+      return {gain,rows,overflow,score:score?.dataset.record, text:guide.innerText.slice(0,100)};
+    })()`);
+    const best=result.rows.find(([label])=>label.includes('自己ベスト'));
+    if(result.overflow || !!result.score!==first || !!result.gain!==first || result.rows.length!==2 ||
+        best?.[1]!==':%s/^#//Enter' || best[0].includes('今回')!==first) throw Error(JSON.stringify(result));
+    console.log(first?'Published score celebration PASS':'Best keys after reload PASS');
+  }
 } finally {
   chrome.kill();
   await server.close();
