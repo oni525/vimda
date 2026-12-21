@@ -1,3 +1,5 @@
+import { PublishCalendar } from './PublishCalendar';
+import { firstGap } from './schedule';
 import { QualityPanel } from './QualityPanel';
 import { useState } from 'react';
 import { Check, Copy, Download, Pencil, Play, RotateCcw } from 'lucide-react';
@@ -10,11 +12,7 @@ import { VimKey } from '../../shared/ui/VimKey';
 import { decodeDraft, draftKey, editDraft, encodeKeys, exportPuzzle, makeTrial, newDraft, type Draft } from './authoring';
 import './AuthorEditor.css';
 
-function nextDate() {
-    const afterLast = new Date((dailyLessons.at(-1)?.date ?? japanDate()) + 'T00:00:00Z');
-    afterLast.setUTCDate(afterLast.getUTCDate() + 1);
-    return [japanDate(), afterLast.toISOString().slice(0, 10)].sort()[1];
-}
+const nextDate = () => firstGap(japanDate(), new Set(dailyLessons.map(item => item.date)));
 
 function loadDraft() {
     const date = nextDate();
@@ -81,6 +79,7 @@ const fields = [
 ] as const;
 
 export default function AuthorEditor() {
+    const [calendar, setCalendar] = useState(false);
     const [draft, setDraft] = useState(loadDraft);
     const [session, setSession] = useState(0);
     const [saved, setSaved] = useState(true);
@@ -113,12 +112,15 @@ export default function AuthorEditor() {
         <header className="author-bar">
             <img src="/vimda-logo.svg" alt="Vim打" width="85" height="32"/>
             <h1>作問エディタ</h1>
+            <button className="dojo-button" onClick={() => setCalendar(true)}>公開カレンダー</button>
             <span className="author-save" role="status">{saved ? 'このブラウザに自動保存' : '保存できません。JSONを書き出してください。'}</span>
             <button className="dojo-button" onClick={() => {
                 if (!confirm('現在の下書きを消して新しい問題を作りますか？')) return;
                 save(newDraft(nextDate())); setSession(0); setShowExport(false); setMessage('');
             }}>新規作成</button>
         </header>
+        {calendar && <PublishCalendar draftDate={draft.id} title={draft.title.trim() || (draft.start || draft.goal ? '無題' : '')}
+            onClose={() => setCalendar(false)} onSelect={date => { change('id', date); setCalendar(false); }}/>}
         <section className="author-meta">
             <label>出題日<input type="date" {...field('id')}/></label>
             <span className="author-day">{taken ? 'この日は登録済みです' : draft.id && dailyLabel(draft.id)}</span>
