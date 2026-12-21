@@ -40,6 +40,7 @@ export default function TesterTools({ today, keys, onStage, onClose, onReset }: 
         <div className="dojo-dialog-content dojo-settings-content">
             <section>
                 <a className="dojo-button" href="/?author" target="_blank" rel="noopener">作問エディタを開く ↗</a>
+                <a className="dojo-button" href="/?candidates" target="_blank" rel="noopener">年末年始の10問を試遊 ↗</a>
                 <h3>デイリー · {today}{previewDate && '（固定）'}</h3>
                 <select aria-label="出題日" className="dojo-button w-full min-w-0" value={index} onChange={e => setIndex(Number(e.target.value))}>
                     {dailyLessons.map((lesson, i) => <option value={i} key={lesson.id}>{lesson.date} {lesson.title}</option>)}

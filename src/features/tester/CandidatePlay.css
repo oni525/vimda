@@ -1,0 +1,19 @@
+.candidate-list { max-width: 36rem; padding-block: 1.4rem; }
+.candidate-list h1 { font-size: clamp(1.15rem, 5vw, 1.5rem); font-weight: 650; margin-block: .25rem; }
+.candidate-list p { color: var(--dojo-muted); font-size: .85rem; }
+.candidate-list > strong { display: block; margin-block: 1rem; }
+.candidate-list > div, .candidate-header { display: flex; gap: .4rem; align-items: center; margin-bottom: .4rem; }
+.candidate-list .dojo-button:first-child { flex: 1; justify-content: start; text-align: left; gap: .7rem; min-width: 0; }
+.candidate-list .dojo-button:last-child { width: 4.5rem; align-self: stretch; }
+.candidate-list small { display: block; color: var(--dojo-amber); letter-spacing: .12em; }
+.candidate-list strong, .candidate-list b { color: var(--dojo-accent); margin-left: auto; }
+.candidate-list b { margin-left: 0; }
+:is(.candidate-list,.candidate-header) button[aria-pressed=true] { color: var(--dojo-accent-ink); background: var(--dojo-accent); }
+:is(.candidate-list,.candidate-header) button:disabled { opacity: .45; }
+.dojo-layout.candidate-play { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'title' 'workspace'; grid-template-rows: auto 1fr; }
+.candidate-header { grid-area: title; margin: 0; }
+.candidate-header h2 { flex: 1; font-weight: 600; font-size: clamp(.8rem,3vw,1rem); }
+.candidate-header button { min-height: 44px; }
+@media (width < 37rem) {
+  .candidate-header button, .candidate-list button.dojo-button { font-size: .8rem; padding-inline: .45rem; }
+}

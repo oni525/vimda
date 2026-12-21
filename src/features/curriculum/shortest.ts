@@ -42,6 +42,30 @@ export const shorterRoutes: Partial<Record<string, ShorterRoute>> = {
         steps: ['3lxjPj3Pj5P'],
         explanation: '`P` の前に数字を付けると、切り取った星をまとめて貼れます。`5P` なら2打鍵で星が5つ入ります！',
     },
+    'daily.2026-12-29': {
+        steps: ['wd4w'],
+        explanation: '最初の + で `d4w` を押すと、最後の + の手前まで消せます。',
+    },
+    'daily.2026-12-30': {
+        steps: ['<C-a>$<C-a>'],
+        explanation: '`<C-a>` で年を1増やします。`$` で行末に移り、もう一度 `<C-a>` を押します。',
+    },
+    'daily.2026-12-31': {
+        steps: ['yt!2P$X'],
+        explanation: '`yt!` で ! の手前までコピーし、`2P` で2回貼ります。行末で `X` を押すと左の1文字を消せます。',
+    },
+    'daily.2027-01-01': {
+        steps: ['<C-v>Gdlp'],
+        explanation: '`<C-v>` と `G` で英字の列を選んで切り取り、2桁目で `p` を押すと縦に貼れます。',
+    },
+    'daily.2027-01-02': {
+        steps: [':%s/#.*/#<Enter>'],
+        explanation: '`:%s` で全行を対象に、# から行末までを # に置き換えます。# がない行はそのままです。',
+    },
+    'daily.2027-01-03': {
+        steps: ['qa$xF pjq4@a'],
+        explanation: '`qa` で録画を始めます。行末の $ を切り取り、空白まで戻って貼り、次の行に移ります。`q` で止めて `4@a` で残り4行に繰り返します。',
+    },
     'practice.night-mode': {
         steps: ['flcwdark<Esc>'],
         explanation: 'light は1語なので、先頭に移動すれば `cw` で書き換えられます！',

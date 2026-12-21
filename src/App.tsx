@@ -19,6 +19,9 @@ import { nextStage } from './features/curriculum/state';
 const TesterTools = import.meta.env.DEV && import.meta.env.MODE === 'tester'
   ? lazy(() => import('./features/tester/TesterTools')) : null;
 
+const CandidatePlay = import.meta.env.DEV && import.meta.env.MODE === 'tester'
+  ? lazy(() => import('./features/tester/CandidatePlay')) : null;
+
 const QualityRunner = import.meta.env.DEV && import.meta.env.MODE === 'tester'
   ? lazy(() => import('./features/tester/QualityRunner')) : null;
 
@@ -131,6 +134,9 @@ function Session({ onReset }: { onReset: () => void }) {
 
 export default function App() {
   const [session, setSession] = useState(0);
+  if (tester && CandidatePlay && new URLSearchParams(location.search).has('candidates')) {
+    return <Suspense fallback={null}><CandidatePlay /></Suspense>;
+  }
   if (tester && QualityRunner && window.parent !== window && new URLSearchParams(location.search).has('author-check')) {
     return <Suspense fallback={null}><QualityRunner /></Suspense>;
   }

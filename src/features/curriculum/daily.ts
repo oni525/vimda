@@ -1,3 +1,4 @@
+import { newYearWeek } from './practice/newYearWeek.ts';
 import { makeChallenges, type Exercise } from './practice/exercise.ts';
 
 const schedule: Exercise[] = [
@@ -86,6 +87,7 @@ const schedule: Exercise[] = [
         takeaway: '`x` で消した1文字も、`P` で何度でも貼り付けられます！',
         keys: '3lxjPjPPPjPPPPP',
     },
+    ...newYearWeek,
 ];
 
 export const dailyLessons = makeChallenges(schedule, { chapterId: 1, chapter: 'デイリーチャレンジ' })

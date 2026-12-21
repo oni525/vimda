@@ -2,19 +2,26 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dailyStars, dailyIndex, dailyLessons, dailyUrl, japanDate } from '../src/features/curriculum/daily.ts';
 import { createCurriculum, nextStage, reduceCurriculum, resumePoint } from '../src/features/curriculum/state.ts';
+import { solutionKeys } from '../src/features/curriculum/shortest.ts';
 import { courses, allLessons } from '../src/features/curriculum/lessons.ts';
 
 test('daily schedule uses Japan midnight, keeps archives and rejects future or invalid dates', () => {
     assert.equal(japanDate(Date.parse('2026-12-19T14:59:59Z')), '2026-12-19');
     assert.equal(japanDate(Date.parse('2026-12-19T15:00:00Z')), '2026-12-20');
-    assert.ok(dailyLessons.length >= 9);
+    assert.ok(dailyLessons.length >= 16);
     assert.deepEqual(dailyLessons.slice(2, 9).map(l => dailyStars(l.date).split('★').length - 1), [1, 2, 2, 3, 3, 4, 5]);
     assert.equal(new Set(allLessons.map(l => l.id)).size, allLessons.length);
     for (const [i, lesson] of dailyLessons.entries()) {
         assert.equal(lesson.date, new Date(Date.UTC(2026, 11, 19 + i)).toISOString().slice(0, 10));
         assert.equal(dailyIndex(lesson.date, '2026-12-18'), -1);
         assert.equal(dailyIndex(lesson.date, lesson.date), i);
-        assert.ok(lesson.par && lesson.par >= 5 && lesson.par <= 15);
+        if (lesson.date === '2026-12-28') {
+            assert.equal(lesson.par, 4); // The punctuation is a single word.
+        } else if (lesson.date === '2027-01-01' || lesson.date === '2027-01-03') {
+            // The introductory route repeats a row edit. The alternative handles all five rows.
+            assert.equal(lesson.par, lesson.date === '2027-01-01' ? 19 : 29);
+            assert.ok(solutionKeys(lesson).shortest.length <= 15);
+        } else assert.ok(lesson.par && lesson.par >= 5 && lesson.par <= 15);
     }
     assert.equal(dailyIndex('2026-12-28', '2026-12-27'), -1);
     assert.equal(dailyIndex(null, '2026-12-19'), -1);
@@ -38,4 +45,11 @@ test('daily progress is isolated from course bookmarks and cannot advance into t
     const back = reduceCurriculum(cleared, { type: 'switchCourse', course: cleared.returnCourse });
     assert.equal(back.index, 7);
     assert.equal(courses[back.course], courses.practice);
+});
+
+test('the year change keeps both the basic route and the three-key discovery', () => {
+    const day = dailyLessons[dailyIndex('2026-12-30', '2026-12-30')];
+    const { reference, shortest } = solutionKeys(day);
+    assert.equal(reference.join(''), 'f6r7$.');
+    assert.deepEqual(shortest, ['<C-a>', '$', '<C-a>']);
 });
