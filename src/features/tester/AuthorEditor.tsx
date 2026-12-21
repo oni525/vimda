@@ -1,3 +1,4 @@
+import { QualityPanel } from './QualityPanel';
 import { useState } from 'react';
 import { Check, Copy, Download, Pencil, Play, RotateCcw } from 'lucide-react';
 import { LessonEditor } from '../curriculum/LessonEditor';
@@ -28,7 +29,7 @@ function Keys({ keys }: { keys: string[] }) {
 }
 
 function Trial({ draft, onEdit, onRetry, register }: {
-    draft: Draft; onEdit: () => void; onRetry: () => void; register: (kind: 'reference' | 'shortest', sequence: string) => void;
+    draft: Draft; onEdit: () => void; onRetry: () => void; register: (kind: 'reference' | 'shortest' | 'baseline', sequence: string) => void;
 }) {
     const [lesson] = useState(() => makeTrial(draft));
     const [attempt, setAttempt] = useState(() => startAttempt(lesson, {}));
@@ -67,6 +68,8 @@ function Trial({ draft, onEdit, onRetry, register }: {
                     onClick={() => register('reference', sequence)}>{sequence === draft.reference ? '参考解答に登録済み' : '参考解答に登録'}</button>
                 <button className="dojo-button" disabled={!reference || count >= (shortest || reference)}
                     onClick={() => register('shortest', sequence)}>{sequence === draft.shortest ? '最短手順に登録済み' : '最短手順に登録'}</button>
+                <button className="dojo-button" disabled={sequence === draft.baseline}
+                    onClick={() => register('baseline', sequence)}>{sequence === draft.baseline ? '基礎解法に登録済み' : '基礎解法に登録'}</button>
             </>}
         </div>
         {count > 0 && <Keys keys={attempt.keyHistory}/>}
@@ -100,7 +103,7 @@ export default function AuthorEditor() {
     const ready = draft.start !== draft.goal;
     const data = exportPuzzle(draft);
     const canExport = !!(ready && draft.reference && draft.id && draft.title.trim() && !taken);
-    const register = (kind: 'reference' | 'shortest', sequence: string) => {
+    const register = (kind: 'reference' | 'shortest' | 'baseline', sequence: string) => {
         if (draft[kind] && !confirm('登録した手順を上書きしますか？')) return;
         save({ ...draft, [kind]: sequence, explanation: kind === 'shortest' ? '' : draft.explanation });
         setShowExport(false);
@@ -148,6 +151,8 @@ export default function AuthorEditor() {
                 </div>;
             })}
         </section>
+        <QualityPanel key={JSON.stringify(draft)} draft={draft} clearBaseline={() => change('baseline', '')}
+            adopt={sequence => register('shortest', sequence)}/>
         <details className="author-panel">
             <summary>セリフ・ヒント・解説</summary>
             <div className="author-pair">

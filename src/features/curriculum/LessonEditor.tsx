@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useImperativeHandle, useEffect, useRef, useState, useMemo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { EditorState } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
@@ -19,6 +19,7 @@ interface Props {
     touchKeys?: boolean;
     language?: 'cpp';
     keystrokes?: number;
+    inputRef?: React.Ref<(key: string) => void>;
     onObserve: (event: Observation) => void;
 }
 
@@ -61,7 +62,7 @@ function positionAt(text: string, offset: number) {
     return { line: lines.length, column: lines[lines.length - 1].length + 1 };
 }
 
-export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes, onObserve }: Props) {
+export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes, onObserve, inputRef }: Props) {
     const viewRef = useRef<EditorView | null>(null);
     const rootRef = useRef<HTMLDivElement>(null);
     const callbacks = useRef({ onObserve, disabled });
@@ -118,8 +119,8 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
     useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
     useEffect(() => {
         viewRef.current?.requestMeasure();
-        if (!disabled) viewRef.current?.focus();
-    }, [disabled]);
+        if (!disabled && !inputRef) viewRef.current?.focus();
+    }, [disabled, inputRef]);
     // A new instance isolates local history; Vim's global registers/search/repeat are reset on creation.
     const extensions = useMemo(() => [
         vim(), markSelection, ...(language === 'cpp' ? [cpp()] : []), EditorState.tabSize.of(2), EditorView.contentAttributes.of({ 'aria-label': 'Vimエディタ', inputmode: touchKeys ? 'none' : 'text' }),
@@ -200,6 +201,7 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
         }
         flush();
     };
+    useImperativeHandle(inputRef, () => tap);
     const { line, column } = positionAt(status.text, status.cursor);
     return <div ref={rootRef} data-recording={status.recording} className="h-full flex flex-col min-h-0"
         onFocusCapture={event => {
@@ -260,7 +262,7 @@ export function LessonEditor({ lesson, disabled, touchKeys, language, keystrokes
         onCompositionEnd={() => { external.current = true; schedule(); }}>
         <div className="dojo-edit-area flex-1 min-h-0 overflow-auto">
             <CodeMirror value={lesson.initialState.text} height="100%" theme={vscodeDark} extensions={extensions}
-                editable={!disabled} readOnly={disabled} autoFocus={!disabled} onUpdate={schedule}
+                editable={!disabled} readOnly={disabled} autoFocus={!disabled && !inputRef} onUpdate={schedule}
                 onCreateEditor={view => {
                     viewRef.current = view;
                     Vim.resetVimGlobalState_();
