@@ -1,8 +1,7 @@
 import { splitKeystrokes } from '../curriculum/keystrokes.ts';
 import { makeChallenges, type Exercise } from '../curriculum/practice/exercise.ts';
 
-export interface Draft extends Omit<Exercise, 'keys' | 'label'> {
-    label: string;
+export interface Draft extends Omit<Exercise, 'keys'> {
     explanation: string;
     reference: string;
     shortest: string;

@@ -68,11 +68,12 @@ function GuideMessage({ lesson, point, attempt, cue, touchKeys }: Props) {
     return null;
 }
 
-function Hint({ lesson, point, attempt, cue }: Props) {
+function Hint({ lesson, point, attempt, cue, touchKeys }: Props) {
     const guidance = cue === 'missing' ? undefined : point.guidance;
     if (attempt.hint < 3) {
         const first = guidance ? guidance.clue ?? point.label : lesson.hints[0];
-        const tip = attempt.hint === 1 && cue !== 'missing' ? first : guidance?.tip ?? lesson.hints[1];
+        const second = (touchKeys ? guidance?.touchTip : undefined) ?? guidance?.tip ?? lesson.hints[1];
+        const tip = attempt.hint === 1 && cue !== 'missing' ? first : second;
         return <VimInstruction text={tip} />;
     }
     const keys = guidance?.keys ?? lesson.referenceSolutions[0];
@@ -130,7 +131,7 @@ export function LessonGuide(props: Props) {
 
     return <VimmySpeech actions={actions} cue={view === 'hint' ? `hint-${attempt.checkpoint}-${attempt.hint}` : view}>
         {view === 'intro' && <>
-            <VimInstruction text={lesson.intro} />
+            <VimInstruction text={props.touchKeys ? lesson.touchIntro ?? lesson.intro : lesson.intro} />
             {lesson.explanation && <button type="button" className="dojo-guide-why"
                 onMouseDown={event => event.preventDefault()} onClick={() => select('why')}>なぜこの順番？</button>}
         </>}

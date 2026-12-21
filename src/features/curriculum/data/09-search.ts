@@ -54,7 +54,7 @@ export const chapter09: Lesson[] = [
         ";"
       ]
     },
-    "intro": "`f` のあとに1文字押すと、右にあるその文字まで移動します。最初のカンマを探しましょう！",
+    "intro": "右にあるカンマへ移るには、`f` の後に `,` を押します！",
     "hints": [
       "a と b の間の記号を探します。",
       "`f` のあとに `,` を押し、`;` で次のカンマに進みます。",
@@ -152,9 +152,9 @@ export const chapter09: Lesson[] = [
         "mode": "NORMAL",
         "label": "old name を Ana に変更",
         "guidance": {
-          "tip": "`l` で o に移り、`ct,` でカンマの手前まで消します。Ana と入力して `Esc` で戻ります。",
+          "tip": "`l` で o に移り、`ct,` の後に Ana と入力して `Esc` です。",
           "keys": "lct,Ana<Esc>",
-          "intro": "o に移動し、old name を Ana に変えてください。`c` にどの移動を組み合わせますか？",
+          "intro": "o に移ったら、`c` にどの移動を組み合わせますか？",
           "clue": "`t` は指定した文字の一つ手前まで進むキーです。"
         }
       }
@@ -230,7 +230,7 @@ export const chapter09: Lesson[] = [
         "d%"
       ]
     },
-    "intro": "括弧の上で `%` を押すと、対になる括弧に移動します。どの閉じ括弧に着くでしょう？",
+    "intro": "`%` で対になる括弧へ移ります。どこに着くでしょう？",
     "hints": [
       "最初の開き括弧と対になるのは、最後の閉じ括弧です。",
       "`%` で対になる括弧に移動し、`d%` で括弧ごと消せます。",
@@ -298,6 +298,7 @@ export const chapter09: Lesson[] = [
           "intro": "大文字の `N` で1つ前の cat に戻りましょう！",
           "clue": "次の候補へ進んだキーを大文字にしてください。",
           "tip": "`Shift` を押しながら `n` を押してください。",
+          "touchTip": "前の cat に戻るには、大文字の `N` をタップします。",
           "keys": "N"
         }
       }
@@ -364,6 +365,7 @@ export const chapter09: Lesson[] = [
           "intro": "大文字の `G` で最後の行に移動しましょう！",
           "clue": "今度は大文字を1回だけ使います。",
           "tip": "`Shift` を押しながら `g` を押します。",
+          "touchTip": "最後の行に移るには、大文字の `G` をタップします。",
           "keys": "G"
         }
       }
@@ -409,7 +411,7 @@ export const chapter09: Lesson[] = [
       {
         "text": "keep\nstatus: new\nkeep",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "status の値を new に変える"
       }
     ],
     "completion": {

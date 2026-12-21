@@ -4,6 +4,7 @@ const exercises: Exercise[] = [
     {
         id: 'wide-accumulators',
         title: '集計の型を直す',
+        label: '先頭3行の型を long long に変える',
         start: `int sum = 0;
 int best = 0;
 int current = 0;
@@ -23,12 +24,13 @@ for (int i = 0; i < n; ++i) {
         task: '集計値が大きくなるので、先頭3行の型を long long に変えてください！',
         clue: 'ループの添字だけは int のままです。',
         hint: '1行目の型を直したら、`+` で次の行に移り、`.` で同じ編集を繰り返します。',
-        takeaway: '`+` で次の行の本文の先頭に移動します。行頭に同じ修正が続くときは `+` と `.` で済みます！',
+        takeaway: '`+` で次の行の本文の先頭に移り、`.` で型を変えられます。',
         keys: 'cwlong long<Esc>+.+.',
     },
     {
         id: 'loop-boundary',
         title: 'ループの境界を直す',
+        label: 'ループ条件を i < n に直す',
         start: `for (int i = 0; i <= n; ++i) {
   total += values[i];
 }`,
@@ -44,6 +46,7 @@ for (int i = 0; i < n; ++i) {
     {
         id: 'remove-debug-output',
         title: '提出前にログを消す',
+        label: 'cerr の行を2つ消す',
         start: `int best = a.front();
 cerr << best << '\\n';
 for (int x : a) best = max(best, x);
@@ -61,6 +64,7 @@ cout << best << '\\n';`,
     {
         id: 'tie-break',
         title: '同点の優先順位を直す',
+        label: '同点なら番号の小さい人を選ぶ',
         start: `int best = 0, winner = -1;
 for (int id = 0; id < n; ++id) {
   if (score[id] > best || (score[id] == best && id > winner)) {
@@ -84,6 +88,7 @@ for (int id = 0; id < n; ++id) {
     {
         id: 'zero-based-index',
         title: '添字を0始まりに揃える',
+        label: 'ループを0始まりにし、添字と出力を i にする',
         start: `for (int i = 1; i <= n; ++i) {
   sum += a[i - 1];
   cout << (i - 1) << ' ' << sum << '\\n';
@@ -95,12 +100,13 @@ for (int id = 0; id < n; ++id) {
         task: 'ループを0始まりに直し、添字と出力番号もそろえてください！',
         clue: 'i が0から始まれば、1を引く必要はありません。',
         hint: 'ループの範囲を直し、空白を含めて「 - 1」を検索します。出力の括弧は残します。',
-        takeaway: '`4x` で空白を含む4文字を消せます。同じ箇所が続くなら `n` で探し、`.` で削除できます！',
+        takeaway: '`4x` で空白ごと消したら、`n` で次を探し、`.` で消せます。',
         keys: 'f1r0f=x/ - 1<Enter>4xn.',
     },
     {
         id: 'eight-directions',
         title: '4方向を8方向に増やす',
+        label: '斜めの4方向を加えて8方向にする',
         start: `const int dr[] = {-1, 0, 1, 0};
 const int dc[] = {0, 1, 0, -1};
 for (int d = 0; d < 4; ++d) {
@@ -120,6 +126,7 @@ for (int d = 0; d < 8; ++d) {
     {
         id: 'input-order',
         title: '入力の順序をそろえる',
+        label: 'n、m の順に読み込む',
         start: `cin >> m >> n;
 vector<vector<int>> grid(n, vector<int>(m));`,
         goal: `cin >> n >> m;
@@ -133,17 +140,19 @@ vector<vector<int>> grid(n, vector<int>(m));`,
     {
         id: 'widen-product',
         title: '剰余を取る前に積を広げる',
+        label: 'a と b の積を long long で計算する',
         start: 'return a * b % MOD;',
         goal: 'return 1LL * a * b % MOD;',
-        task: 'a と b は最大で10⁹です。積が int に収まらないので、long long で計算してください！',
+        task: 'a と b は最大10⁹です。積が int に収まりません。',
         clue: 'a と b を掛ける前に、片方を long long にします。',
         hint: '`w` で a に移動し、`i` で手前に 1LL * と空白を入れます。',
-        takeaway: '戻り値が long long でも、int 同士の積は int です。先に 1LL を掛ければ積も long long になります。',
+        takeaway: 'int 同士の積は int です。先に 1LL を掛けると long long になります。',
         keys: 'wi1LL * <Esc>',
     },
     {
         id: 'prefix-sum-range',
         title: '累積和の区間を直す',
+        label: '両端を含む l から r までの和を求める',
         start: 'return prefix[r - 1] - prefix[l];',
         goal: 'return prefix[r] - prefix[l - 1];',
         task: 'l から r までの和を求めてください。添字は1始まりで、両端を含みます。',
@@ -155,6 +164,7 @@ vector<vector<int>> grid(n, vector<int>(m));`,
     {
         id: 'sort-before-unique',
         title: '重複を消す前にソートする',
+        label: '重複を消す前に配列をソートする',
         start: `a.erase(unique(a.begin(), a.end()), a.end());
 sort(a.begin(), a.end());
 cout << a.size() << '\\n';`,
@@ -163,13 +173,14 @@ a.erase(unique(a.begin(), a.end()), a.end());
 cout << a.size() << '\\n';`,
         task: '重複を取り除く前に、配列をソートしてください！',
         clue: 'unique がまとめるのは隣り合う同じ値です。',
-        hint: '`dd` で先頭行を切り取ると、ソートの行が先頭に来ます。`p` でその下に貼り付けます。',
+        hint: '`dd` で先頭行を切り取り、ソートの行の下に `p` で貼ります。',
         takeaway: '隣り合う2行は `dd` と `p` で入れ替えられます！',
         keys: 'ddp',
     },
     {
         id: 'unvisited-distance',
         title: '未訪問と距離0を区別する',
+        label: '未訪問の印を -1 に変える',
         start: `vector<int> dist(n, 0);
 dist[s] = 0;
 bfs(graph, s, dist);
@@ -187,6 +198,7 @@ if (dist[t] == -1) cout << "unreachable\\n";`,
     {
         id: 'output-min-and-max',
         title: '最小値と最大値を別々に出力する',
+        label: 'lo の次の行に hi を出力する',
         start: "cout << lo << '\\n';",
         goal: `cout << lo << '\\n';
 cout << hi << '\\n';`,
@@ -199,6 +211,7 @@ cout << hi << '\\n';`,
     {
         id: 'ceil-division',
         title: '必要な箱数を切り上げで求める',
+        label: '必要な箱の数を切り上げて求める',
         start: 'return (prefix[r] - prefix[l]) / width;',
         goal: 'return (prefix[r] - prefix[l] + width - 1) / width;',
         task: '箱の容量は width です。端数が出たら、箱をもう1つ使うように直してください！',
@@ -210,6 +223,7 @@ cout << hi << '\\n';`,
     {
         id: 'reset-per-test-case',
         title: 'テストケースごとに集計を初期化する',
+        label: 'ケースごとに sum と hits を初期化する',
         start: `long long sum = 0;
 int hits = 0;
 while (t--) {
@@ -236,7 +250,7 @@ while (t--) {
   }
   cout << sum << ' ' << hits << '\\n';
 }`,
-        task: '前のケースの集計が残っています。ケースごとに sum と hits を初期化してください！',
+        task: '前のケースの集計が残っています。初期化の位置を変えましょう！',
         clue: '先頭の2行を while の中へ移します。',
         hint: '`2dd` と `p` で移動し、`V` と `j` で2行を選んで `>` で字下げします。',
         takeaway: '`2dd` で切り取った2行は `p` でまとめて貼り付けられます。',
@@ -245,6 +259,7 @@ while (t--) {
     {
         id: 'include-grid-border',
         title: 'グリッドの0行・0列を含める',
+        label: '0行目と0列目も移動先に含める',
         start: `if (0 < nr && nr < h && 0 < nc && nc < w) {
   visit(nr, nc);
 }`,
@@ -260,6 +275,7 @@ while (t--) {
     {
         id: 'add-reverse-edge',
         title: '無向辺を両側に登録する',
+        label: 'v から u への辺も追加する',
         start: `for (auto [u, v] : edges) {
   adj[u].push_back(v);
 }`,
@@ -276,6 +292,7 @@ while (t--) {
     {
         id: 'skip-stale-distance',
         title: '古い距離を使った探索を防ぐ',
+        label: '古い距離なら探索を飛ばす',
         start: `while (!pq.empty()) {
   auto [d, v] = pq.top();
   pq.pop();
@@ -288,7 +305,7 @@ while (t--) {
   if (d != dist[v]) continue;
   relax_from(v, d);
 }`,
-        task: 'キューから取り出した距離 d が dist[v] と違うときは、辺を調べずに次へ進んでください！',
+        task: 'd と dist[v] が違うときは、辺を調べずに次へ進みます。',
         clue: '古い距離を使わないよう、relax_from の前に判定します。',
         hint: '比較を != に直し、その行を `dd` で切り取って relax_from の上に貼り付けます。',
         takeaway: '行を上に貼るときは `P`、下に貼るときは `p` です。',
@@ -297,6 +314,7 @@ while (t--) {
     {
         id: 'remove-nested-debug',
         title: '入れ子のデバッグ処理を消す',
+        label: 'if (debug) のブロックを消す',
         start: `int answer = solve(a);
 if (debug) {
   for (int x : a) {
@@ -316,6 +334,7 @@ cout << answer << '\\n';`,
     {
         id: 'min-priority-queue',
         title: '優先度付きキューで最小距離を取り出す',
+        label: '距離の短い順に取り出す',
         start: `using Node = pair<long long, int>;
 priority_queue<Node, vector<Node>, less<Node>> pq;
 pq.emplace(0, start);`,
@@ -331,6 +350,7 @@ pq.emplace(0, start);`,
     {
         id: 'knapsack-descending',
         title: '同じ品物を2回使わないDPに直す',
+        label: '容量の大きい順に DP を更新する',
         start: `for (int s = w; s <= cap; ++s) {
   dp[s] = max(dp[s], dp[s - w] + value);
 }`,

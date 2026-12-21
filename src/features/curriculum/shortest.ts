@@ -18,6 +18,38 @@ export const shorterRoutes: Partial<Record<string, ShorterRoute>> = {
         steps: ['*cwdog<Esc>n.'],
         explanation: '`*` と `n` で単語の先頭に移るので、`cw` で末尾まで書き換えられます！',
     },
+    'practice.freezer-last': {
+        steps: ['djjp'],
+        explanation: '`dj` で今の行と下の行を切り取ります。`j` で最終行に移り、`p` で貼ります。',
+    },
+    'daily.2026-12-21': {
+        steps: ['wCcocoa<Esc>'],
+        explanation: '`w` で milk に移り、`C` でそこから行末まで書き換えます。',
+    },
+    'advanced.again': {
+        steps: ['qa0r>$r<jq4@a'],
+        explanation: '録画した操作を残り4行に繰り返すには、`@a` の前に `4` を付けます。',
+    },
+    'advanced.suffix': {
+        steps: ['ll<C-v>GA:<Esc>'],
+        explanation: '矩形選択中に `G` を押すと、最後の空港まで一気に選べます。',
+    },
+    'advanced.rotate': {
+        steps: ['<C-v>Gd$p'],
+        explanation: '`G` で最終行まで選びます。列を切り取ったら、行末で `p` を押します。',
+    },
+    'advanced.start': {
+        steps: [':%s/^#//<Enter>'],
+        explanation: '`:%s` で全行を対象に、行頭の # だけを空文字に置き換えます。',
+    },
+    'advanced.class': {
+        steps: [':%s/[0-9]/*/g<Enter>'],
+        explanation: '数字を * に置き換えます。末尾の `g` で各行の2個目以降も変わります。',
+    },
+    'advanced.once': {
+        steps: [':%s/x.*x/<Enter>'],
+        explanation: '置換先が空なら、最後の区切りを省いて `Enter` で確定できます。',
+    },
     'practice.photo-files': {
         steps: [':%s/jp/pn<Enter>'],
         explanation: 'jpg と png は最後の g が同じです。各行の jp だけを pn に置き換えます。',

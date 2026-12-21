@@ -26,7 +26,7 @@ export const chapter08: Lesson[] = [
       {
         "text": "big fox",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "red を big に変える"
       }
     ],
     "completion": {
@@ -72,7 +72,7 @@ export const chapter08: Lesson[] = [
       {
         "text": "tea:tea",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "コロンの右にも tea を置く"
       }
     ],
     "completion": {
@@ -117,7 +117,7 @@ export const chapter08: Lesson[] = [
       {
         "text": "blue",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "red と後ろの空白を消す"
       }
     ],
     "completion": {
@@ -163,7 +163,7 @@ export const chapter08: Lesson[] = [
       {
         "text": "say \"new\"",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "引用符の中を new に変える"
       }
     ],
     "completion": {
@@ -209,7 +209,7 @@ export const chapter08: Lesson[] = [
       {
         "text": "sum(x)",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "丸括弧の中を x に変える"
       }
     ],
     "completion": {
@@ -255,7 +255,7 @@ export const chapter08: Lesson[] = [
       {
         "text": "item[3]",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "角括弧の中の 12 を 3 に変える"
       }
     ],
     "completion": {
@@ -263,7 +263,7 @@ export const chapter08: Lesson[] = [
         "ci["
       ]
     },
-    "intro": "丸括弧の中なら `ci(` です。角括弧の中の 12 を 3 に変えるには、最後に何を押しますか？",
+    "intro": "丸括弧なら `ci(` です。角括弧なら最後に何を押しますか？",
     "hints": [
       "カーソルは左の角括弧にあります。",
       "`ci` のあとに `[` を押し、3 と入力して `Esc` で戻ります。",
@@ -298,7 +298,7 @@ export const chapter08: Lesson[] = [
       {
         "text": "print(\"hi\")",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "引用符の中を hi に変える"
       }
     ],
     "completion": {

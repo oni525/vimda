@@ -31,7 +31,7 @@ export const newYearWeek: Exercise[] = [
     {
         id: '2027-01-01', title: '福袋の整理券', label: '各番号の英字を2桁の数字の後ろへ移す',
         start: 'A12 red\nB34 gold\nC56 blue\nD78 pink\nE90 lime', goal: '12A red\n34B gold\n56C blue\n78D pink\n90E lime',
-        task: '色の名前はそのままです！', clue: '1行ずつなら、英字を切り取って2桁目の後ろに貼れます。',
+        task: '毎回どこから始めれば、同じ操作で並べ替えられますか？', clue: '番号はどれも英字1文字と数字2桁です。',
         hint: '`x` で英字を切り取り、`l` で右に移って `p` で貼ります。',
         takeaway: '`+` で次の行の先頭へ移れば、同じ操作を繰り返せます。', keys: 'xlp+xlp+xlp+xlp+xlp',
     },
@@ -45,7 +45,7 @@ export const newYearWeek: Exercise[] = [
     {
         id: '2027-01-03', title: '初売りの値札', label: '各行の末尾の $ を金額の前へ移す',
         start: 'tea 5$\ncake 12$\njam 8$\ncoffee 15$\nbread 3$', goal: 'tea $5\ncake $12\njam $8\ncoffee $15\nbread $3',
-        task: '品名の長さも金額の桁数もばらばらです！', clue: '行末の $ を切り取ったら、数字の先頭を探します。',
+        task: '品名の長さや桁数が違っても、同じ手順で直せますか？', clue: '行末の $ を切り取ったら、数字の先頭を探します。',
         hint: '`0` で行頭に戻り、`w` で金額の先頭へ移ります。',
         takeaway: '金額の先頭で `P` を押すと、桁数に関係なく左に $ が入ります。', keys: '$x0wPj$x0wPj$x0wPj$x0wPj$x0wP',
     },

@@ -26,7 +26,7 @@ export const chapter10: Lesson[] = [
       {
         "text": "begin\n  red\n  blue\nend",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "red と blue の行を2文字ずつ字下げする"
       }
     ],
     "completion": {
@@ -72,7 +72,7 @@ export const chapter10: Lesson[] = [
       {
         "text": "red\nblue",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "両方の行の字下げをなくす"
       }
     ],
     "completion": {
@@ -118,7 +118,7 @@ export const chapter10: Lesson[] = [
       {
         "text": "hello world",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "hello と world を空白でつなぐ"
       }
     ],
     "completion": {
@@ -129,7 +129,7 @@ export const chapter10: Lesson[] = [
     "intro": "大文字の `J` で hello と world を1行につなげましょう！",
     "hints": [
       "行末まで移動する必要はありません。",
-      "hello の行で `Shift` を押しながら `j` を押します。",
+      "hello の行で大文字の `J` を押します。",
       "J"
     ],
     "feedback": "hello と world の間に空白が1つ入りました！",
@@ -163,7 +163,7 @@ export const chapter10: Lesson[] = [
       {
         "text": "new new",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "2つの old を new に変える"
       }
     ],
     "completion": {
@@ -209,7 +209,7 @@ export const chapter10: Lesson[] = [
       {
         "text": "new task\n  new owner",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "両方の行の old を new に変える"
       }
     ],
     "completion": {
@@ -219,7 +219,7 @@ export const chapter10: Lesson[] = [
         "."
       ]
     },
-    "intro": "`cw` で最初の old を new に直し、`+` で次の行に移動して同じ編集を繰り返しましょう！",
+    "intro": "`cw` で書き換え、`+` で次の行に移って `.` で繰り返します！",
     "hints": [
       "2行目の字下げは残します。",
       "new と入力して `Esc` で戻り、`+` で次の行の o に移動して `.` を押します。",
@@ -257,7 +257,7 @@ export const chapter10: Lesson[] = [
       {
         "text": "cat\ndog\ndog",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "2行目と3行目の cat を dog に変える"
       }
     ],
     "completion": {
@@ -267,7 +267,7 @@ export const chapter10: Lesson[] = [
         "."
       ]
     },
-    "intro": "`*` でカーソルの位置の単語を検索できます。2つ目と3つ目の cat を dog に変えてください！",
+    "intro": "`*` で今いる単語と同じ単語を探します。試してみましょう！",
     "hints": [
       "最初の cat は残します。`*` で2つ目に移動できます。",
       "`*` で移動し、`ciw` で dog に変えて `Esc`。`n` で次を探し、`.` で書き換えます。",
@@ -302,7 +302,7 @@ export const chapter10: Lesson[] = [
       {
         "text": "begin\n  a b\nend",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "a と b を空白でつなぎ、字下げする"
       }
     ],
     "completion": {
@@ -343,7 +343,7 @@ export const chapter10: Lesson[] = [
       {
         "text": "- todo\ndone\n- todo",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "todo の行頭にハイフンと空白を付ける"
       }
     ],
     "completion": {

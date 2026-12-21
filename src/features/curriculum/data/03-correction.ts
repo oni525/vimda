@@ -137,7 +137,7 @@ export const chapter03: Lesson[] = [
         "text": "at",
         "mode": "NORMAL",
         "label": "削除をやり直して at にする",
-        "guidance": {"tip": "`Ctrl` を押しながら `r` を押します。", "keys": "<C-r>"}
+        "guidance": {"tip": "`Ctrl` を押しながら `r` を押します。", "touchTip": "`Ctrl+r` をタップ！ 展開時は `Ctrl`、`r` の順です。", "keys": "<C-r>"}
       }
     ],
     "completion": {
@@ -150,7 +150,7 @@ export const chapter03: Lesson[] = [
     "intro": "c を消して `u` で戻したら、`Ctrl+r` で削除をやり直しましょう！",
     "hints": [
       "at → cat → at の順です。",
-      "`x`、`u` のあと、`Ctrl` を押しながら `r` を押します。",
+      "`x`、`u`、`Ctrl+r` の順に押します。",
       "xu<C-r>"
     ],
     "feedback": "取り消しは `u`、やり直しは `Ctrl+r` です！",

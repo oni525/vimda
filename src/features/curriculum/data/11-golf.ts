@@ -24,7 +24,7 @@ export const chapter11: Lesson[] = [
       {
         "text": "title!\nhello world",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "title に ! を付け、本文を hello world にする"
       }
     ],
     "completion": {
@@ -65,7 +65,7 @@ export const chapter11: Lesson[] = [
       {
         "text": "name=\"new\"\ncount=2",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "name を new に、count を 2 に変える"
       }
     ],
     "completion": {
@@ -74,7 +74,7 @@ export const chapter11: Lesson[] = [
     "intro": "name を new に、count を 2 に変えてください！",
     "hints": [
       "引用符は残します。",
-      "`f\"` で引用符を探し、中に移動して `ci\"` で書き換えます。次の行の末尾は `r` で直せます。",
+      "`f\"` で引用符へ。`ci\"` で中を書き換え、次の行は `r` で直します。",
       "f\"lci\"new<Esc>j$r2"
     ],
     "feedback": "これで本編は修了です！ 全11章、お疲れさまでした！",
@@ -106,7 +106,7 @@ export const chapter11: Lesson[] = [
       {
         "text": "new new new",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "3つの old を new に変える"
       }
     ],
     "completion": {
@@ -148,7 +148,7 @@ export const chapter11: Lesson[] = [
       {
         "text": "A\nB",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "X と Y の行を消す"
       }
     ],
     "completion": {

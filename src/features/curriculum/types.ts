@@ -12,7 +12,7 @@ export interface Checkpoint {
     cursor?: number;
     selection?: { from: number; to: number } | null;
     mode: Mode;
-    guidance?: { intro?: string; clue?: string; tip: string; keys: string };
+    guidance?: { intro?: string; clue?: string; tip: string; touchTip?: string; keys: string };
 }
 export interface Lesson {
     id: string;
@@ -31,6 +31,7 @@ export interface Lesson {
     checkpoints: Checkpoint[];
     completion: { requiredCommands: string[] };
     intro: string;
+    touchIntro?: string;
     explanation?: string;
     hints: string[];
     feedback: string;

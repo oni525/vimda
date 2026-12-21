@@ -26,7 +26,7 @@ export const chapter07: Lesson[] = [
       {
         "text": "blue",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "red と後ろの空白を消す"
       }
     ],
     "completion": {
@@ -72,7 +72,7 @@ export const chapter07: Lesson[] = [
       {
         "text": "big fox",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "red を big に変える"
       }
     ],
     "completion": {
@@ -180,7 +180,7 @@ export const chapter07: Lesson[] = [
       {
         "text": "a\nb\nc\nd",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "b と c の行を入れ替える"
       }
     ],
     "completion": {
@@ -224,7 +224,7 @@ export const chapter07: Lesson[] = [
       {
         "text": "ok",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "old text を ok に変える"
       }
     ],
     "completion": {
@@ -397,7 +397,7 @@ export const chapter07: Lesson[] = [
       {
         "text": "a+b",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "ハイフン2つを + 1つに変える"
       }
     ],
     "completion": {
@@ -440,7 +440,7 @@ export const chapter07: Lesson[] = [
       {
         "text": "big fox\nend",
         "mode": "NORMAL",
-        "label": "目標の文章にして、Normalに戻る"
+        "label": "red を big に変え、X と Y の行を消す"
       }
     ],
     "completion": {

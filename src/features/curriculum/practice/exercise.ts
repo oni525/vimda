@@ -4,7 +4,7 @@ import type { Lesson } from '../types.ts';
 export interface Exercise {
     id: string;
     title: string;
-    label?: string;
+    label: string;
     start: string;
     goal: string;
     task: string;
@@ -26,7 +26,7 @@ export function makeChallenges(exercises: Exercise[], group: { chapterId: number
         objectives: exercise.task,
         introducedCommands: [],
         initialState: { text: exercise.start, cursor: 0, mode: 'NORMAL', selection: null },
-        checkpoints: [{ text: exercise.goal, mode: 'NORMAL', label: exercise.label ?? '目標のコードにして、Normalに戻る' }],
+        checkpoints: [{ text: exercise.goal, mode: 'NORMAL', label: exercise.label }],
         completion: { requiredCommands: [] },
         intro: exercise.task,
         hints: [exercise.clue, exercise.hint, exercise.keys],

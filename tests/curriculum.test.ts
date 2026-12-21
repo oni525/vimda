@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chapters, chapterChallenges, lessons, tutorialFinale } from '../src/features/curriculum/lessons.ts';
+import { allLessons, chapters, chapterChallenges, lessons, tutorialFinale } from '../src/features/curriculum/lessons.ts';
 import { advance, guideCue, startAttempt, saveCompletion, readCurriculum, isUnlocked, PROGRESS_KEY } from '../src/features/curriculum/engine.ts';
 import { splitKeystrokes } from '../src/features/curriculum/keystrokes.ts';
 import type { Lesson, Observation } from '../src/features/curriculum/types.ts';
@@ -210,4 +210,23 @@ test('recording must stop before scoring and the closing q counts once', () => {
     assert.equal(stopped.cleared, true);
     assert.equal(stopped.keyHistory.join(''), 'qarXq');
     assert.equal(saveCompletion(lesson, stopped, {})[lesson.id].best, 5);
+});
+
+test('every checkpoint describes its own goal, including when hints are open', () => {
+    for (const lesson of allLessons) {
+        for (const point of lesson.checkpoints) {
+            assert.ok(point.label.trim(), lesson.id);
+            assert.doesNotMatch(point.label, /目標の(?:文章|コード)にして/, lesson.id);
+        }
+    }
+});
+
+test('touch instructions never require holding a modifier', () => {
+    for (const lesson of allLessons) {
+        const messages = [lesson.touchIntro ?? lesson.intro, ...lesson.hints.slice(0, 2), lesson.feedback];
+        for (const { guidance } of lesson.checkpoints) {
+            if (guidance) messages.push(guidance.intro ?? '', guidance.clue ?? '', guidance.touchTip ?? guidance.tip);
+        }
+        for (const message of messages) assert.doesNotMatch(message, /(?:Ctrl|Shift).*押しながら/i, lesson.id);
+    }
 });

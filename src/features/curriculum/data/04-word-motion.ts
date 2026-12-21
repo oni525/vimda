@@ -54,7 +54,7 @@ export const chapter04: Lesson[] = [
         "b"
       ]
     },
-    "intro": "`w` で次の単語の先頭に進みます。blue まで進んだら、`b` で green に戻ってください！",
+    "intro": "次の単語の先頭へは `w`、前の単語へは `b` です。",
     "hints": [
       "green、blue、green の順です。",
       "単語の先頭で `b` を押すと、前の単語の先頭に戻ります。",
