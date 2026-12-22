@@ -29,8 +29,8 @@ export function TitleScreen({ daily, blocked, resume, onStart }: Props) {
     return <main className="dojo-title">
         <div className="dojo-title-content">
             <h1 className="dojo-key-visual">
-                <img src="/vimda-key-visual.png" alt="Vim打" width="1920" height="1080" />
-                <img className="dojo-title-dog" src="/guide-dog.png" alt="" width="72" height="72" />
+                <img src={import.meta.env.BASE_URL + 'vimda-key-visual.png'} alt="Vim打" width="1920" height="1080" />
+                <img className="dojo-title-dog" src={import.meta.env.BASE_URL + 'guide-dog.png'} alt="" width="72" height="72" />
             </h1>
             <p className="dojo-tagline">編集パズルで、Vimを覚えよう！</p>
             <div className="dojo-menu">

@@ -27,7 +27,7 @@ export function TutorialFinish({ onClose, onGolf, onPractice, onAdvanced, onDail
     ];
     return <dialog ref={dialog} className="dojo-dialog dojo-finish" aria-labelledby="finish-title" onCancel={onClose}>
         <button type="button" className="dojo-button dojo-button-quiet finish-close" aria-label="結果に戻る" onClick={onClose}><X size={18}/></button>
-        <img src="/guide-dog.png" alt="" draggable={false} width="64" height="64"/>
+        <img src={import.meta.env.BASE_URL + 'guide-dog.png'} alt="" draggable={false} width="64" height="64"/>
         {celebrate ? <>
             <p className="dojo-mono">第11章 クリア！</p>
             <h2 id="finish-title">初級編・中級編 修了！</h2>

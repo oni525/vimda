@@ -24,7 +24,7 @@ export function TechniqueIntro({ lesson, onClose, onStart }: { lesson: Lesson; o
         </header>
         <div className="dojo-dialog-content">
             <div className="technique-conversation" aria-live="polite">
-                <img width="48" height="48" src="/guide-dog.png" alt="" draggable={false}/>
+                <img width="48" height="48" src={import.meta.env.BASE_URL + 'guide-dog.png'} alt="" draggable={false}/>
                 {lines.map((line, index) => <p key={index} aria-hidden={page !== index}><VimInstruction text={line}/></p>)}
             </div>
             <div className="technique-example">

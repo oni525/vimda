@@ -53,6 +53,7 @@ export default function TesterTools({ today, keys, onStage, onClose, onReset }: 
                 </div>
             </section>
             <section>
+                <a className="dojo-button" href="/?study" target="_blank" rel="noopener">初見テスト用の画面を開く ↗</a>
                 <h3>{firstVisit ? '初回プレイ中（保存なし）' : unlockAll ? '全ステージ解放中' : '通常の解放順'}</h3>
                 {onStage && <select aria-label="ステージへ移動" className="dojo-button w-full min-w-0" defaultValue="" onChange={e => {
                     const [course, number] = e.target.value.split('/');

@@ -110,7 +110,7 @@ export default function AuthorEditor() {
     };
     return <main className="dojo-shell author">
         <header className="author-bar">
-            <img src="/vimda-logo.svg" alt="Vim打" width="85" height="32"/>
+            <img src={import.meta.env.BASE_URL + 'vimda-logo.svg'} alt="Vim打" width="85" height="32"/>
             <h1>作問エディタ</h1>
             <button className="dojo-button" onClick={() => setCalendar(true)}>公開カレンダー</button>
             <span className="author-save" role="status">{saved ? 'このブラウザに自動保存' : '保存できません。JSONを書き出してください。'}</span>

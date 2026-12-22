@@ -1,7 +1,9 @@
 export const tester = typeof window !== 'undefined' && import.meta.env.DEV &&
     import.meta.env.MODE === 'tester' && location.port === '5263';
-const params = tester ? new URLSearchParams(location.search) : null;
-export const firstVisit = !!params?.has('first');
+const query = typeof window !== 'undefined' ? new URLSearchParams(location.search) : null;
+export const participant = !!query?.has('study');
+const params = tester ? query : null;
+export const firstVisit = participant || !!params?.has('first');
 export const unlockAll = tester && !firstVisit && !params?.has('locked');
 export const previewDate = params?.get('date');
 

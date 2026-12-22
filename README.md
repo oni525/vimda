@@ -7,6 +7,16 @@ Vimを初めて使う人のためのブラウザ教材です。短い編集問�
 - 旧52問版の[設計計画](docs/CURRICULUM_PLAN.md)と[詳細設計](docs/CURRICULUM_SPEC.md)
 - 改変前の[調査記録](docs/BASELINE_AUDIT.md)と[引き継ぎ資料](docs/archive/HANDOVER.md)（Gitタグ `ver0.0`）
 
+## GitHub Pages でのテスト公開
+
+公開先は `https://oni525.github.io/vimda/`。初見テストには `https://oni525.github.io/vimda/?study` を共有します。学習記録は再読み込みで消えます。通常のURLでは記録が残ります。どちらも開発ツールは使えません。
+
+1. GitHubでリポジトリ名を `vimda` に変更し、ローカルで `git remote set-url origin https://github.com/oni525/vimda.git` を実行します。
+2. リポジトリの Settings → Pages → Build and deployment → Source で GitHub Actions を選びます。
+3. 公開設定を含むコミットを main に push します。[公開ワークフロー](.github/workflows/pages.yml) が `npm run check` を実行し、成功したら dist を公開します。Actions から main を選んで手動実行もできます。
+
+ローカルで公開版を確認するには `npm run build` の後に `npm run preview` を実行し、表示された /vimda/ のURLを開きます。テスト期間中は index.html に noindex を指定しています。アクセス制限はありません。正式公開時にこのタグを外します。
+
 ## ローカルのテスター版
 
 `npm run dev:tester` で [テスター版](http://127.0.0.1:5263/) を起動します。通常版には別のポートを使ってください。ブラウザの保存先が分かれます。
@@ -14,6 +24,8 @@ Vimを初めて使う人のためのブラウザ教材です。短い編集問�
 黄色いレンチから全ステージへの移動、打鍵履歴の確認、効果音の試聴ができます。デイリーは日付を選び「この日を遊ぶ」で開きます。「今日に戻す」で日付の固定を解除できます。
 
 「初回プレイを再現」では学習記録をメモリにだけ保存します。再読み込みで最初から試せます。音とキー配列の設定はテスター版と共有します。
+
+[初見テスト用の画面](http://127.0.0.1:5263/?study) では開発用レンチを隠し、初回と同じ状態で始められます。[進行手順と記録欄](docs/FIRST_PLAYTEST.md)を観察者用に用意しています。
 
 ### デイリーの作問
 

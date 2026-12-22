@@ -42,7 +42,7 @@ export function ChapterIntro({ lesson, preview, onStart }: Props) {
         <h2 id="chapter-title">{chapter.chapter}</h2>
         {showRecap ? keys : <ChapterDiagram chapterId={chapterId}>{keys}</ChapterDiagram>}
         <div id="chapter-message">
-            <img src="/guide-dog.png" className="dojo-guide-dog" alt="" width="48" height="48" />
+            <img src={import.meta.env.BASE_URL + 'guide-dog.png'} className="dojo-guide-dog" alt="" width="48" height="48" />
             <p>{showRecap ? `第${chapterId}章では、${preview.recap}` : preview.message}</p>
         </div>
         <button type="button" className="dojo-button dojo-button-primary" onClick={advance} aria-keyshortcuts="Enter">

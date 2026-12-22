@@ -48,7 +48,7 @@ function SpeechText({ children }: { children: ReactNode }) {
 
 export function VimmySpeech({ cue, children, actions }: { cue?: string | number; children: ReactNode; actions?: ReactNode }) {
     return <div className="dojo-guide">
-        <img src="/guide-dog.png" className="dojo-guide-dog" alt="" width="56" height="56" />
+        <img src={import.meta.env.BASE_URL + 'guide-dog.png'} className="dojo-guide-dog" alt="" width="56" height="56" />
         <div className="dojo-guide-dialogue">
             <div className="dojo-guide-bubble">
                 <div className="dojo-guide-heading">

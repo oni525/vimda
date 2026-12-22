@@ -1,4 +1,4 @@
-import { learningStorage, previewDate, tester, unlockAll } from './features/tester/environment';
+import { learningStorage, participant, previewDate, tester, unlockAll } from './features/tester/environment';
 import { lazy, Suspense } from 'react';
 import { Wrench } from 'lucide-react';
 import { Settings, Volume2, VolumeX } from 'lucide-react';
@@ -79,9 +79,9 @@ function Session({ onReset }: { onReset: () => void }) {
   const home = screen === 'title';
   const tools = <>
         {!home && <button type="button" className="dojo-brand" aria-label="タイトルに戻る" onClick={() => navigate('title')}>
-          <img src="/vimda-logo.svg" width="111" height="42" alt="Vim打" />
+          <img src={import.meta.env.BASE_URL + 'vimda-logo.svg'} width="111" height="42" alt="Vim打" />
         </button>}
-        {tester && <button type="button" className="dojo-button dojo-button-quiet" style={{ color: '#efbf72' }}
+        {tester && !participant && <button type="button" className="dojo-button dojo-button-quiet" style={{ color: '#efbf72' }}
           aria-label="テストツール" title="テストツール" onClick={() => setTesting(true)}><Wrench size={17} /></button>}
         <button type="button" className="dojo-button dojo-button-quiet dojo-sound" aria-label="効果音"
           aria-pressed={soundOn} title={soundOn ? '効果音をオフにする' : '効果音をオンにする'}
