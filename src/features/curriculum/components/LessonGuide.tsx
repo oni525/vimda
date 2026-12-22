@@ -8,7 +8,6 @@ import { LevelClearResult } from './LevelClearResult';
 import { VimmySpeech } from '../../../shared/ui/VimmySpeech';
 import type { Attempt, guideCue } from '../engine';
 import { splitKeystrokes } from '../keystrokes';
-import { courses } from '../lessons';
 import type { Checkpoint, Lesson } from '../types';
 
 interface Props {
@@ -23,14 +22,12 @@ interface Props {
     completion?: string;
     dailyDate?: string;
     nextChapter?: number;
-    startsGolf?: boolean;
     hintVisible: boolean;
     onHideHint: () => void;
     onHint: () => void;
     onRetry: () => void;
     onNextLevel?: () => void;
     onFinish?: () => void;
-    onOpenPractice?: () => void;
 }
 
 const requiredActions: Record<string, string> = {
@@ -86,7 +83,7 @@ function Hint({ lesson, point, attempt, cue, touchKeys }: Props) {
 }
 
 export function LessonGuide(props: Props) {
-    const { lesson, point, attempt, cue, onHint, onNextLevel, onOpenPractice, onRetry } = props;
+    const { lesson, point, attempt, cue, onHint, onNextLevel, onRetry } = props;
     const hasAdvice = cue !== 'intro' || !!point.guidance?.intro;
     const [page, setPage] = useState<'intro' | 'advice' | 'why'>(hasAdvice ? 'advice' : 'intro');
     const view = props.hintVisible ? 'hint' : page;
@@ -112,7 +109,7 @@ export function LessonGuide(props: Props) {
         </button>}
     </div>;
 
-    const nextLabel = props.nextChapter ? `第${props.nextChapter}章へ` : props.startsGolf ? 'Golfへ' : '次のステージへ';
+    const nextLabel = props.nextChapter ? `第${props.nextChapter}章へ` : '次のステージへ';
     const actions = <>
         <LevelClearResult attempt={attempt} lesson={lesson} bestScore={props.bestScore} bestKeys={props.bestKeys} beginner={props.beginner} completion={props.completion} />
         {!attempt.cleared && controls}
@@ -120,11 +117,9 @@ export function LessonGuide(props: Props) {
             <button type="button" className="dojo-button dojo-clear-retry" aria-keyshortcuts="Control+Enter" title="再挑戦（Ctrl + Enter）" onClick={onRetry}>再挑戦</button>
             {props.dailyDate && <DailyShare date={props.dailyDate} score={attempt.externalInput ? undefined : attempt.keystrokes} />}
             {props.onFinish && <button type="button" className="dojo-button" onClick={props.onFinish}>遊び方</button>}
-            {onOpenPractice && <button type="button" className={onNextLevel ? 'dojo-button' : 'dojo-button dojo-button-primary'}
-                onClick={onOpenPractice}>{courses.practice.title}へ</button>}
             {onNextLevel && <button type="button" className="dojo-button dojo-button-primary" aria-label={nextLabel}
                 aria-keyshortcuts="Enter" onClick={onNextLevel}>
-                {props.nextChapter || props.startsGolf ? nextLabel : <span>次<span className="dojo-next-long">のステージ</span>へ</span>}<kbd aria-hidden="true">Enter</kbd>
+                {props.nextChapter ? nextLabel : <span>次<span className="dojo-next-long">のステージ</span>へ</span>}<kbd aria-hidden="true">Enter</kbd>
             </button>}
         </div>}
     </>;

@@ -76,7 +76,7 @@ export function StageNavigation({ today, onDaily, onRead, sidebar, course, curre
                     <span>
                         {challenge ? <span className="dojo-stage-type">章末チャレンジ<span className="sr-only"> {lesson.title}</span></span> : <>
                             {lesson.discovery && <span className="sr-only">練習問題 </span>}
-                            {lesson.title}{course === 'tutorial' && lesson.kind === 'golf' && '（任意）'}
+                            {lesson.title}
                         </>}
                         {progress[lesson.id]?.reviewAdded && <span className="dojo-review-added">復習に追加</span>}
                     </span>
@@ -116,10 +116,8 @@ export function StageNavigation({ today, onDaily, onRead, sidebar, course, curre
                     onClick={() => onSwitchCourse('advanced')}>上級編</button>
             </div>
             <div className="dojo-course-selector dojo-play-selector" role="group" aria-label="挑戦する">
-                <button className="dojo-button" type="button" aria-pressed={course === 'practice'}
-                    onClick={() => onSwitchCourse('practice')}>チャレンジ</button>
                 {latest && <button className="dojo-button" type="button" aria-pressed={course === 'daily'}
-                    onClick={() => onDaily(latest.date)}>デイリー</button>}
+                    onClick={() => onDaily(latest.date)}>デイリーチャレンジ</button>}
             </div>
             {course === 'daily' && renderStages([...published].reverse())}
             {course !== 'daily' && groups.map(chapter => {

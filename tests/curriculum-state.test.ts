@@ -55,38 +55,38 @@ test('the two courses have independent stage lists and Enter cannot cross their 
     const progress = { [lastTutorial.id]: { revision: lastTutorial.revision, completed: true, best: 4, hintsUsed: false } };
     const tutorial = reduceCurriculum(createCurriculum(progress), { type: 'select', index: lessons.length - 1 });
     assert.equal(nextStage(tutorial), undefined);
-    const practice = reduceCurriculum(tutorial, { type: 'switchCourse', course: 'practice' });
-    assert.equal(practice.course, 'practice');
-    assert.equal(practice.index, 0);
-    assert.equal(practice.progress, tutorial.progress);
-    assert.equal(practice.session, tutorial.session + 1);
-    assert.equal(nextStage(practice), 1);
-    const lastPracticeIndex = courses.practice.lessons.length - 1;
-    const lastPractice = reduceCurriculum(practice, { type: 'select', index: lastPracticeIndex });
-    assert.equal(lastPractice.index, lastPracticeIndex);
-    assert.equal(nextStage(lastPractice), undefined);
+    const advanced = reduceCurriculum(tutorial, { type: 'switchCourse', course: 'advanced' });
+    assert.equal(advanced.course, 'advanced');
+    assert.equal(advanced.index, 0);
+    assert.equal(advanced.progress, tutorial.progress);
+    assert.equal(advanced.session, tutorial.session + 1);
+    assert.equal(nextStage(advanced), 1);
+    const lastAdvancedIndex = courses.advanced.lessons.length - 1;
+    const lastAdvanced = reduceCurriculum(advanced, { type: 'select', index: lastAdvancedIndex });
+    assert.equal(lastAdvanced.index, lastAdvancedIndex);
+    assert.equal(nextStage(lastAdvanced), undefined);
 });
 
-test('saved tutorial scores survive clearing a practice stage and both courses reload from the same key', () => {
+test('saved tutorial scores survive clearing a advanced stage and both courses reload from the same key', () => {
     const firstTutorial = lessons[0];
-    const firstPractice = courses.practice.lessons[0];
+    const firstAdvanced = courses.advanced.lessons[0];
     const previous = { revision: firstTutorial.revision, completed: true as const, best: 4, hintsUsed: false };
-    const state = createCurriculum({ [firstTutorial.id]: previous }, 'practice');
+    const state = createCurriculum({ [firstTutorial.id]: previous }, 'advanced');
     const cleared = reduceCurriculum(state, { type: 'observe', event: {
-        text: firstPractice.checkpoints[0].text!, cursor: 0, mode: 'NORMAL', selection: null,
+        text: firstAdvanced.checkpoints[0].text!, cursor: 0, mode: 'NORMAL', selection: null,
         commands: [], keys: Array<string>(16).fill('.'), externalInput: false,
     } });
     const persisted = JSON.stringify({ schema: 1, records: cleared.progress });
     const loaded = readCurriculum({ getItem: key => key === PROGRESS_KEY ? persisted : null }, allLessons);
     assert.deepEqual(loaded[firstTutorial.id], previous);
-    assert.equal(loaded[firstPractice.id]?.best, 16);
-    assert.equal(createCurriculum(loaded, 'practice').index, 1);
+    assert.equal(loaded[firstAdvanced.id]?.best, 16);
+    assert.equal(createCurriculum(loaded, 'advanced').index, 1);
     assert.equal(createCurriculum(loaded).index, 1);
 });
 
 test('resuming keeps each course position and advances cleared stages', () => {
-    const practice = reduceCurriculum(createCurriculum({}, 'practice'), { type: 'select', index: 4 });
-    const tutorial = reduceCurriculum(practice, { type: 'switchCourse', course: 'tutorial' });
+    const advanced = reduceCurriculum(createCurriculum({}, 'advanced'), { type: 'select', index: 4 });
+    const tutorial = reduceCurriculum(advanced, { type: 'switchCourse', course: 'tutorial' });
     const cleared = reduceCurriculum(tutorial, { type: 'observe', event: {
         text: 'a cat', cursor: 1, mode: 'NORMAL', selection: null,
         commands: ['i', 'Esc'], keys: ['i', 'a', ' ', 'Esc'], externalInput: false,
@@ -94,7 +94,7 @@ test('resuming keeps each course position and advances cleared stages', () => {
     const resumed = restoreCurriculum(cleared.progress, JSON.stringify(resumePoint(cleared)));
     assert.equal(resumed.course, 'tutorial');
     assert.equal(resumed.index, 1);
-    assert.equal(reduceCurriculum(resumed, { type: 'switchCourse', course: 'practice' }).index, 4);
+    assert.equal(reduceCurriculum(resumed, { type: 'switchCourse', course: 'advanced' }).index, 4);
     assert.equal(restoreCurriculum(cleared.progress, 'invalid').index, 1);
     for (const tutorial of ['unknown', 'vim.move-horizontal']) {
         const raw = JSON.stringify({ course: 'tutorial', bookmarks: { tutorial } });
@@ -123,4 +123,14 @@ test('usage counts completed commands on successful attempts across retries and 
     assert.deepEqual(loaded[lessons[0].id].usage, {
         i: { count: 2, last: 6 }, r: { count: 2, last: 4 }, Esc: { count: 2, last: 7 },
     });
+});
+
+test('a retired challenge bookmark falls back to the saved tutorial', () => {
+    const progress = { [lessons[0].id]: { revision: 1, completed: true as const, hintsUsed: false } };
+    const state = restoreCurriculum(progress, JSON.stringify({
+        course: 'practice', bookmarks: { practice: 'practice.echo', tutorial: lessons[0].id },
+    }));
+    assert.equal(state.course, 'tutorial');
+    assert.equal(state.index, 0);
+    assert.ok(!('practice' in state.bookmarks));
 });

@@ -1,7 +1,33 @@
+import { archive, type DailyExercise } from './practice/archive.ts';
 import { newYearWeek } from './practice/newYearWeek.ts';
-import { makeChallenges, type Exercise } from './practice/exercise.ts';
+import { makeChallenges } from './practice/exercise.ts';
 
-const schedule: Exercise[] = [
+const schedule: DailyExercise[] = [
+    ...archive,
+    {
+        id: '2026-12-17', legacyId: 'vim.golf-repeat',
+        title: '同じ修正を繰り返す',
+        label: '3つの old を new に変える',
+        start: 'old old old',
+        goal: 'new new new',
+        task: '最初のデモと同じ問題です。3つの old を new に変えてください！',
+        clue: '同じ編集が3回続きます。',
+        hint: '`ciw` で最初の単語を直し、`w` で移動して `.` で繰り返します。',
+        takeaway: '最初のデモは10打鍵でした。手順比較で見比べてみてください！',
+        keys: 'ciwnew<Esc>w.w.',
+    },
+    {
+        id: '2026-12-18', legacyId: 'vim.golf-lines',
+        title: '自分の解き方を選ぶ',
+        label: 'X と Y の行を消す',
+        start: 'A\nX\nY\nB',
+        goal: 'A\nB',
+        task: 'X と Y の行を消してください！',
+        clue: '真ん中の2行はまとめて消せます。',
+        hint: '`V` で2行選んで消す方法と、`2dd` でまとめて消す方法があります。',
+        takeaway: 'A と B が残りました！ 同じ打鍵数で解ける別の手順も探してみませんか？',
+        keys: 'j2dd',
+    },
     {
         id: '2026-12-19', title: '始発駅を追加', label: '両方の路線に A を足す',
         start: 'B--C--D\nB--E--F', goal: 'A--B--C--D\nA--B--E--F',
@@ -92,10 +118,10 @@ const schedule: Exercise[] = [
 
 export const dailyLessons = makeChallenges(schedule, { chapterId: 1, chapter: 'デイリーチャレンジ' })
     .map((lesson, index) => {
-        const date = schedule[index].id;
+        const { id: date, language, legacyId } = schedule[index];
         // These five dates had different puzzles in the first preview.
         const revision = date >= '2026-12-21' && date <= '2026-12-25' ? 2 : 1;
-        return { ...lesson, id: 'daily.' + date, date, revision };
+        return { ...lesson, id: 'daily.' + date, date, revision, language, legacyId };
     });
 
 export function dailyStars(date: string) {

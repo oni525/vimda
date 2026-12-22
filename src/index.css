@@ -137,7 +137,7 @@ body {
 .dojo-course-selector { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .25rem; margin-block: .35rem .5rem; }
 .dojo-level-heading { margin: .4rem .25rem 0; font-size: .78rem; font-weight: 650; color: var(--dojo-muted); }
 .dojo-level-selector { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.dojo-play-selector { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--dojo-edge); padding-top: .5rem; }
+.dojo-play-selector { grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--dojo-edge); padding-top: .5rem; }
 .dojo-course-selector .dojo-button { font-size: .75rem; padding-inline: .25rem; }
 .dojo-course-selector .dojo-button[aria-pressed='true'] { color: var(--dojo-accent); background: var(--dojo-active-line); }
 .dojo-navigation-count { color: var(--dojo-muted); font-size: .75rem; padding-inline-end: .45rem; }

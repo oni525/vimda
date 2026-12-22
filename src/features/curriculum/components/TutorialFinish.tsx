@@ -1,17 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { CalendarDays, Flag, GraduationCap, Trophy, X } from 'lucide-react';
+import { CalendarDays, GraduationCap, X } from 'lucide-react';
 import './TutorialFinish.css';
 
 interface Props {
     onClose: () => void;
-    onGolf: () => void;
-    onPractice: () => void;
     onAdvanced: () => void;
     onDaily?: () => void;
     showCelebration: boolean;
 }
 
-export function TutorialFinish({ onClose, onGolf, onPractice, onAdvanced, onDaily, showCelebration }: Props) {
+export function TutorialFinish({ onClose, onAdvanced, onDaily, showCelebration }: Props) {
     const dialog = useRef<HTMLDialogElement>(null);
     const [celebrate, setCelebrate] = useState(showCelebration);
     useLayoutEffect(() => {
@@ -20,9 +18,7 @@ export function TutorialFinish({ onClose, onGolf, onPractice, onAdvanced, onDail
         return () => box.close();
     }, []);
     const choices = [
-        { icon: Trophy, title: 'チャレンジ', text: '覚えた操作で、何打鍵まで縮められますか？', play: onPractice },
         { icon: CalendarDays, title: 'デイリーチャレンジ', text: '日替わりの一問。結果をシェアできます！', play: onDaily },
-        { icon: Flag, title: 'Golf 2問', text: '最初のデモに出てきた問題に挑戦！', play: onGolf },
         { icon: GraduationCap, title: '上級編（任意）', text: 'マクロや一括置換など、気になる技から練習できます。', play: onAdvanced },
     ];
     return <dialog ref={dialog} className="dojo-dialog dojo-finish" aria-labelledby="finish-title" onCancel={onClose}>

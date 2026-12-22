@@ -31,7 +31,7 @@ export function readCurriculum(storage: Pick<Storage, 'getItem'>, lessons: Lesso
         if (saved.schema !== 1 || !saved.records || typeof saved.records !== 'object') return {};
         const progress: Progress = {};
         for (const lesson of lessons) {
-            const value = saved.records[lesson.id];
+            const value = saved.records[lesson.id] ?? (lesson.legacyId ? saved.records[lesson.legacyId] : undefined);
             if (addedLessons.has(lesson.id)) {
                 const inherited = current === null && lesson.prerequisites.every(id => allowsProgress(progress[id]));
                 const pending = value?.revision === lesson.revision && value.completed === false && value.reviewAdded === true;

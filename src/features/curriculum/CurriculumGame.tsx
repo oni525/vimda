@@ -36,7 +36,7 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
 
     const { attempt, progress, course } = state;
     const { lessons, title: courseTitle } = courses[course];
-    const isPractice = course !== 'tutorial';
+    const outsideTutorial = course !== 'tutorial';
     const day = course === 'daily' ? dailyLessons[state.index].date : undefined;
     const lesson = lessons[state.index];
     const introduce = course === 'advanced' && !readTopics.includes(lesson.chapterId)
@@ -148,10 +148,9 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
             <div className="dojo-stage-name">
                 <p className="dojo-stage-context">
                     <StageMarker course={course} lesson={lesson} />
-                    <span>{isPractice ? courseTitle : tutorialLevel(lesson.chapterId)} · {day ? dailyStars(day) || '日本時間 0時更新' : isPractice ? lesson.chapter : `第${lesson.chapterId}章 ${lesson.chapter}`}</span>
+                    <span>{outsideTutorial ? courseTitle : tutorialLevel(lesson.chapterId)} · {day ? dailyStars(day) || '日本時間 0時更新' : outsideTutorial ? lesson.chapter : `第${lesson.chapterId}章 ${lesson.chapter}`}</span>
                     {chapterEnd && <span className="dojo-stage-type">章末チャレンジ</span>}
                     {lesson.discovery && <span className="dojo-stage-type">練習問題</span>}
-                    {!isPractice && lesson.kind === 'golf' && <span className="dojo-stage-type">Golf（任意）</span>}
                 </p>
                 <h1 title={lesson.title}>{lesson.title}</h1>
             </div>
@@ -175,15 +174,13 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
 
             <section aria-label="レッスン案内">
                 <LessonGuide touchKeys={touchKeys} key={`${state.session}-${cue}-${attempt.checkpoint}`} lesson={lesson} point={point} attempt={attempt} cue={cue}
-                    dailyDate={day} bestKeys={progress[lesson.id]?.bestKeys} bestScore={progress[lesson.id]?.best} beginner={!isPractice && lesson.order <= 10}
+                    dailyDate={day} bestKeys={progress[lesson.id]?.bestKeys} bestScore={progress[lesson.id]?.best} beginner={!outsideTutorial && lesson.order <= 10}
                     completion={!day && courseComplete ? '全問クリア' : finale ? '本編修了' :
                         chapterEnd ? `第${lesson.chapterId}章クリア！` : undefined}
-                    startsGolf={finale}
                     nextChapter={nextChapter}
                     hintVisible={hintVisible} onHideHint={() => dispatch({ type: 'hideHint' })}
                     onHint={() => dispatch({ type: 'hint' })} onRetry={retry}
                     onNextLevel={next === undefined ? undefined : () => navigate(next)}
-                    onOpenPractice={!isPractice && lesson.order === lessons.length ? () => switchCourse('practice') : undefined}
                     onFinish={finale ? () => setFinish({ session: state.session, open: true }) : undefined} />
             </section>
 
@@ -210,7 +207,7 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
                     </header>
                     <div id="lesson-editor-buffer" className="dojo-editor-buffer">
                         <LessonEditor touchKeys={touchKeys} key={state.session} lesson={lesson} language={lesson.language} disabled={blocked || introduce || dictionary || !!preview || attempt.cleared}
-                            keystrokes={touchKeys || isPractice || lesson.order > 10 ? attempt.keystrokes : undefined} onObserve={event => dispatch({ type: 'observe', event })} />
+                            keystrokes={touchKeys || outsideTutorial || lesson.order > 10 ? attempt.keystrokes : undefined} onObserve={event => dispatch({ type: 'observe', event })} />
                     </div>
                 </section>
             </BufferPair>
@@ -224,7 +221,7 @@ export function CurriculumGame({ blocked, curriculum, tools, today }: { today: s
             {!saved && <p className="dojo-coaching" role="status">進捗を保存できません。再読み込みで記録が失われる可能性があります。</p>}
         </main>
         {!blocked && finishOpen && next !== undefined && <TutorialFinish showCelebration={celebrating} onClose={closeFinish}
-            onGolf={() => navigate(next)} onPractice={() => switchCourse('practice')} onAdvanced={() => switchCourse('advanced')}
+            onAdvanced={() => switchCourse('advanced')}
             onDaily={latestDaily ? () => dispatch({ type: 'daily', date: latestDaily.date, today }) : undefined} />}
         {!blocked && introduce && (sidebar || !navigationOpen) && <TechniqueIntro lesson={lesson} onClose={closeIntro} onStart={closeIntro} />}
         {!blocked && preview && <ChapterIntro lesson={lesson} preview={preview} onStart={startChapter} />}

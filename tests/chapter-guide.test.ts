@@ -9,17 +9,17 @@ test('only first visits to tutorial chapters have a preview', () => {
         const preview = chapterPreview('tutorial', first, {}, []);
         assert.ok(preview?.message);
         assert.equal(Boolean(preview.recap), first.chapterId > 1);
-        assert.equal(chapterPreview('practice', first, {}, []), undefined);
+        assert.equal(chapterPreview('daily', first, {}, []), undefined);
         assert.equal(chapterPreview('tutorial', first, {}, [first.chapterId]), undefined);
         const progress = { [first.id]: { revision: first.revision, completed: true, hintsUsed: false } };
         assert.equal(chapterPreview('tutorial', second, progress, []), undefined);
     }
 });
 
-test('chapter transitions exclude practice, ordinary steps and the final lesson', () => {
+test('chapter transitions exclude daily, ordinary steps and the final lesson', () => {
     assert.deepEqual(lessons.map((lesson, i) => nextChapterId('tutorial', lesson, lessons[i + 1])).filter(Boolean),
         [2,3,4,5,6,7,8,9,10,11]);
-    assert.equal(nextChapterId('practice', lessons[1], lessons[2]), undefined);
+    assert.equal(nextChapterId('daily', lessons[1], lessons[2]), undefined);
 });
 
 test('chapter history tolerates unreadable or malformed data', () => {

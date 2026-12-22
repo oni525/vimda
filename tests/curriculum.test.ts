@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { allLessons, chapters, chapterChallenges, lessons, tutorialFinale } from '../src/features/curriculum/lessons.ts';
 import { advance, guideCue, startAttempt, saveCompletion, readCurriculum, isUnlocked, PROGRESS_KEY } from '../src/features/curriculum/engine.ts';
-import { splitKeystrokes } from '../src/features/curriculum/keystrokes.ts';
 import type { Lesson, Observation } from '../src/features/curriculum/types.ts';
 
 function lessonById(id: string): Lesson {
@@ -15,12 +14,9 @@ const event = (lesson: Lesson, patch: Partial<Observation> = {}): Observation =>
     ...lesson.initialState, commands: [], keys: ['x'], externalInput: false, ...patch,
 });
 
-test('62 core lessons unlock in order, followed by two independent optional Golf lessons', () => {
-    const core = lessons.filter(lesson => lesson.kind !== 'golf');
-    const golf = lessons.filter(lesson => lesson.kind === 'golf');
-    assert.equal(core.length, 62);
+test('62 tutorial lessons unlock in order and end at the final challenge', () => {
+    assert.equal(lessons.length, 62);
     assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);
-    assert.deepEqual(lessons.slice(core.length), golf);
     const completed = new Set<string>();
     lessons.forEach((lesson, index) => {
         assert.equal(lesson.order, index + 1, lesson.id);
@@ -36,14 +32,7 @@ test('62 core lessons unlock in order, followed by two independent optional Golf
         }
     });
     assert.equal(tutorialFinale, lessonById('vim.edit-settings'));
-    assert.equal(core.at(-1), tutorialFinale);
-    const progress = { [tutorialFinale.id]: { revision: tutorialFinale.revision, completed: true as const, hintsUsed: false } };
-    assert.deepEqual(golf.map(l => l.par), [11, 4]);
-    for (const lesson of golf) {
-        assert.ok(!isUnlocked(lesson, {}));
-        assert.ok(isUnlocked(lesson, progress));
-        assert.equal(splitKeystrokes(lesson.referenceSolutions[0]).length, lesson.par);
-    }
+    assert.equal(lessons.at(-1), tutorialFinale);
 });
 test('each of the eleven chapters ends its required lessons with one open-ended challenge', () => {
     assert.equal(chapters.length, 11);
@@ -167,7 +156,7 @@ test('visual lesson needs the actual range, then release in Normal', () => {
     assert.equal(attempt.cleared, true);
 });
 test('reset clears the attempt, preserves earlier records, and external input never improves best', () => {
-    const lesson = lessonById('vim.golf-repeat');
+    const lesson = allLessons.find(item => item.id === 'daily.2026-12-17')!;
     const old = { [lesson.id]: { revision: lesson.revision, completed: true as const, best: 15, hintsUsed: false } };
     const attempt = { ...startAttempt(lesson, old), cleared: true, keystrokes: 11, hint: 2 };
     assert.equal(saveCompletion(lesson, attempt, old)[lesson.id].best, 11);

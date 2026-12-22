@@ -15,6 +15,7 @@ export interface Checkpoint {
     guidance?: { intro?: string; clue?: string; tip: string; touchTip?: string; keys: string };
 }
 export interface Lesson {
+    legacyId?: string;
     id: string;
     revision: number;
     order: number;

@@ -12,7 +12,7 @@ const sounds = [
 type Props = {
     today: string;
     keys: string[];
-    onStage?: (course: 'tutorial' | 'practice' | 'advanced', index: number) => void;
+    onStage?: (course: 'tutorial' | 'advanced', index: number) => void;
     onClose: () => void;
     onReset: () => void;
 };
@@ -57,10 +57,10 @@ export default function TesterTools({ today, keys, onStage, onClose, onReset }: 
                 <h3>{firstVisit ? '初回プレイ中（保存なし）' : unlockAll ? '全ステージ解放中' : '通常の解放順'}</h3>
                 {onStage && <select aria-label="ステージへ移動" className="dojo-button w-full min-w-0" defaultValue="" onChange={e => {
                     const [course, number] = e.target.value.split('/');
-                    if (course === 'tutorial' || course === 'practice' || course === 'advanced') onStage(course, Number(number));
+                    if (course === 'tutorial' || course === 'advanced') onStage(course, Number(number));
                 }}>
                     <option disabled value="">ステージへ移動</option>
-                    {(['tutorial', 'practice', 'advanced'] as const).map(course => <optgroup key={course} label={courses[course].title}>
+                    {(['tutorial', 'advanced'] as const).map(course => <optgroup key={course} label={courses[course].title}>
                         {courses[course].lessons.map((lesson, i) => <option key={lesson.id} value={course + '/' + i}>
                             {stageNumber(course, lesson)} {lesson.title}
                         </option>)}

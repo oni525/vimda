@@ -15,16 +15,13 @@ interface Props {
     onPlay: (course: CourseId, index: number) => void;
 }
 
-const ids = ['tutorial', 'advanced', 'practice'] as const;
+const ids = ['tutorial', 'advanced'] as const;
 const sections = [
     ...(['初級編', '中級編'] as const).map(title => ({
         id: 'tutorial' as const, title,
-        groups: courses.tutorial.chapters.filter(group => tutorialLevel(group[0].chapterId) === title)
-            .map(group => group.filter(lesson => lesson.kind !== 'golf')),
+        groups: courses.tutorial.chapters.filter(group => tutorialLevel(group[0].chapterId) === title),
     })),
     { id: 'advanced', title: '上級編', groups: courses.advanced.chapters },
-    { id: 'tutorial', title: 'Golf', groups: [courses.tutorial.lessons.filter(lesson => lesson.kind === 'golf')] },
-    { id: 'practice', title: 'チャレンジ', groups: courses.practice.chapters },
 ] as const;
 const tabs = ['進み具合', '復習', 'コマンド', 'デイリー'] as const;
 
@@ -75,9 +72,9 @@ export function LearningRecord({ today, progress, onClose, onPlay }: Props) {
                         return <details key={first.id}>
                             <summary>
                                 <ChevronRight size={15} />
-                                <span>{title === 'Golf' ? '追加問題' : <>
+                                <span>
                                     {id === 'tutorial' && <small>{first.chapterId}</small>}{first.chapter}
-                                </>}</span>
+                                </span>
                                 <span className="record-bar"><i style={{ width: 100 * done / group.length + '%' }} /></span>
                                 <span className="dojo-mono">{done}/{group.length}</span>
                             </summary>

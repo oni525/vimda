@@ -5,27 +5,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { splitKeystrokes } from '../src/features/curriculum/keystrokes.ts';
-import { courses, stageNumber } from '../src/features/curriculum/lessons.ts';
-
-const practiceLessons = courses.practice.lessons;
-
-test('everyday and competitive challenges are independently playable with stable numbers', () => {
-    assert.deepEqual(courses.practice.chapters.map(group => group.length), [10, 20]);
-    assert.equal(new Set(practiceLessons.map(item => item.id)).size, 30);
-    assert.equal(new Set(practiceLessons.map(item => stageNumber('practice', item))).size, 30);
-    assert.equal(stageNumber('practice', practiceLessons[10]), 'P01');
-    for (const item of courses.practice.chapters[0]) {
-        assert.deepEqual(item.prerequisites, []);
-        assert.deepEqual(item.completion.requiredCommands, []);
-        assert.ok(item.par && item.par >= 5 && item.par <= 15);
-        assert.ok(item.initialState.text.split('\n').length <= 5);
-    }
-});
+import { courses } from '../src/features/curriculum/lessons.ts';
 
 const vimAvailable = spawnSync('vim', ['--version']).status === 0;
 const vimKeys: Record<string, string> = { '<Esc>': '\\<Esc>', '<Enter>': '\\<Enter>', '<C-r>': '\\<C-r>' };
 
-for (const lesson of [...practiceLessons, ...courses.daily.lessons]) {
+for (const lesson of courses.daily.lessons) {
     test(`${lesson.id}: reference keys reproduce the goal in Vim`, { skip: !vimAvailable }, () => {
         const dir = mkdtempSync(join(tmpdir(), 'vim-practice-'));
         try {
